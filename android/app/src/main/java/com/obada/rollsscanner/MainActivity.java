@@ -29,7 +29,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        getWindow().setStatusBarColor(0xFF101715);
+        getWindow().setNavigationBarColor(0xFF101715);
         web = new WebView(this);
+        web.setBackgroundColor(0xFF101715);
         setContentView(web);
 
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()

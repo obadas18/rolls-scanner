@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>سكنر التوبات</title>
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#101715">
+<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("rolls_theme")||"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230f766e%22/%3E%3Cpath d=%22M14 18v28M20 18v28M25 18v28M32 18v28M36 18v28M42 18v28M46 18v28M50 18v28%22 stroke=%22%23fff%22 stroke-width=%223%22/%3E%3C/svg%3E">
@@ -115,6 +116,7 @@ video{display:block;width:100%;height:42vh;min-height:220px;object-fit:cover}
   <div class="row">
     <input id="scan" inputmode="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="سكانر بلوتوث / كيبورد" autofocus>
     <button id="kb" title="لوحة المفاتيح">⌨</button>
+    <button id="th" title="ليلي / نهاري">☀️</button>
     
   </div>
   <div class="row" style="margin-top:8px"><button class="big p" id="cam">📷 ابدأ المسح بالكاميرا</button><button id="pic" title="تصوير باركود">🖼 صورة</button></div><input type="file" id="fi" accept="image/*" capture="environment" hidden>
@@ -322,6 +324,9 @@ $("ma").onclick=function(){var c=parseInt(dg($("mc").value).replace(/\D/g,""),10
  $("last").innerHTML='<div class="big">'+c+(colorOf(c)?' · '+esc(colorOf(c)):'')+'</div><div class="meta"><span>الوزن: <b>'+w.toFixed(3)+' كغ</b></span><span>التوب رقم <b>'+n+'</b> (يدوي)</span></div>';
  $("mc").value="";$("mw").value="";render()};
 try{$("cust").value=localStorage.getItem("rolls_cust")||""}catch(e){}
+function setTheme(t){document.documentElement.setAttribute("data-theme",t);try{localStorage.setItem("rolls_theme",t)}catch(e){}$("th").textContent=t==="dark"?"☀️":"🌙";var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"#101715":"#f1f2ee"}
+$("th").onclick=function(){setTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark")};
+setTheme(document.documentElement.getAttribute("data-theme")||"dark");
 load();render();setLoc(loc);
 if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)$("last").innerHTML='<div class="warn">'+esc(noCamText())+'</div>';
 else try{if(localStorage.getItem("rolls_cam")==="1")camStart();else sc.focus({preventScroll:true})}catch(e){}
