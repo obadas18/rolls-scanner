@@ -325,7 +325,7 @@ try{$("cust").value=localStorage.getItem("rolls_cust")||""}catch(e){}
 load();render();setLoc(loc);
 if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)$("last").innerHTML='<div class="warn">'+esc(noCamText())+'</div>';
 else try{if(localStorage.getItem("rolls_cam")==="1")camStart();else sc.focus({preventScroll:true})}catch(e){}
-if("serviceWorker" in navigator&&location.protocol==="https:"){try{navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}}
+if("serviceWorker" in navigator&&/\.github\.io$/.test(location.hostname)){try{navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}}
 </script>
 </body>
 </html>
