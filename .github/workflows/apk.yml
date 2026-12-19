@@ -22,7 +22,7 @@ jobs:
         with:
           gradle-version: "8.9"
       - name: Put the scanner page inside the app
-        run: cp index.html android/app/src/main/assets/index.html
+        run: mkdir -p android/app/src/main/assets && cp index.html android/app/src/main/assets/index.html
       - name: Signing key
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
