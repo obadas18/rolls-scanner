@@ -1,11 +1,24 @@
 package com.obada.rollsscanner;
 
 import android.Manifest;
-import android.app.Activity;
+import android.annotation.SuppressLint;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.Rect;
+import android.graphics.RectF;
+import android.media.Image;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Size;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -14,26 +27,100 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+
+import androidx.activity.ComponentActivity;
+import androidx.annotation.OptIn;
+import androidx.camera.core.Camera;
+import androidx.camera.core.CameraSelector;
+import androidx.camera.core.ExperimentalGetImage;
+import androidx.camera.core.FocusMeteringAction;
+import androidx.camera.core.ImageAnalysis;
+import androidx.camera.core.ImageProxy;
+import androidx.camera.core.MeteringPoint;
+import androidx.camera.core.Preview;
+import androidx.camera.core.resolutionselector.ResolutionSelector;
+import androidx.camera.core.resolutionselector.ResolutionStrategy;
+import androidx.camera.lifecycle.ProcessCameraProvider;
+import androidx.camera.view.PreviewView;
+import androidx.core.content.ContextCompat;
 import androidx.webkit.WebViewAssetLoader;
 
-/** Shows the scanner page from the app's own files, so it works with no internet. */
-public class MainActivity extends Activity {
+import com.google.common.util.concurrent.ListenableFuture;
+import com.google.mlkit.vision.barcode.BarcodeScanner;
+import com.google.mlkit.vision.barcode.BarcodeScannerOptions;
+import com.google.mlkit.vision.barcode.BarcodeScanning;
+import com.google.mlkit.vision.barcode.common.Barcode;
+import com.google.mlkit.vision.common.InputImage;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+
+/** Shows the scanner page from the app's own files, and scans barcodes with the phone's camera. */
+public class MainActivity extends ComponentActivity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String HOME = "https://" + HOST + "/assets/index.html";
-    private static final int REQ_CAMERA = 1, REQ_FILE = 2;
+    private static final int REQ_CAMERA = 1, REQ_FILE = 2, REQ_NATIVE = 3;
+    private static final int DARK = 0xFF101715;
 
     private WebView web;
+    private FrameLayout camBox;
+    private PreviewView preview;
+    private Overlay overlay;
     private PermissionRequest pendingCamera;
     private ValueCallback<Uri[]> fileCallback;
 
+    private final ExecutorService analysisExecutor = Executors.newSingleThreadExecutor();
+    private ProcessCameraProvider provider;
+    private Camera camera;
+    private BarcodeScanner scanner;
+    private String pendingCfg;
+    private boolean scanning;
+    private volatile float boxW = .86f, boxH = .34f;
+    private volatile int viewW = 1, viewH = 1;
+    private String focusMode = "auto";
+
+    @SuppressLint({"SetJavaScriptEnabled", "ClickableViewAccessibility"})
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setStatusBarColor(0xFF101715);
-        getWindow().setNavigationBarColor(0xFF101715);
+        getWindow().setStatusBarColor(DARK);
+        getWindow().setNavigationBarColor(DARK);
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(DARK);
+
+        camBox = new FrameLayout(this);
+        camBox.setBackgroundColor(Color.BLACK);
+        preview = new PreviewView(this);
+        preview.setScaleType(PreviewView.ScaleType.FILL_CENTER);
+        preview.setImplementationMode(PreviewView.ImplementationMode.COMPATIBLE);
+        overlay = new Overlay(this);
+        camBox.addView(preview, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        camBox.addView(overlay, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        camBox.setVisibility(View.GONE);
+        camBox.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            viewW = Math.max(1, r - l);
+            viewH = Math.max(1, b - t);
+        });
+        overlay.setOnTouchListener((v, e) -> {
+            if (e.getAction() == MotionEvent.ACTION_UP) focusAt(e.getX(), e.getY());
+            return true;
+        });
+        int camH = (int) (getResources().getDisplayMetrics().heightPixels * 0.40f);
+        root.addView(camBox, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, camH));
+
         web = new WebView(this);
-        web.setBackgroundColor(0xFF101715);
-        setContentView(web);
+        web.setBackgroundColor(DARK);
+        root.addView(web, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        setContentView(root);
 
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
@@ -46,6 +133,7 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
+        web.addJavascriptInterface(new Bridge(), "NativeScan");
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -73,7 +161,7 @@ public class MainActivity extends Activity {
                         req.deny();
                         return;
                     }
-                    if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                    if (hasCamera()) {
                         req.grant(req.getResources());
                     } else {
                         pendingCamera = req;
@@ -100,15 +188,201 @@ public class MainActivity extends Activity {
         else web.loadUrl(HOME);
     }
 
+    private boolean hasCamera() {
+        return checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /** What the page can call. */
+    private class Bridge {
+        @JavascriptInterface
+        public void start(String cfg) {
+            runOnUiThread(() -> startScan(cfg));
+        }
+
+        @JavascriptInterface
+        public void stop() {
+            runOnUiThread(MainActivity.this::stopScan);
+        }
+
+        @JavascriptInterface
+        public void torch(boolean on) {
+            runOnUiThread(() -> {
+                if (camera == null) return;
+                camera.getCameraControl().enableTorch(on);
+                sendState("{\"torch\":" + on + "}");
+            });
+        }
+
+        @JavascriptInterface
+        public void zoom(double z) {
+            runOnUiThread(() -> {
+                if (camera != null) camera.getCameraControl().setLinearZoom((float) Math.max(0, Math.min(1, z)));
+            });
+        }
+
+        @JavascriptInterface
+        public void flash() {
+            runOnUiThread(() -> overlay.flash());
+        }
+    }
+
+    private void sendState(String json) {
+        web.evaluateJavascript("window.__nativeState&&__nativeState(" + json + ")", null);
+    }
+
+    private void startScan(String cfgText) {
+        if (!hasCamera()) {
+            pendingCfg = cfgText;
+            requestPermissions(new String[]{Manifest.permission.CAMERA}, REQ_NATIVE);
+            return;
+        }
+        JSONObject cfg;
+        try {
+            cfg = new JSONObject(cfgText);
+        } catch (Exception e) {
+            cfg = new JSONObject();
+        }
+        final JSONObject c = cfg;
+        JSONArray box = c.optJSONArray("box");
+        if (box != null && box.length() == 2) {
+            boxW = (float) box.optDouble(0, .86);
+            boxH = (float) box.optDouble(1, .34);
+        }
+        overlay.setBox(boxW, boxH);
+        focusMode = c.optString("focus", "auto");
+
+        BarcodeScannerOptions.Builder ob = new BarcodeScannerOptions.Builder();
+        if ("ean13".equals(c.optString("fmt"))) {
+            ob.setBarcodeFormats(Barcode.FORMAT_EAN_13);
+        } else {
+            ob.setBarcodeFormats(Barcode.FORMAT_EAN_13, Barcode.FORMAT_CODE_128, Barcode.FORMAT_UPC_A,
+                    Barcode.FORMAT_ITF, Barcode.FORMAT_CODE_39, Barcode.FORMAT_EAN_8, Barcode.FORMAT_CODABAR);
+        }
+        if (scanner != null) scanner.close();
+        scanner = BarcodeScanning.getClient(ob.build());
+
+        camBox.setVisibility(View.VISIBLE);
+        scanning = true;
+        final ListenableFuture<ProcessCameraProvider> f = ProcessCameraProvider.getInstance(this);
+        f.addListener(() -> {
+            try {
+                provider = f.get();
+                bind(c);
+            } catch (Exception e) {
+                failed("start");
+            }
+        }, ContextCompat.getMainExecutor(this));
+    }
+
+    private void bind(JSONObject c) {
+        if (!scanning || provider == null) return;
+        provider.unbindAll();
+        String res = c.optString("res", "1080");
+        ResolutionStrategy rs;
+        if ("max".equals(res)) {
+            rs = ResolutionStrategy.HIGHEST_AVAILABLE_STRATEGY;
+        } else {
+            Size size = "720".equals(res) ? new Size(1280, 720) : new Size(1920, 1080);
+            rs = new ResolutionStrategy(size, ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER);
+        }
+        ResolutionSelector sel = new ResolutionSelector.Builder().setResolutionStrategy(rs).build();
+
+        Preview p = new Preview.Builder().build();
+        p.setSurfaceProvider(preview.getSurfaceProvider());
+        ImageAnalysis ia = new ImageAnalysis.Builder()
+                .setResolutionSelector(sel)
+                .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                .build();
+        ia.setAnalyzer(analysisExecutor, this::analyze);
+        try {
+            camera = provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, p, ia);
+        } catch (Exception e) {
+            failed("bind");
+            return;
+        }
+        camera.getCameraControl().setLinearZoom((float) Math.max(0, Math.min(1, c.optDouble("zoom", 0))));
+        sendState("{\"on\":true,\"torch\":false,\"hasTorch\":" + camera.getCameraInfo().hasFlashUnit() + "}");
+    }
+
+    private void failed(String why) {
+        stopScan();
+        sendState("{\"error\":" + JSONObject.quote(why) + "}");
+    }
+
+    private void stopScan() {
+        scanning = false;
+        if (provider != null) provider.unbindAll();
+        camera = null;
+        camBox.setVisibility(View.GONE);
+    }
+
+    private void focusAt(float x, float y) {
+        if (camera == null) return;
+        MeteringPoint pt = preview.getMeteringPointFactory().createPoint(x, y);
+        FocusMeteringAction.Builder b = new FocusMeteringAction.Builder(pt, FocusMeteringAction.FLAG_AF | FocusMeteringAction.FLAG_AE);
+        if ("tap".equals(focusMode)) b.disableAutoCancel();
+        else b.setAutoCancelDuration(3, TimeUnit.SECONDS);
+        camera.getCameraControl().startFocusAndMetering(b.build());
+        overlay.focusRing(x, y);
+    }
+
+    @OptIn(markerClass = ExperimentalGetImage.class)
+    private void analyze(ImageProxy proxy) {
+        Image img = proxy.getImage();
+        BarcodeScanner sc = scanner;
+        if (img == null || sc == null || !scanning) {
+            proxy.close();
+            return;
+        }
+        int rot = proxy.getImageInfo().getRotationDegrees();
+        final int iw = rot % 180 == 0 ? proxy.getWidth() : proxy.getHeight();
+        final int ih = rot % 180 == 0 ? proxy.getHeight() : proxy.getWidth();
+        InputImage in = InputImage.fromMediaImage(img, rot);
+        sc.process(in)
+                .addOnSuccessListener(list -> pick(list, iw, ih))
+                .addOnCompleteListener(t -> proxy.close());
+    }
+
+    /** Sends the code nearest the middle of the scan box to the page. */
+    private void pick(List<Barcode> list, int iw, int ih) {
+        if (list == null || list.isEmpty()) return;
+        float scale = Math.max(viewW / (float) iw, viewH / (float) ih);
+        float halfW = boxW * viewW / scale / 2f, halfH = boxH * viewH / scale / 2f;
+        float cx = iw / 2f, cy = ih / 2f;
+        String best = null;
+        float bestD = Float.MAX_VALUE;
+        for (Barcode b : list) {
+            String raw = b.getRawValue();
+            Rect r = b.getBoundingBox();
+            if (raw == null || r == null) continue;
+            float x = r.exactCenterX(), y = r.exactCenterY();
+            if (Math.abs(x - cx) > halfW || Math.abs(y - cy) > halfH) continue;
+            float d = (x - cx) * (x - cx) + (y - cy) * (y - cy);
+            if (d < bestD) {
+                bestD = d;
+                best = raw;
+            }
+        }
+        if (best == null) return;
+        final String v = best;
+        runOnUiThread(() -> {
+            if (scanning) web.evaluateJavascript("window.__nativeScan&&__nativeScan(" + JSONObject.quote(v) + ")", null);
+        });
+    }
+
     @Override
     public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
+        super.onRequestPermissionsResult(code, perms, results);
+        boolean ok = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
         if (code == REQ_CAMERA && pendingCamera != null) {
-            if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) {
-                pendingCamera.grant(pendingCamera.getResources());
-            } else {
-                pendingCamera.deny();
-            }
+            if (ok) pendingCamera.grant(pendingCamera.getResources());
+            else pendingCamera.deny();
             pendingCamera = null;
+        } else if (code == REQ_NATIVE) {
+            String c = pendingCfg;
+            pendingCfg = null;
+            if (ok && c != null) startScan(c);
+            else sendState("{\"error\":\"denied\"}");
         }
     }
 
@@ -141,8 +415,73 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (scanner != null) scanner.close();
+        analysisExecutor.shutdown();
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
     public void onBackPressed() {
         if (web.canGoBack()) web.goBack();
         else super.onBackPressed();
+    }
+
+    /** Draws the scan box, a red aiming line, a green flash on each roll, and a focus ring. */
+    private static class Overlay extends View {
+        private final Paint dim = new Paint(), frame = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(), ok = new Paint(), ring = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private float bw = .86f, bh = .34f, fx = -1, fy = -1;
+        private long flashAt, ringAt;
+
+        Overlay(Context c) {
+            super(c);
+            dim.setColor(0x55000000);
+            frame.setColor(0xE6FFFFFF);
+            frame.setStyle(Paint.Style.STROKE);
+            frame.setStrokeWidth(6);
+            line.setColor(0xFFEF4444);
+            line.setStrokeWidth(4);
+            ok.setColor(0x7722C55E);
+            ring.setColor(0xFFFACC15);
+            ring.setStyle(Paint.Style.STROKE);
+            ring.setStrokeWidth(4);
+        }
+
+        void setBox(float w, float h) {
+            bw = w;
+            bh = h;
+            invalidate();
+        }
+
+        void flash() {
+            flashAt = System.currentTimeMillis();
+            invalidate();
+            postInvalidateDelayed(160);
+        }
+
+        void focusRing(float x, float y) {
+            fx = x;
+            fy = y;
+            ringAt = System.currentTimeMillis();
+            invalidate();
+            postInvalidateDelayed(800);
+        }
+
+        @Override
+        protected void onDraw(Canvas c) {
+            int w = getWidth(), h = getHeight();
+            float l = w * (1 - bw) / 2, t = h * (1 - bh) / 2, r = w - l, b = h - t;
+            Path p = new Path();
+            p.setFillType(Path.FillType.EVEN_ODD);
+            p.addRect(0, 0, w, h, Path.Direction.CW);
+            p.addRoundRect(new RectF(l, t, r, b), 24, 24, Path.Direction.CW);
+            c.drawPath(p, dim);
+            c.drawRoundRect(new RectF(l, t, r, b), 24, 24, frame);
+            c.drawLine(l + 16, (t + b) / 2, r - 16, (t + b) / 2, line);
+            long now = System.currentTimeMillis();
+            if (now - flashAt < 150) c.drawRect(0, 0, w, h, ok);
+            if (fx >= 0 && now - ringAt < 750) c.drawCircle(fx, fy, 60, ring);
+        }
     }
 }
