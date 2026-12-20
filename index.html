@@ -194,7 +194,7 @@ td input{padding:6px;text-align:center}
 <div class="row" style="display:none"><button id="wa">نسخ للواتساب</button><button id="cs">نسخ الملخص</button><button id="ca">نسخ كل المسحات</button></div>
 
 <details id="manp"><summary>➕ إضافة توب يدوي</summary>
-  <div class="row"><input id="mc" inputmode="numeric" placeholder="رقم الكود"><input id="mw" inputmode="decimal" placeholder="الوزن (كغ)"><button class="p" id="ma">إضافة</button></div>
+  <div class="row"><input id="mc" inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="رقم الكود"><input id="mw" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="الوزن (كغ)"><button class="p" id="ma">إضافة</button></div>
 </details>
 
 <h2>كل المسحات (الأحدث أولاً)</h2>
@@ -421,12 +421,14 @@ $("cx").onclick=function(){$("cust").value="";try{localStorage.setItem("rolls_cu
 function setLoc(v){loc=v;try{localStorage.setItem("rolls_loc",v)}catch(e){}$("lm").className=v==="🏪 محل"?"on":"";$("lk").className=v==="📦 مخزن"?"on":"";setGo()}
 $("lm").onclick=function(){setLoc("🏪 محل")};$("lk").onclick=function(){setLoc(loc==="📦 مخزن"?"":"📦 مخزن")};
 $("ma").onclick=function(){var c=parseInt(dg($("mc").value).replace(/\D/g,""),10),w=parseFloat(dg($("mw").value).replace(",",".").replace("٫","."));
- if(!(c>0)||!(w>0)){beep("e");$("last").innerHTML='<div class="bad">اكتب رقم الكود والوزن بشكل صحيح</div>';return}
+ if(!(c>0)||!(w>0)){beep("e");$("last").innerHTML='<div class="bad">اكتب رقم الكود والوزن بشكل صحيح</div>';$(c>0?"mw":"mc").focus();return}
  var chg=codeChanged(c);
  scans.push(rec("m"+Date.now(),c,Math.round(w*1000)/1000,"man"));save();if(chg)chime();else beep(true);
  var n=scans.filter(function(s){return s.c===c}).length;
  $("last").innerHTML='<div class="big">'+c+(colorOf(c)?' · '+esc(colorOf(c)):'')+'</div><div class="meta"><span>الوزن: <b>'+w.toFixed(3)+' كغ</b></span><span>التوب رقم <b>'+n+'</b> (يدوي)</span></div>';
- $("mc").value="";$("mw").value="";render()};
+ $("mc").value="";$("mw").value="";render();$("mc").focus()};
+$("mc").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();if(this.value.trim())$("mw").focus()}});
+$("mw").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("ma").click()}});
 try{$("cust").value=localStorage.getItem("rolls_cust")||""}catch(e){}
 custChip();
 function setTheme(t){document.documentElement.setAttribute("data-theme",t);try{localStorage.setItem("rolls_theme",t)}catch(e){}$("th").textContent=t==="dark"?"☀️":"🌙";var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"#0b1220":"#eef2f7"}
