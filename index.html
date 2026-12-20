@@ -171,13 +171,14 @@ td input{padding:6px;text-align:center}
 <details id="setp"><summary>⚙️ إعدادات الكاميرا</summary>
   <div class="set">
     <label>دقة الكاميرا<select id="s_res"><option value="720">عادية 720</option><option value="1080">عالية 1080</option><option value="max">أعلى دقة</option></select></label>
-    <label>التقريب (زوم) <b id="s_zv">0%</b><input type="range" id="s_zoom" min="0" max="100" step="5"></label>
+    <label>التقريب (زوم) <b id="s_zv">0%</b> <small>(0 = زوم تلقائي في التطبيق)</small><input type="range" id="s_zoom" min="0" max="100" step="5"></label>
     <label>حجم مربع المسح<select id="s_box"><option value="f">كل الصورة (أسرع)</option><option value="s">صغير (أدق مع الملصقات القريبة من بعض)</option><option value="m">متوسط</option><option value="l">كبير</option></select></label>
     <label>التركيز<select id="s_focus"><option value="auto">تلقائي</option><option value="tap">باللمس (اضغط على الصورة ويثبت)</option></select></label>
     <label>تأكيد القراءة<select id="s_conf"><option value="1">قراءة واحدة (أسرع)</option><option value="2">قراءتين متطابقتين</option><option value="3">3 قراءات (الأدق)</option></select></label>
     <label>تجاهل نفس الملصق لمدة<select id="s_dup"><option value="1">ثانية</option><option value="1.5">ثانية ونص</option><option value="2.5">ثانيتين ونص</option><option value="4">4 ثواني</option></select></label>
     <label>أنواع الباركود<select id="s_fmt"><option value="all">كل الأنواع</option><option value="ean13">EAN-13 بس (أسرع وأقل غلط)</option></select></label>
     <div class="row"><label class="chk"><input type="checkbox" id="s_snd"> صوت</label><label class="chk"><input type="checkbox" id="s_vib"> اهتزاز</label></div>
+    <div class="hint" id="s_seen"></div>
     <div class="row"><button id="pic" type="button" style="flex:1">🖼 قراءة من صورة</button><button id="s_reset" type="button">رجوع للأصل</button></div>
   </div>
 </details>
@@ -279,7 +280,8 @@ function loadZX(){if(window.ZXing)return true;try{var t=$("zxlib");if(t){var s=d
 function zxReader(){var r=new ZXing.MultiFormatReader(),h=new Map();var F=ZXing.BarcodeFormat;h.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,cfg.fmt==="ean13"?[F.EAN_13]:[F.EAN_13,F.CODE_128,F.UPC_A,F.ITF,F.CODE_39,F.EAN_8,F.CODABAR]);r.setHints(h);return r}
 
 /* camera settings, kept on this phone */
-var CFG_DEF={res:"1080",zoom:0,box:"f",focus:"auto",conf:2,dup:1.5,fmt:"all",snd:true,vib:true};
+var IS_APP=false;try{IS_APP=!!window.NativeScan}catch(e){}
+var CFG_DEF={res:IS_APP?"720":"1080",zoom:0,box:"f",focus:"auto",conf:IS_APP?1:2,dup:1.5,fmt:"all",snd:true,vib:true};
 var cfg=(function(){var c={};try{c=JSON.parse(localStorage.getItem("rolls_cfg")||"{}")||{}}catch(e){}var o={};for(var k in CFG_DEF)o[k]=(k in c)?c[k]:CFG_DEF[k];return o})();
 function cfgSave(){try{localStorage.setItem("rolls_cfg",JSON.stringify(cfg))}catch(e){}}
 var BOX={s:[.6,.22],m:[.86,.34],l:[.96,.56],f:[1,1]};
@@ -338,7 +340,7 @@ function camReady(){
   try{localStorage.setItem("rolls_cam","1")}catch(e){}
 }
 /* called by the app's own scanner */
-window.__nativeScan=function(v){if(cam.on&&cam.native)seen(v)};
+window.__nativeScan=function(v,f){if(f&&f!==cam.fmtSeen){cam.fmtSeen=f;var e=$("s_seen");if(e)e.textContent="نوع باركود الملصقات اللي اتقرى: "+f}if(cam.on&&cam.native)seen(v)};
 window.__nativeState=function(s){try{s=typeof s==="string"?JSON.parse(s):s}catch(e){s={}}if(s.error){cam.busy=false;cam.on=false;cam.native=false;camUI(false);msg(s.error==="denied"?"الكاميرا مش مسموح بيها. اسمح بالكاميرا للتطبيق من إعدادات الموبايل، وبعدين اضغط زر الكاميرا تاني.":"الكاميرا ما اشتغلتش ("+s.error+"). استخدم زر الصورة.");return}
   if(s.on){cam.native=true;camReady()}if("torch" in s){cam.torch=!!s.torch;$("tor").className=cam.torch?"on":""}};
 async function camStart(){

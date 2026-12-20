@@ -51,6 +51,9 @@ import com.google.common.util.concurrent.ListenableFuture;
 import com.google.mlkit.vision.barcode.BarcodeScanner;
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions;
 import com.google.mlkit.vision.barcode.BarcodeScanning;
+import com.google.mlkit.vision.barcode.ZoomSuggestionOptions;
+import android.os.Handler;
+import android.os.Looper;
 import com.google.mlkit.vision.barcode.common.Barcode;
 import com.google.mlkit.vision.common.InputImage;
 
@@ -85,6 +88,18 @@ public class MainActivity extends ComponentActivity {
     private volatile float boxW = .86f, boxH = .34f;
     private volatile int viewW = 1, viewH = 1;
     private String focusMode = "auto";
+    private BarcodeScannerOptions.Builder optionsBase;
+    private boolean autoZoom;
+    private volatile long lastHit;
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private final Runnable refocus = new Runnable() {
+        @Override
+        public void run() {
+            if (!scanning || camera == null) return;
+            if ("auto".equals(focusMode) && System.currentTimeMillis() - lastHit > 2500) centerFocus();
+            ui.postDelayed(this, 2500);
+        }
+    };
 
     @SuppressLint({"SetJavaScriptEnabled", "ClickableViewAccessibility"})
     @Override
@@ -252,14 +267,16 @@ public class MainActivity extends ComponentActivity {
         focusMode = c.optString("focus", "auto");
 
         BarcodeScannerOptions.Builder ob = new BarcodeScannerOptions.Builder();
+        autoZoom = c.optDouble("zoom", 0) <= 0 && c.optBoolean("autoZoom", true);
         if ("ean13".equals(c.optString("fmt"))) {
             ob.setBarcodeFormats(Barcode.FORMAT_EAN_13);
         } else {
             ob.setBarcodeFormats(Barcode.FORMAT_EAN_13, Barcode.FORMAT_CODE_128, Barcode.FORMAT_UPC_A,
                     Barcode.FORMAT_ITF, Barcode.FORMAT_CODE_39, Barcode.FORMAT_EAN_8, Barcode.FORMAT_CODABAR);
         }
+        optionsBase = ob;
         if (scanner != null) scanner.close();
-        scanner = BarcodeScanning.getClient(ob.build());
+        scanner = null;
 
         camBox.setVisibility(View.VISIBLE);
         scanning = true;
@@ -301,6 +318,26 @@ public class MainActivity extends ComponentActivity {
             return;
         }
         camera.getCameraControl().setLinearZoom((float) Math.max(0, Math.min(1, c.optDouble("zoom", 0))));
+        BarcodeScannerOptions.Builder ob = optionsBase != null ? optionsBase : new BarcodeScannerOptions.Builder();
+        if (autoZoom) {
+            float maxZoom = 1f;
+            try {
+                maxZoom = camera.getCameraInfo().getZoomState().getValue().getMaxZoomRatio();
+            } catch (Exception ignored) {
+            }
+            if (maxZoom > 1f) {
+                ob.setZoomSuggestionOptions(new ZoomSuggestionOptions.Builder(ratio -> {
+                    if (camera == null) return false;
+                    camera.getCameraControl().setZoomRatio(ratio);
+                    return true;
+                }).setMaxSupportedZoomRatio(Math.min(maxZoom, 4f)).build());
+            }
+        }
+        scanner = BarcodeScanning.getClient(ob.build());
+        lastHit = System.currentTimeMillis();
+        ui.removeCallbacks(refocus);
+        ui.postDelayed(() -> centerFocus(), 300);
+        ui.postDelayed(refocus, 2500);
         sendState("{\"on\":true,\"torch\":false,\"hasTorch\":" + camera.getCameraInfo().hasFlashUnit() + "}");
     }
 
@@ -311,9 +348,17 @@ public class MainActivity extends ComponentActivity {
 
     private void stopScan() {
         scanning = false;
+        ui.removeCallbacks(refocus);
         if (provider != null) provider.unbindAll();
         camera = null;
         camBox.setVisibility(View.GONE);
+    }
+
+    private void centerFocus() {
+        if (camera == null) return;
+        MeteringPoint pt = preview.getMeteringPointFactory().createPoint(viewW / 2f, viewH / 2f);
+        camera.getCameraControl().startFocusAndMetering(new FocusMeteringAction.Builder(pt, FocusMeteringAction.FLAG_AF | FocusMeteringAction.FLAG_AE)
+                .setAutoCancelDuration(2, TimeUnit.SECONDS).build());
     }
 
     private void focusAt(float x, float y) {
@@ -350,6 +395,7 @@ public class MainActivity extends ComponentActivity {
         float halfW = boxW * viewW / scale / 2f, halfH = boxH * viewH / scale / 2f;
         float cx = iw / 2f, cy = ih / 2f;
         String best = null;
+        int bestF = 0;
         float bestD = Float.MAX_VALUE;
         for (Barcode b : list) {
             String raw = b.getRawValue();
@@ -361,13 +407,29 @@ public class MainActivity extends ComponentActivity {
             if (d < bestD) {
                 bestD = d;
                 best = raw;
+                bestF = b.getFormat();
             }
         }
         if (best == null) return;
         final String v = best;
+        final String fmt = formatName(bestF);
+        lastHit = System.currentTimeMillis();
         runOnUiThread(() -> {
-            if (scanning) web.evaluateJavascript("window.__nativeScan&&__nativeScan(" + JSONObject.quote(v) + ")", null);
+            if (scanning) web.evaluateJavascript("window.__nativeScan&&__nativeScan(" + JSONObject.quote(v) + "," + JSONObject.quote(fmt) + ")", null);
         });
+    }
+
+    private static String formatName(int f) {
+        switch (f) {
+            case Barcode.FORMAT_EAN_13: return "EAN-13";
+            case Barcode.FORMAT_CODE_128: return "Code 128";
+            case Barcode.FORMAT_UPC_A: return "UPC-A";
+            case Barcode.FORMAT_ITF: return "ITF";
+            case Barcode.FORMAT_CODE_39: return "Code 39";
+            case Barcode.FORMAT_EAN_8: return "EAN-8";
+            case Barcode.FORMAT_CODABAR: return "Codabar";
+            default: return "?";
+        }
     }
 
     @Override
