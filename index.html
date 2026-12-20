@@ -167,7 +167,7 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
 
 <section class="cust">
   <label for="cust">👤 اسم العميل · طلبية <span id="onum">1</span></label>
-  <div class="custrow"><input id="cust" placeholder="اكتب اسم العميل هنا" autocomplete="off"><button id="cx" type="button" title="مسح الاسم">✕</button></div>
+  <div class="custrow"><input id="cust" placeholder="اكتب اسم العميل هنا" autocomplete="off" enterkeyhint="next"><button id="cx" type="button" title="مسح الاسم">✕</button></div>
   <div class="row"><button id="lm" style="display:none">🏪 محل</button><button id="lk" style="flex:1">📦 مخزن</button><button id="odel" type="button" class="del">🗑 حذف الطلبية</button></div>
 </section>
 
@@ -433,6 +433,7 @@ $("fi").onchange=async function(){
 function custChip(){var v=($("cust").value||"").trim(),c=$("cchip");c.textContent=v?"👤 "+v:"بدون عميل";c.className=v?"chip":"chip empty"}
 $("cchip").onclick=function(){$("cust").focus()};
 $("cust").addEventListener("input",function(){try{localStorage.setItem("rolls_cust",this.value)}catch(e){}setGo();custChip();save()});
+$("cust").addEventListener("keydown",function(e){if(e.key==="Enter"||e.keyCode===13){e.preventDefault();save();this.blur();$("scan").focus()}});
 $("cx").onclick=function(){$("cust").value="";try{localStorage.setItem("rolls_cust","")}catch(e){}setGo();custChip()};
 function setLoc(v){loc=v;try{localStorage.setItem("rolls_loc",v)}catch(e){}$("lm").className=v==="🏪 محل"?"on":"";$("lk").className=v==="📦 مخزن"?"on":"";setGo();var o=curOrder();if(o&&o.loc!==v)save()}
 $("lm").onclick=function(){setLoc("🏪 محل")};$("lk").onclick=function(){setLoc(loc==="📦 مخزن"?"":"📦 مخزن")};
