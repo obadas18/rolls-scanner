@@ -305,7 +305,7 @@ function zxReader(){var r=new ZXing.MultiFormatReader(),h=new Map();var F=ZXing.
 
 /* camera settings, kept on this phone */
 var IS_APP=false;try{IS_APP=!!window.NativeScan}catch(e){}
-var CFG_DEF={res:IS_APP?"720":"1080",zoom:0,box:"f",focus:"auto",conf:IS_APP?1:2,dup:1.5,fmt:"all",snd:true,vib:true};
+var CFG_DEF={res:IS_APP?"720":"1080",zoom:0,box:"f",focus:"auto",conf:IS_APP?1:2,dup:1,fmt:"all",snd:true,vib:true};
 var cfg=(function(){var c={};try{c=JSON.parse(localStorage.getItem("rolls_cfg")||"{}")||{}}catch(e){}var o={};for(var k in CFG_DEF)o[k]=(k in c)?c[k]:CFG_DEF[k];return o})();
 function cfgSave(){try{localStorage.setItem("rolls_cfg",JSON.stringify(cfg))}catch(e){}}
 var BOX={s:[.6,.22],m:[.86,.34],l:[.96,.56],f:[1,1]};
@@ -319,7 +319,7 @@ function nsCfg(){return JSON.stringify({res:cfg.res,zoom:cfg.zoom/100,box:BOX[cf
 var cam={hit:0,zt:0,detErr:0,on:false,want:false,stream:null,track:null,det:null,zx:null,timer:0,cand:"",candT:0,candN:0,lastAdd:"",lastSeen:0,addT:0,torch:false,n:0,native:false,caps:{}};
 var zc=document.createElement("canvas"),zx2=zc.getContext("2d",{willReadFrequently:true});
 function msg(t){$("msg").textContent=t;$("cmsg").textContent=t;$("cmsg").hidden=!t||$("cw").hidden;if(t)$("last").innerHTML='<div class="bad">'+esc(t)+'</div>'}
-function flash(){if(cam.native){try{NS.flash()}catch(e){}}var f=$("fl");f.className="on";setTimeout(function(){f.className=""},140)}
+function flash(){if(cam.native){try{NS.flash()}catch(e){}}var f=$("fl");f.className="on";setTimeout(function(){f.className=""},1000)}
 var GAP_MS=400;/* after any recorded camera read, ignore all reads for 0.4 s */
 function seen(raw){
   var v=dg(raw||"").replace(/\D/g,""),now=Date.now(),need=+cfg.conf||1;

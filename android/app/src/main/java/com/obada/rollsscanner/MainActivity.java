@@ -502,7 +502,7 @@ public class MainActivity extends ComponentActivity {
         void flash() {
             flashAt = System.currentTimeMillis();
             invalidate();
-            postInvalidateDelayed(160);
+            postInvalidateDelayed(1010);
         }
 
         void focusRing(float x, float y) {
@@ -525,7 +525,7 @@ public class MainActivity extends ComponentActivity {
             c.drawRoundRect(new RectF(l, t, r, b), 24, 24, frame);
             c.drawLine(l + 16, (t + b) / 2, r - 16, (t + b) / 2, line);
             long now = System.currentTimeMillis();
-            if (now - flashAt < 150) c.drawRect(0, 0, w, h, ok);
+            if (now - flashAt < 1000) c.drawRect(0, 0, w, h, ok);
             if (fx >= 0 && now - ringAt < 750) c.drawCircle(fx, fy, 60, ring);
         }
     }
