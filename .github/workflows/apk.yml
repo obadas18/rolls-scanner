@@ -49,4 +49,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest rolls-scanner.apk --title "JO TEX Scanner ${{ github.run_number }}" --notes "نسخة أندرويد من JO TEX Scanner" --latest
+          gh release create latest rolls-scanner.apk --title "Scanner JO TEX ${{ github.run_number }}" --notes "نسخة أندرويد من Scanner JO TEX" --latest
