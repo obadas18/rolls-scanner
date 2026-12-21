@@ -316,19 +316,21 @@ var NS=null;try{NS=window.NativeScan||null}catch(e){}
 function nsCfg(){return JSON.stringify({res:cfg.res,zoom:cfg.zoom/100,box:BOX[cfg.box]||BOX.m,focus:cfg.focus,fmt:cfg.fmt})}
 
 /* live camera scanning */
-var cam={hit:0,zt:0,detErr:0,on:false,want:false,stream:null,track:null,det:null,zx:null,timer:0,cand:"",candT:0,candN:0,lastAdd:"",lastSeen:0,torch:false,n:0,native:false,caps:{}};
+var cam={hit:0,zt:0,detErr:0,on:false,want:false,stream:null,track:null,det:null,zx:null,timer:0,cand:"",candT:0,candN:0,lastAdd:"",lastSeen:0,addT:0,torch:false,n:0,native:false,caps:{}};
 var zc=document.createElement("canvas"),zx2=zc.getContext("2d",{willReadFrequently:true});
 function msg(t){$("msg").textContent=t;$("cmsg").textContent=t;$("cmsg").hidden=!t||$("cw").hidden;if(t)$("last").innerHTML='<div class="bad">'+esc(t)+'</div>'}
 function flash(){if(cam.native){try{NS.flash()}catch(e){}}var f=$("fl");f.className="on";setTimeout(function(){f.className=""},140)}
+var GAP_MS=400;/* after any recorded camera read, ignore all reads for 0.4 s */
 function seen(raw){
   var v=dg(raw||"").replace(/\D/g,""),now=Date.now(),need=+cfg.conf||1;
   if(v.length!==13)return;
   cam.hit=now;
   if(v===cam.lastAdd&&now-cam.lastSeen<cfg.dup*1000){cam.lastSeen=now;return}
+  if(now-cam.addT<GAP_MS)return;
   if(v!==cam.cand||now-cam.candT>900){cam.cand=v;cam.candN=0}
   cam.candT=now;cam.candN++;
   if(cam.candN<need)return;
-  cam.cand="";cam.candN=0;cam.lastAdd=v;cam.lastSeen=now;flash();process(v,false,"cam");
+  cam.cand="";cam.candN=0;cam.lastAdd=v;cam.lastSeen=now;cam.addT=now;flash();process(v,false,"cam");
 }
 function nearest(r,W,H){var best=null,bd=1e18;for(var i=0;i<r.length;i++){if(dg(r[i].rawValue||"").replace(/\D/g,"").length!==13)continue;var b=r[i].boundingBox,d=0;if(b){var dx=b.x+b.width/2-W/2,dy=b.y+b.height/2-H/2;d=dx*dx+dy*dy}if(d<bd){bd=d;best=r[i]}}return best}
 function zxFrame(v){
