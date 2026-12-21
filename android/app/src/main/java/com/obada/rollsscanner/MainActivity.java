@@ -124,7 +124,10 @@ public class MainActivity extends ComponentActivity {
             viewH = Math.max(1, b - t);
         });
         overlay.setOnTouchListener((v, e) -> {
-            if (e.getAction() == MotionEvent.ACTION_UP) focusAt(e.getX(), e.getY());
+            if (e.getAction() == MotionEvent.ACTION_UP) {
+                focusAt(e.getX(), e.getY());
+                if (web != null) web.evaluateJavascript("window.__nativeTap&&__nativeTap()", null);
+            }
             return true;
         });
         int camH = (int) (getResources().getDisplayMetrics().heightPixels * 0.40f);
