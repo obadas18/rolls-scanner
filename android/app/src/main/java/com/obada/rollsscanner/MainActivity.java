@@ -51,7 +51,6 @@ import com.google.common.util.concurrent.ListenableFuture;
 import com.google.mlkit.vision.barcode.BarcodeScanner;
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions;
 import com.google.mlkit.vision.barcode.BarcodeScanning;
-import com.google.mlkit.vision.barcode.ZoomSuggestionOptions;
 import android.os.Handler;
 import android.os.Looper;
 import com.google.mlkit.vision.barcode.common.Barcode;
@@ -89,7 +88,6 @@ public class MainActivity extends ComponentActivity {
     private volatile int viewW = 1, viewH = 1;
     private String focusMode = "auto";
     private BarcodeScannerOptions.Builder optionsBase;
-    private boolean autoZoom;
     private volatile long lastHit;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final Runnable refocus = new Runnable() {
@@ -267,7 +265,6 @@ public class MainActivity extends ComponentActivity {
         focusMode = c.optString("focus", "auto");
 
         BarcodeScannerOptions.Builder ob = new BarcodeScannerOptions.Builder();
-        autoZoom = c.optDouble("zoom", 0) <= 0 && c.optBoolean("autoZoom", true);
         if ("ean13".equals(c.optString("fmt"))) {
             ob.setBarcodeFormats(Barcode.FORMAT_EAN_13);
         } else {
@@ -319,20 +316,6 @@ public class MainActivity extends ComponentActivity {
         }
         camera.getCameraControl().setLinearZoom((float) Math.max(0, Math.min(1, c.optDouble("zoom", 0))));
         BarcodeScannerOptions.Builder ob = optionsBase != null ? optionsBase : new BarcodeScannerOptions.Builder();
-        if (autoZoom) {
-            float maxZoom = 1f;
-            try {
-                maxZoom = camera.getCameraInfo().getZoomState().getValue().getMaxZoomRatio();
-            } catch (Exception ignored) {
-            }
-            if (maxZoom > 1f) {
-                ob.setZoomSuggestionOptions(new ZoomSuggestionOptions.Builder(ratio -> {
-                    if (camera == null) return false;
-                    camera.getCameraControl().setZoomRatio(ratio);
-                    return true;
-                }).setMaxSupportedZoomRatio(Math.min(maxZoom, 4f)).build());
-            }
-        }
         scanner = BarcodeScanning.getClient(ob.build());
         lastHit = System.currentTimeMillis();
         ui.removeCallbacks(refocus);
