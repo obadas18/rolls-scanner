@@ -117,7 +117,7 @@ public class MainActivity extends ComponentActivity {
     private BarcodeScanner scanner;
     private String pendingCfg;
     private boolean scanning;
-    private volatile float boxW = .86f, boxH = .34f;
+    private volatile float boxW = .86f, boxH = .5f;
     private volatile int viewW = 1, viewH = 1;
     private String focusMode = "auto";
     /** Which reader: "google" (ML Kit), "zxing", or "both" (the page records a code when the two agree). */
@@ -229,7 +229,7 @@ public class MainActivity extends ComponentActivity {
         FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.RIGHT);
         tl.setMargins(0, (int) (8 * dp), (int) (8 * dp), 0);
         camBox.addView(torchBtn, tl);
-        int camH = (int) (getResources().getDisplayMetrics().heightPixels * 0.40f);
+        int camH = (int) (getResources().getDisplayMetrics().heightPixels * 0.50f);
         root.addView(camBox, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, camH));
 
         web = new WebView(this);
@@ -388,7 +388,7 @@ public class MainActivity extends ComponentActivity {
         JSONArray box = c.optJSONArray("box");
         if (box != null && box.length() == 2) {
             boxW = (float) box.optDouble(0, .86);
-            boxH = (float) box.optDouble(1, .34);
+            boxH = (float) box.optDouble(1, .5);
         }
         overlay.setBox(boxW, boxH);
         overlay.setLine(c.optBoolean("line", true));
@@ -905,7 +905,7 @@ public class MainActivity extends ComponentActivity {
     /** Draws the scan box, a red aiming line, a green flash on each roll, and a focus ring. */
     private static class Overlay extends View {
         private final Paint dim = new Paint(), frame = new Paint(Paint.ANTI_ALIAS_FLAG), corner = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(), ok = new Paint(), ring = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private float bw = .86f, bh = .34f, fx = -1, fy = -1;
+        private float bw = .86f, bh = .5f, fx = -1, fy = -1;
         private boolean showLine = true;
         private long flashAt, ringAt;
 
