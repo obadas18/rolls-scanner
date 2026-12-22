@@ -15,7 +15,9 @@ import android.media.Image;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Size;
+import android.view.Gravity;
 import android.view.MotionEvent;
+import android.view.ScaleGestureDetector;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
@@ -29,6 +31,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.SeekBar;
 
 import androidx.activity.ComponentActivity;
 import androidx.annotation.OptIn;
@@ -103,6 +106,10 @@ public class MainActivity extends ComponentActivity {
     private volatile String engine = "both";
     private volatile MultiFormatReader zx;
     private byte[] yBuf, zxBuf;
+    /** Zoom 0..1, set by the bar over the camera or a two-finger pinch. */
+    private float zoomLin;
+    private SeekBar zoomBar;
+    private boolean pinching;
     private BarcodeScannerOptions.Builder optionsBase;
     private volatile long lastHit;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -140,13 +147,44 @@ public class MainActivity extends ComponentActivity {
             viewW = Math.max(1, r - l);
             viewH = Math.max(1, b - t);
         });
+        final ScaleGestureDetector pinch = new ScaleGestureDetector(this, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            @Override
+            public boolean onScale(ScaleGestureDetector d) {
+                setZoom(zoomLin + (d.getScaleFactor() - 1f) * 0.8f, true);
+                return true;
+            }
+        });
         overlay.setOnTouchListener((v, e) -> {
-            if (e.getAction() == MotionEvent.ACTION_UP) {
+            pinch.onTouchEvent(e);
+            int a = e.getActionMasked();
+            if (a == MotionEvent.ACTION_DOWN) pinching = false;
+            if (e.getPointerCount() > 1 || pinch.isInProgress()) pinching = true;
+            if (a == MotionEvent.ACTION_UP && !pinching) {
                 focusAt(e.getX(), e.getY());
                 if (web != null) web.evaluateJavascript("window.__nativeTap&&__nativeTap()", null);
             }
             return true;
         });
+        zoomBar = new SeekBar(this);
+        zoomBar.setMax(100);
+        zoomBar.setBackgroundColor(0x55000000);
+        int pad = (int) (12 * getResources().getDisplayMetrics().density);
+        zoomBar.setPadding(pad * 2, pad, pad * 2, pad);
+        zoomBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar sb, int p, boolean fromUser) {
+                if (fromUser) setZoom(p / 100f, true);
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar sb) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar sb) {
+            }
+        });
+        camBox.addView(zoomBar, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
         int camH = (int) (getResources().getDisplayMetrics().heightPixels * 0.40f);
         root.addView(camBox, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, camH));
 
@@ -248,9 +286,7 @@ public class MainActivity extends ComponentActivity {
 
         @JavascriptInterface
         public void zoom(double z) {
-            runOnUiThread(() -> {
-                if (camera != null) camera.getCameraControl().setLinearZoom((float) Math.max(0, Math.min(1, z)));
-            });
+            runOnUiThread(() -> setZoom((float) z, false));
         }
 
         @JavascriptInterface
@@ -354,7 +390,7 @@ public class MainActivity extends ComponentActivity {
             failed("bind");
             return;
         }
-        camera.getCameraControl().setLinearZoom((float) Math.max(0, Math.min(1, c.optDouble("zoom", 0))));
+        setZoom((float) c.optDouble("zoom", 0), false);
         BarcodeScannerOptions.Builder ob = optionsBase != null ? optionsBase : new BarcodeScannerOptions.Builder();
         scanner = BarcodeScanning.getClient(ob.build());
         lastHit = System.currentTimeMillis();
@@ -362,6 +398,14 @@ public class MainActivity extends ComponentActivity {
         ui.postDelayed(() -> centerFocus(), 300);
         if ("auto2".equals(focusMode)) ui.postDelayed(refocus, 2500);
         sendState("{\"on\":true,\"torch\":false,\"hasTorch\":" + camera.getCameraInfo().hasFlashUnit() + "}");
+    }
+
+    /** Sets the zoom (0..1) on the camera and the bar; report=true also tells the page so it is kept. */
+    private void setZoom(float z, boolean report) {
+        zoomLin = Math.max(0f, Math.min(1f, z));
+        if (camera != null) camera.getCameraControl().setLinearZoom(zoomLin);
+        if (zoomBar != null) zoomBar.setProgress(Math.round(zoomLin * 100));
+        if (report) sendState("{\"zoom\":" + zoomLin + "}");
     }
 
     private void failed(String why) {

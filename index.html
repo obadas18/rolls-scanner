@@ -118,7 +118,8 @@ video{display:block;width:100%;height:42vh;min-height:220px;object-fit:cover}
 #fl.on{opacity:1;transition:none}
 #cw .cb{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:8px}
 #cw .cb button{background:rgba(0,0,0,.55);color:#fff;border-color:rgba(255,255,255,.4);font-size:18px;padding:10px 14px}
-#cmsg{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(0,0,0,.7);color:#fff;border-radius:8px;padding:8px;font-size:14px}
+#czb{position:absolute;left:8px;right:8px;bottom:8px;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff}#czb[hidden]{display:none}#czb input{flex:1;padding:0;border:0;background:none;accent-color:#fff}
+#cmsg{position:absolute;left:8px;right:8px;bottom:56px;background:rgba(0,0,0,.7);color:#fff;border-radius:8px;padding:8px;font-size:14px}
 details{margin-top:10px;border:1px solid var(--bd);border-radius:12px;padding:4px 12px;background:var(--card)}
 details summary{font-weight:700;padding:10px 0;cursor:pointer;color:var(--ink2)}
 .set{display:grid;gap:10px;padding:4px 0 10px}
@@ -181,7 +182,7 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
 
 <section class="card scanc">
   <div class="row"><button class="big p" id="cam">📷 ابدأ المسح بالكاميرا</button><button id="tor" hidden title="الكشاف">🔦</button></div>
-  <div id="cw" hidden><video id="vid" playsinline muted autoplay></video><div id="aim"></div><div id="fl"></div><div class="cb"><button id="cst">⏹ إيقاف</button></div><div id="cmsg" hidden></div></div>
+  <div id="cw" hidden><video id="vid" playsinline muted autoplay></video><div id="aim"></div><div id="fl"></div><div class="cb"><button id="cst">⏹ إيقاف</button></div><div id="czb" hidden><span>🔍</span><input type="range" id="czoom" min="0" max="100" step="5" aria-label="زوم"></div><div id="cmsg" hidden></div></div>
   <div id="last"><span class="hint">جاهز للمسح. أول توب بيظهر هنا.</span></div>
   <div class="row kbrow">
     <input id="scan" inputmode="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="سكانر بلوتوث / كيبورد" autofocus>
@@ -193,7 +194,6 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
   <div class="set">
     <label>طريقة المسح<select id="s_mode"><option value="auto">تلقائي (أول ما يشوف الملصق)</option><option value="tap">بالضغط (اضغط على الصورة لكل ملصق)</option></select></label>
     <label>دقة الكاميرا<select id="s_res"><option value="720">عادية 720</option><option value="1080">عالية 1080</option><option value="max">أعلى دقة</option></select></label>
-    <label>التقريب (زوم) <b id="s_zv">0%</b><input type="range" id="s_zoom" min="0" max="100" step="5"></label>
     <label>حجم مربع المسح<select id="s_box"><option value="f">كل الصورة (أسرع)</option><option value="s">صغير (أدق مع الملصقات القريبة من بعض)</option><option value="m">متوسط</option><option value="l">كبير</option></select></label>
     <label>التركيز<select id="s_focus"><option value="auto">تلقائي (ثابت)</option><option value="auto2">تلقائي مع إعادة كل ثانيتين ونص (القديم، في التطبيق)</option><option value="tap">باللمس (اضغط على الصورة ويثبت)</option></select></label>
     <label>تأكيد القراءة<select id="s_conf"><option value="1">قراءة واحدة (أسرع)</option><option value="2">قراءتين متطابقتين</option><option value="3">3 قراءات (الأدق)</option></select></label>
@@ -399,7 +399,7 @@ function camReady(){
 /* called by the app's own scanner */
 window.__nativeScan=function(v,f,s){if(f&&f!==cam.fmtSeen){cam.fmtSeen=f;var e=$("s_seen");if(e)e.textContent="نوع باركود الملصقات اللي اتقرى: "+f}if(cam.on&&cam.native)seen(v,s)};
 window.__nativeState=function(s){try{s=typeof s==="string"?JSON.parse(s):s}catch(e){s={}}if(s.error){cam.busy=false;cam.on=false;cam.native=false;camUI(false);msg(s.error==="denied"?"الكاميرا مش مسموح بيها. اسمح بالكاميرا للتطبيق من إعدادات الموبايل، وبعدين اضغط زر الكاميرا تاني.":"الكاميرا ما اشتغلتش ("+s.error+"). استخدم زر الصورة.");return}
-  if(s.on){cam.native=true;camReady()}if("torch" in s){cam.torch=!!s.torch;$("tor").className=cam.torch?"on":""}};
+  if(s.on){cam.native=true;camReady()}if("zoom" in s){cfg.zoom=Math.round((+s.zoom||0)*100);cfgSave()}if("torch" in s){cam.torch=!!s.torch;$("tor").className=cam.torch?"on":""}};
 async function camStart(){
   if(cam.on||cam.busy)return;
   msg("");
@@ -412,7 +412,7 @@ async function camStart(){
   cam.stream=s;cam.track=s.getVideoTracks()[0];cam.torch=false;$("tor").className="";
   var caps={};try{caps=cam.track.getCapabilities?cam.track.getCapabilities():{}}catch(e){}cam.caps=caps;
   try{if(caps.focusMode&&caps.focusMode.indexOf("continuous")>=0)await cam.track.applyConstraints({advanced:[{focusMode:"continuous"}]})}catch(e){}
-  applyZoom();boxCss();
+  applyZoom();boxCss();$("czoom").value=cfg.zoom;$("czb").hidden=!(cam.caps&&cam.caps.zoom);
   var v=$("vid");v.srcObject=s;$("cw").hidden=false;
   try{await v.play()}catch(e){}
   cam.det=null;cam.zx=null;
@@ -444,7 +444,7 @@ document.addEventListener("visibilitychange",function(){if(document.hidden){if(c
 $("vid").addEventListener("click",function(e){tapArm();if(!cam.track)return;var r=this.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;cam.track.applyConstraints({advanced:[{pointsOfInterest:[{x:x,y:y}],focusMode:cfg.focus==="tap"?"single-shot":"continuous"}]}).catch(function(){})});
 
 /* settings panel */
-function setUI(){$("s_res").value=cfg.res;$("s_zoom").value=cfg.zoom;$("s_zv").textContent=cfg.zoom+"%";$("s_box").value=cfg.box;$("s_focus").value=cfg.focus;$("s_conf").value=String(cfg.conf);$("s_dup").value=String(cfg.dup);$("s_mode").value=cfg.mode||"auto";$("s_gap").value=cfg.gap;gapTxt();$("s_fmt").value=cfg.fmt;$("s_eng").value=cfg.eng||"both";$("s_pfx").checked=cfg.pfx!==false;$("s_vote").checked=cfg.vote!==false;$("s_autoc").checked=cfg.autoc!==false;$("s_snd").checked=!!cfg.snd;$("s_vib").checked=!!cfg.vib;boxCss()}
+function setUI(){$("czoom").value=cfg.zoom;$("s_res").value=cfg.res;$("s_box").value=cfg.box;$("s_focus").value=cfg.focus;$("s_conf").value=String(cfg.conf);$("s_dup").value=String(cfg.dup);$("s_mode").value=cfg.mode||"auto";$("s_gap").value=cfg.gap;gapTxt();$("s_fmt").value=cfg.fmt;$("s_eng").value=cfg.eng||"both";$("s_pfx").checked=cfg.pfx!==false;$("s_vote").checked=cfg.vote!==false;$("s_autoc").checked=cfg.autoc!==false;$("s_snd").checked=!!cfg.snd;$("s_vib").checked=!!cfg.vib;boxCss()}
 $("setp").addEventListener("change",function(e){var id=e.target.id;
   if(id==="s_res"){cfg.res=e.target.value;cfgSave();camRestart()}
   else if(id==="s_box"){cfg.box=e.target.value;cfgSave();boxCss();if(cam.native)camRestart()}
@@ -458,11 +458,17 @@ $("setp").addEventListener("change",function(e){var id=e.target.id;
   else if(id==="s_vote"){cfg.vote=e.target.checked;cam.votes=[];cam.cand="";cfgSave()}
   else if(id==="s_autoc"){cfg.autoc=e.target.checked;cfgSave();render()}
   else if(id==="s_snd"){cfg.snd=e.target.checked;cfgSave()}
-  else if(id==="s_vib"){cfg.vib=e.target.checked;cfgSave()}
-  else if(id==="s_zoom"){cfgSave()}});
+  else if(id==="s_vib"){cfg.vib=e.target.checked;cfgSave()}});
 function gapTxt(){$("s_gv").textContent=(+cfg.gap).toFixed(1)+" ثانية"}
 $("s_gap").addEventListener("input",function(){cfg.gap=+this.value;gapTxt();cfgSave()});
-$("s_zoom").addEventListener("input",function(){cfg.zoom=+this.value;$("s_zv").textContent=cfg.zoom+"%";applyZoom()});
+/* zoom lives on the camera: a bar over the picture and two-finger pinch (in the app both are drawn by the app itself) */
+function zoomSet(z,save){cfg.zoom=Math.max(0,Math.min(100,Math.round(z)));$("czoom").value=cfg.zoom;applyZoom();if(save)cfgSave()}
+$("czoom").addEventListener("input",function(){zoomSet(+this.value,false)});
+$("czoom").addEventListener("change",function(){cfgSave()});
+(function(){var d0=0,z0=0;function dist(t){var x=t[0].clientX-t[1].clientX,y=t[0].clientY-t[1].clientY;return Math.sqrt(x*x+y*y)}
+  $("cw").addEventListener("touchstart",function(e){if(e.touches.length===2){d0=dist(e.touches);z0=cfg.zoom}},{passive:true});
+  $("cw").addEventListener("touchmove",function(e){if(e.touches.length===2&&d0){e.preventDefault();zoomSet(z0+(dist(e.touches)/d0-1)*80,false)}},{passive:false});
+  $("cw").addEventListener("touchend",function(e){if(d0&&e.touches.length<2){d0=0;cfgSave()}},{passive:true});})();
 $("s_reset").onclick=function(){cfg=JSON.parse(JSON.stringify(CFG_DEF));cfgSave();setUI();applyZoom();camRestart()};
 setUI();
 
