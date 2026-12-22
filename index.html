@@ -183,7 +183,7 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
 
 <section class="card scanc">
   <div class="row"><button class="big p" id="cam">📷 ابدأ المسح بالكاميرا</button><button id="tor" hidden title="الكشاف">🔦</button></div>
-  <div id="cw" hidden><video id="vid" playsinline muted autoplay></video><div id="aim"><i class="k1"></i><i class="k2"></i><i class="k3"></i><i class="k4"></i></div><div id="fl"></div><div class="cb"><button id="cst">⏹ إيقاف</button><span class="cbr"><button id="cpic" type="button" title="قراءة من صورة">🖼</button><button id="ctor" type="button" title="الكشاف" hidden>🔦</button></span></div><div id="czb" hidden><button id="czm" type="button" aria-label="تصغير">−</button><input type="range" id="czoom" min="0" max="100" step="5" aria-label="زوم"><button id="czp" type="button" aria-label="تكبير">+</button></div><div id="cmsg" hidden></div></div>
+  <div id="cw" hidden><video id="vid" playsinline muted autoplay></video><div id="aim"><i class="k1"></i><i class="k2"></i><i class="k3"></i><i class="k4"></i></div><div id="fl"></div><div class="cb"><button id="cst">⏹ إيقاف</button><span class="cbr"><button id="ctor" type="button" title="الكشاف" hidden>🔦</button></span></div><div id="czb" hidden><button id="czm" type="button" aria-label="تصغير">−</button><input type="range" id="czoom" min="0" max="100" step="5" aria-label="زوم"><button id="czp" type="button" aria-label="تكبير">+</button></div><div id="cmsg" hidden></div></div>
   <div id="last"><span class="hint">جاهز للمسح. أول توب بيظهر هنا.</span></div>
   <div class="row kbrow">
     <input id="scan" inputmode="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="سكانر بلوتوث / كيبورد" autofocus>
@@ -208,7 +208,7 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
     <div class="row"><label class="chk"><input type="checkbox" id="s_autoc"> اللون يظهر لوحده من قايمة الأكواد</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_snd"> صوت</label><label class="chk"><input type="checkbox" id="s_vib"> اهتزاز</label></div>
     <div class="hint" id="s_seen"></div>
-    <div class="row"><button id="pic" type="button" style="flex:1">🖼 قراءة من صورة</button><button id="s_reset" type="button">رجوع للأصل</button></div>
+    <div class="row"><button id="s_reset" type="button" style="flex:1">رجوع للأصل</button></div>
   </div>
 </details>
 <input type="file" id="fi" accept="image/*" capture="environment" hidden>
@@ -393,14 +393,14 @@ function tick(g){
   }else{cam.timer=setTimeout(tick,30,g)}
 }
 function camUI(on){$("cw").hidden=!on||cam.native;$("tor").hidden=!on||!(cam.native||cam.caps.torch);$("ctor").hidden=!on||!(cam.caps&&cam.caps.torch);$("cam").textContent=on?"⏹ إيقاف الكاميرا":"📷 ابدأ المسح بالكاميرا";$("cam").className=on?"big":"big p"}
-function noCamText(){return "كروم مانع الكاميرا المباشرة لأن الصفحة مفتوحة كملف"+(window.isSecureContext===false?" (مش رابط https)":"")+". زر الصورة شغال لحد ما الصفحة تتفتح من رابط."}
+function noCamText(){return "كروم مانع الكاميرا المباشرة لأن الصفحة مفتوحة كملف"+(window.isSecureContext===false?" (مش رابط https)":"")+". استخدم السكنر البلوتوث أو الإضافة اليدوية لحد ما الصفحة تتفتح من رابط."}
 function camErr(e){
   var n=e&&e.name||"";
   if((n==="NotAllowedError"||n==="SecurityError")&&window.isSecureContext===false)msg(noCamText());
   else if(n==="NotAllowedError"||n==="SecurityError")msg("الكاميرا مش مسموح بيها. اسمح بالكاميرا من إعدادات التطبيق أو المتصفح، وبعدين اضغط زر الكاميرا تاني.");
   else if(n==="NotReadableError"||n==="AbortError")msg("الكاميرا مشغولة في تطبيق تاني. اقفله وجرب تاني.");
   else if(n==="NotFoundError"||n==="OverconstrainedError")msg("مفيش كاميرا متاحة على الجهاز ده.");
-  else msg("الكاميرا ما اشتغلتش ("+(n||"خطأ")+"). استخدم زر الصورة.");
+  else msg("الكاميرا ما اشتغلتش ("+(n||"خطأ")+"). استخدم السكنر البلوتوث أو الإضافة اليدوية.");
 }
 function camReady(){
   cam.on=true;cam.want=true;cam.busy=false;cam.cand="";cam.candN=0;cam.hit=0;cam.detErr=0;cam.gen=(cam.gen||0)+1;camUI(true);
@@ -409,7 +409,7 @@ function camReady(){
 }
 /* called by the app's own scanner */
 window.__nativeScan=function(v,f,s){if(f&&f!==cam.fmtSeen){cam.fmtSeen=f;var e=$("s_seen");if(e)e.textContent="نوع باركود الملصقات اللي اتقرى: "+f}if(cam.on&&cam.native)seen(v,s)};
-window.__nativeState=function(s){try{s=typeof s==="string"?JSON.parse(s):s}catch(e){s={}}if(s.error){cam.busy=false;cam.on=false;cam.native=false;camUI(false);msg(s.error==="denied"?"الكاميرا مش مسموح بيها. اسمح بالكاميرا للتطبيق من إعدادات الموبايل، وبعدين اضغط زر الكاميرا تاني.":"الكاميرا ما اشتغلتش ("+s.error+"). استخدم زر الصورة.");return}
+window.__nativeState=function(s){try{s=typeof s==="string"?JSON.parse(s):s}catch(e){s={}}if(s.error){cam.busy=false;cam.on=false;cam.native=false;camUI(false);msg(s.error==="denied"?"الكاميرا مش مسموح بيها. اسمح بالكاميرا للتطبيق من إعدادات الموبايل، وبعدين اضغط زر الكاميرا تاني.":"الكاميرا ما اشتغلتش ("+s.error+"). استخدم السكنر البلوتوث أو الإضافة اليدوية.");return}
   if(s.on){cam.native=true;camReady()}if("zoom" in s){cfg.zoom=Math.round((+s.zoom||0)*100);cfgSave()}if("torch" in s){cam.torch=!!s.torch;$("tor").className=cam.torch?"on":""}};
 async function camStart(){
   if(cam.on||cam.busy)return;
@@ -431,7 +431,7 @@ async function camStart(){
   try{if(loadZX())cam.zx=zxReader()}catch(e){}
   if(cfg.eng==="zxing"&&cam.zx)cam.det=null;
   if(cfg.eng==="google"&&cam.det)cam.zx=null;
-  if(!cam.det&&!cam.zx){cam.busy=false;camStop(true);msg("مكتبة قراءة الباركود ما اشتغلتش. استخدم زر الصورة.");return}
+  if(!cam.det&&!cam.zx){cam.busy=false;camStop(true);msg("مكتبة قراءة الباركود ما اشتغلتش. استخدم السكنر البلوتوث أو الإضافة اليدوية.");return}
   camReady();
   tick(cam.gen);
 }
@@ -478,7 +478,6 @@ function zoomSet(z,save){cfg.zoom=Math.max(0,Math.min(100,Math.round(z)));$("czo
 $("czoom").addEventListener("input",function(){zoomSet(+this.value,false)});
 $("czoom").addEventListener("change",function(){cfgSave()});
 $("czm").onclick=function(){zoomSet(cfg.zoom-10,true)};$("czp").onclick=function(){zoomSet(cfg.zoom+10,true)};
-$("cpic").onclick=function(){$("fi").click()};
 $("ctor").onclick=function(){$("tor").onclick();setTimeout(function(){$("ctor").className=$("tor").className},400)};
 (function(){var d0=0,z0=0;function dist(t){var x=t[0].clientX-t[1].clientX,y=t[0].clientY-t[1].clientY;return Math.sqrt(x*x+y*y)}
   $("cw").addEventListener("touchstart",function(e){if(e.touches.length===2){d0=dist(e.touches);z0=cfg.zoom}},{passive:true});
@@ -526,7 +525,7 @@ codesUI();
 setTimeout(function(){sheetSync(false)},1500);
 
 /* photo of a barcode */
-$("pic").onclick=function(){$("fi").click()};
+
 $("fi").onchange=async function(){
   var f=this.files&&this.files[0];if(!f)return;
   var url=URL.createObjectURL(f),done=false;
