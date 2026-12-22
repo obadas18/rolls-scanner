@@ -56,10 +56,22 @@ import android.os.Looper;
 import com.google.mlkit.vision.barcode.common.Barcode;
 import com.google.mlkit.vision.common.InputImage;
 
+import com.google.zxing.BarcodeFormat;
+import com.google.zxing.BinaryBitmap;
+import com.google.zxing.DecodeHintType;
+import com.google.zxing.MultiFormatReader;
+import com.google.zxing.PlanarYUVLuminanceSource;
+import com.google.zxing.Result;
+import com.google.zxing.common.HybridBinarizer;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.nio.ByteBuffer;
+import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -87,6 +99,10 @@ public class MainActivity extends ComponentActivity {
     private volatile float boxW = .86f, boxH = .34f;
     private volatile int viewW = 1, viewH = 1;
     private String focusMode = "auto";
+    /** Which reader: "google" (ML Kit), "zxing", or "both" (the page records a code when the two agree). */
+    private volatile String engine = "both";
+    private volatile MultiFormatReader zx;
+    private byte[] yBuf, zxBuf;
     private BarcodeScannerOptions.Builder optionsBase;
     private volatile long lastHit;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -269,6 +285,24 @@ public class MainActivity extends ComponentActivity {
                     Barcode.FORMAT_ITF, Barcode.FORMAT_CODE_39, Barcode.FORMAT_EAN_8, Barcode.FORMAT_CODABAR);
         }
         optionsBase = ob;
+
+        engine = c.optString("eng", "both");
+        List<BarcodeFormat> zf = new ArrayList<>();
+        zf.add(BarcodeFormat.EAN_13);
+        if (!"ean13".equals(c.optString("fmt"))) {
+            zf.add(BarcodeFormat.CODE_128);
+            zf.add(BarcodeFormat.UPC_A);
+            zf.add(BarcodeFormat.ITF);
+            zf.add(BarcodeFormat.CODE_39);
+            zf.add(BarcodeFormat.EAN_8);
+            zf.add(BarcodeFormat.CODABAR);
+        }
+        Map<DecodeHintType, Object> hints = new EnumMap<>(DecodeHintType.class);
+        hints.put(DecodeHintType.POSSIBLE_FORMATS, zf);
+        hints.put(DecodeHintType.TRY_HARDER, Boolean.TRUE);
+        MultiFormatReader zr = new MultiFormatReader();
+        zr.setHints(hints);
+        zx = zr;
         if (scanner != null) scanner.close();
         scanner = null;
 
@@ -356,17 +390,84 @@ public class MainActivity extends ComponentActivity {
     private void analyze(ImageProxy proxy) {
         Image img = proxy.getImage();
         BarcodeScanner sc = scanner;
-        if (img == null || sc == null || !scanning) {
+        String eng = engine;
+        boolean useG = !"zxing".equals(eng), useZ = !"google".equals(eng);
+        if (img == null || !scanning || (useG && sc == null)) {
             proxy.close();
             return;
         }
         int rot = proxy.getImageInfo().getRotationDegrees();
         final int iw = rot % 180 == 0 ? proxy.getWidth() : proxy.getHeight();
         final int ih = rot % 180 == 0 ? proxy.getHeight() : proxy.getWidth();
+        if (useZ) {
+            Result z = null;
+            try {
+                z = zxRead(img, rot, iw, ih);
+            } catch (Exception ignored) {
+            }
+            if (z != null) send(z.getText(), z.getBarcodeFormat().name().replace('_', '-'), "z");
+        }
+        if (!useG) {
+            proxy.close();
+            return;
+        }
         InputImage in = InputImage.fromMediaImage(img, rot);
         sc.process(in)
                 .addOnSuccessListener(list -> pick(list, iw, ih))
                 .addOnCompleteListener(t -> proxy.close());
+    }
+
+    /**
+     * Reads the scan box with ZXing: copies the camera's grey (Y) plane for the box, turned upright,
+     * so the bars stand across the rows ZXing reads. Returns null when nothing was read.
+     */
+    private Result zxRead(Image img, int rot, int iw, int ih) {
+        MultiFormatReader r = zx;
+        if (r == null) return null;
+        Image.Plane p = img.getPlanes()[0];
+        int W = img.getWidth(), H = img.getHeight(), rs = p.getRowStride(), ps = p.getPixelStride();
+        ByteBuffer b = p.getBuffer().duplicate();
+        b.rewind();
+        int n = b.remaining();
+        if (yBuf == null || yBuf.length < n) yBuf = new byte[n];
+        b.get(yBuf, 0, n);
+        float scale = Math.max(viewW / (float) iw, viewH / (float) ih);
+        int cw = (int) Math.min(iw, boxW * viewW / scale), ch = (int) Math.min(ih, boxH * viewH / scale);
+        int step = Math.max(cw, ch) > 2000 ? 2 : 1;
+        int ow = cw / step, oh = ch / step;
+        if (ow < 40 || oh < 20) return null;
+        int x0 = (iw - cw) / 2, y0 = (ih - ch) / 2;
+        if (zxBuf == null || zxBuf.length < ow * oh) zxBuf = new byte[ow * oh];
+        byte[] out = zxBuf;
+        for (int j = 0; j < oh; j++) {
+            int uy = y0 + j * step, o = j * ow;
+            for (int i = 0; i < ow; i++) {
+                int ux = x0 + i * step, sx, sy;
+                switch (rot) {
+                    case 90: sx = uy; sy = H - 1 - ux; break;
+                    case 180: sx = W - 1 - ux; sy = H - 1 - uy; break;
+                    case 270: sx = W - 1 - uy; sy = ux; break;
+                    default: sx = ux; sy = uy;
+                }
+                int k = sy * rs + sx * ps;
+                out[o + i] = k < n ? yBuf[k] : 0;
+            }
+        }
+        PlanarYUVLuminanceSource src = new PlanarYUVLuminanceSource(out, ow, oh, 0, 0, ow, oh, false);
+        try {
+            return r.decodeWithState(new BinaryBitmap(new HybridBinarizer(src)));
+        } catch (Exception e) {
+            return null;
+        } finally {
+            r.reset();
+        }
+    }
+
+    private void send(String v, String fmt, String src) {
+        lastHit = System.currentTimeMillis();
+        runOnUiThread(() -> {
+            if (scanning) web.evaluateJavascript("window.__nativeScan&&__nativeScan(" + JSONObject.quote(v) + "," + JSONObject.quote(fmt) + "," + JSONObject.quote(src) + ")", null);
+        });
     }
 
     /** Sends the code nearest the middle of the scan box to the page. */
@@ -392,12 +493,7 @@ public class MainActivity extends ComponentActivity {
             }
         }
         if (best == null) return;
-        final String v = best;
-        final String fmt = formatName(bestF);
-        lastHit = System.currentTimeMillis();
-        runOnUiThread(() -> {
-            if (scanning) web.evaluateJavascript("window.__nativeScan&&__nativeScan(" + JSONObject.quote(v) + "," + JSONObject.quote(fmt) + ")", null);
-        });
+        send(best, formatName(bestF), "g");
     }
 
     private static String formatName(int f) {
