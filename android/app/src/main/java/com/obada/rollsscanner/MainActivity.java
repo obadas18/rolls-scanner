@@ -106,8 +106,15 @@ public class MainActivity extends ComponentActivity {
     private BarcodeScannerOptions.Builder optionsBase;
     private volatile long lastHit;
     private final Handler ui = new Handler(Looper.getMainLooper());
-    /** Kept only so stop/restart can clear an old pending refocus; focus is no longer re-triggered on a timer. */
-    private final Runnable refocus = () -> { };
+    /** Only for focus "auto2" (the old way): refocus on the centre every 2.5 s while nothing is read. */
+    private final Runnable refocus = new Runnable() {
+        @Override
+        public void run() {
+            if (!scanning || camera == null) return;
+            if ("auto2".equals(focusMode) && System.currentTimeMillis() - lastHit > 2500) centerFocus();
+            ui.postDelayed(this, 2500);
+        }
+    };
 
     @SuppressLint({"SetJavaScriptEnabled", "ClickableViewAccessibility"})
     @Override
@@ -353,6 +360,7 @@ public class MainActivity extends ComponentActivity {
         lastHit = System.currentTimeMillis();
         ui.removeCallbacks(refocus);
         ui.postDelayed(() -> centerFocus(), 300);
+        if ("auto2".equals(focusMode)) ui.postDelayed(refocus, 2500);
         sendState("{\"on\":true,\"torch\":false,\"hasTorch\":" + camera.getCameraInfo().hasFlashUnit() + "}");
     }
 
