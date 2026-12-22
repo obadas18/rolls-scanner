@@ -307,8 +307,8 @@ function zxReader(){var r=new ZXing.MultiFormatReader(),h=new Map();var F=ZXing.
 
 /* camera settings, kept on this phone */
 var IS_APP=false;try{IS_APP=!!window.NativeScan}catch(e){}
-var CFG_DEF={res:IS_APP?"720":"1080",zoom:0,box:"f",focus:"auto",conf:IS_APP?1:2,dup:1,gap:0.4,mode:"auto",fmt:"all",snd:true,vib:true};
-var cfg=(function(){var c={};try{c=JSON.parse(localStorage.getItem("rolls_cfg")||"{}")||{}}catch(e){}var o={};for(var k in CFG_DEF)o[k]=(k in c)?c[k]:CFG_DEF[k];return o})();
+var CFG_DEF={v:2,res:IS_APP?"max":"1080",zoom:0,box:"f",focus:"auto",conf:IS_APP?1:2,dup:1,gap:0.4,mode:"auto",fmt:"all",snd:true,vib:true};
+var cfg=(function(){var c={};try{c=JSON.parse(localStorage.getItem("rolls_cfg")||"{}")||{}}catch(e){}if((+c.v||1)<2&&IS_APP)delete c.res;var o={};for(var k in CFG_DEF)o[k]=(k in c)?c[k]:CFG_DEF[k];return o})();
 function cfgSave(){try{localStorage.setItem("rolls_cfg",JSON.stringify(cfg))}catch(e){}}
 var BOX={s:[.6,.22],m:[.86,.34],l:[.96,.56],f:[1,1]};
 function boxCss(){var b=BOX[cfg.box]||BOX.m,a=$("aim");a.style.left=a.style.right=((1-b[0])/2*100)+"%";a.style.top=a.style.bottom=((1-b[1])/2*100)+"%"}
@@ -323,20 +323,25 @@ var zc=document.createElement("canvas"),zx2=zc.getContext("2d",{willReadFrequent
 function msg(t){$("msg").textContent=t;$("cmsg").textContent=t;$("cmsg").hidden=!t||$("cw").hidden;if(t)$("last").innerHTML='<div class="bad">'+esc(t)+'</div>'}
 function flash(){if(cam.native){try{NS.flash()}catch(e){}}var f=$("fl");f.className="on";setTimeout(function(){f.className=""},1000)}
 var TAP_MS=1500;/* tap mode: after a tap, record the first sticker read within 1.5 s */
-function tapArm(){if(cfg.mode!=="tap"||!cam.on)return;var t=Date.now();cam.armT=t;cam.lastAdd="";setTimeout(function(){if(cam.armT===t){cam.armT=0;msg("مقريتش الملصق، قرّب واضغط تاني")}},TAP_MS+50)}
+function tapArm(){if(cfg.mode!=="tap"||!cam.on)return;var t=Date.now();cam.armT=t;cam.lastAdd="";cam.votes=[];setTimeout(function(){if(cam.armT===t){cam.armT=0;msg("مقريتش الملصق، قرّب واضغط تاني")}},TAP_MS+50)}
 window.__nativeTap=function(){tapArm()};
 /* after any recorded camera read, ignore all reads for cfg.gap seconds (0 to 1, default 0.4) */
+/* every sticker starts with 900; a misread of the code half usually changes these digits too */
+var PFX="900",VOTE_MS=1500,VOTE_N=8;
+/* a code is recorded when it was read at least cfg.conf times and makes up 70% of the last 8 reads (within 1.5 s) */
 function seen(raw){
   var v=dg(raw||"").replace(/\D/g,""),now=Date.now(),need=+cfg.conf||1;
   if(v.length!==13)return;
+  if(v.indexOf(PFX)!==0||!ean13ok(v))return;
   cam.hit=now;
   if(cfg.mode==="tap"&&now-cam.armT>TAP_MS)return;
   if(v===cam.lastAdd&&now-cam.lastSeen<cfg.dup*1000){cam.lastSeen=now;return}
   if(now-cam.addT<(+cfg.gap||0)*1000)return;
-  if(v!==cam.cand||now-cam.candT>900){cam.cand=v;cam.candN=0}
-  cam.candT=now;cam.candN++;
-  if(cam.candN<need)return;
-  cam.cand="";cam.candN=0;cam.lastAdd=v;cam.lastSeen=now;cam.addT=now;cam.armT=0;flash();process(v,false,"cam");
+  var V=(cam.votes||[]).filter(function(x){return now-x.t<=VOTE_MS}),n=0;
+  V.push({v:v,t:now});if(V.length>VOTE_N)V=V.slice(-VOTE_N);cam.votes=V;
+  for(var i=0;i<V.length;i++)if(V[i].v===v)n++;
+  if(n<need||n*10<V.length*7)return;
+  cam.votes=[];cam.lastAdd=v;cam.lastSeen=now;cam.addT=now;cam.armT=0;flash();process(v,false,"cam");
 }
 function nearest(r,W,H){var best=null,bd=1e18;for(var i=0;i<r.length;i++){if(dg(r[i].rawValue||"").replace(/\D/g,"").length!==13)continue;var b=r[i].boundingBox,d=0;if(b){var dx=b.x+b.width/2-W/2,dy=b.y+b.height/2-H/2;d=dx*dx+dy*dy}if(d<bd){bd=d;best=r[i]}}return best}
 function zxFrame(v){

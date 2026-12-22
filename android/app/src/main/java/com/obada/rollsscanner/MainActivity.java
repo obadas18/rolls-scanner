@@ -90,14 +90,8 @@ public class MainActivity extends ComponentActivity {
     private BarcodeScannerOptions.Builder optionsBase;
     private volatile long lastHit;
     private final Handler ui = new Handler(Looper.getMainLooper());
-    private final Runnable refocus = new Runnable() {
-        @Override
-        public void run() {
-            if (!scanning || camera == null) return;
-            if ("auto".equals(focusMode) && System.currentTimeMillis() - lastHit > 2500) centerFocus();
-            ui.postDelayed(this, 2500);
-        }
-    };
+    /** Kept only so stop/restart can clear an old pending refocus; focus is no longer re-triggered on a timer. */
+    private final Runnable refocus = () -> { };
 
     @SuppressLint({"SetJavaScriptEnabled", "ClickableViewAccessibility"})
     @Override
@@ -297,7 +291,9 @@ public class MainActivity extends ComponentActivity {
         String res = c.optString("res", "1080");
         ResolutionStrategy rs;
         if ("max".equals(res)) {
-            rs = ResolutionStrategy.HIGHEST_AVAILABLE_STRATEGY;
+            // highest the camera gives, but no more than about 4K: phones with 50/108 MP sensors would
+            // otherwise hand ML Kit huge frames and read only a few times a second
+            rs = new ResolutionStrategy(new Size(3840, 2160), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER);
         } else {
             Size size = "720".equals(res) ? new Size(1280, 720) : new Size(1920, 1080);
             rs = new ResolutionStrategy(size, ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER);
@@ -323,7 +319,6 @@ public class MainActivity extends ComponentActivity {
         lastHit = System.currentTimeMillis();
         ui.removeCallbacks(refocus);
         ui.postDelayed(() -> centerFocus(), 300);
-        ui.postDelayed(refocus, 2500);
         sendState("{\"on\":true,\"torch\":false,\"hasTorch\":" + camera.getCameraInfo().hasFlashUnit() + "}");
     }
 
