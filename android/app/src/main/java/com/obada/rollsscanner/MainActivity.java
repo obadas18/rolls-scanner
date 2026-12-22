@@ -70,7 +70,12 @@ import com.google.zxing.common.HybridBinarizer;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -287,6 +292,39 @@ public class MainActivity extends ComponentActivity {
         @JavascriptInterface
         public void zoom(double z) {
             runOnUiThread(() -> setZoom((float) z, false));
+        }
+
+        /** Fetches the published codes sheet (CSV) for the page; only Google Sheets addresses. Answers through __nativeSheet. */
+        @JavascriptInterface
+        public void fetchSheet(String url) {
+            if (url == null || !url.startsWith("https://docs.google.com/spreadsheets/")) return;
+            new Thread(() -> {
+                String text = null;
+                HttpURLConnection h = null;
+                try {
+                    h = (HttpURLConnection) new URL(url).openConnection();
+                    h.setConnectTimeout(10000);
+                    h.setReadTimeout(15000);
+                    h.setInstanceFollowRedirects(true);
+                    if (h.getResponseCode() == 200) {
+                        try (InputStream in = h.getInputStream()) {
+                            ByteArrayOutputStream out = new ByteArrayOutputStream();
+                            byte[] buf = new byte[8192];
+                            int n, total = 0;
+                            while ((n = in.read(buf)) > 0 && total < 2_000_000) {
+                                out.write(buf, 0, n);
+                                total += n;
+                            }
+                            text = new String(out.toByteArray(), StandardCharsets.UTF_8);
+                        }
+                    }
+                } catch (Exception ignored) {
+                } finally {
+                    if (h != null) h.disconnect();
+                }
+                final String t = text;
+                runOnUiThread(() -> web.evaluateJavascript("window.__nativeSheet&&__nativeSheet(" + (t == null ? "null" : JSONObject.quote(t)) + ")", null));
+            }).start();
         }
 
         @JavascriptInterface

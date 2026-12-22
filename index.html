@@ -229,6 +229,10 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
   <div class="row"><input id="cd_in" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="كود أو أكتر، بينهم مسافة"><button class="p" id="cd_add" type="button">ضيف</button></div>
   <div class="hint">لو الكاميرا قرت كود مش في القايمة، هيظهر زر تضيفه بيه. القايمة فاضية = مفيش رفض.</div>
   <div class="row"><button type="button" id="cd_def">رجّع أكواد الشركة الأصلية</button></div>
+  <label>رابط شيت الأكواد (منشور على الويب بصيغة CSV)<input id="cd_url" inputmode="url" autocomplete="off" dir="ltr" placeholder="https://docs.google.com/spreadsheets/..."></label>
+  <div class="row"><button type="button" id="cd_sync">🔄 تحديث من الشيت</button></div>
+  <div class="hint" id="cd_st"></div>
+  <div class="hint">الأكواد اللي تحت متخزنة على الموبايل ده. أكواد الشيت بتتضاف عليها لوحدها كل ما التطبيق يفتح ومعاه نت.</div>
   <div id="cd_list" class="chips"></div>
 </details>
 
@@ -256,7 +260,7 @@ function chime(){if(window.cfg&&!cfg.snd){}else try{audio();var t=ac.currentTime
  if(!window.cfg||cfg.vib)try{navigator.vibrate&&navigator.vibrate([150,80,150])}catch(e){}}
 function codeChanged(c){return scans.length>0&&scans[scans.length-1].c!==c}
 function seqs(){var n={};return scans.map(function(s){n[s.c]=(n[s.c]||0)+1;return n[s.c]})}
-function colorOf(c){return colors[c]||(cfg.autoc!==false&&window.DEF_CODES&&DEF_CODES[c])||""}
+function colorOf(c){return colors[c]||(cfg.autoc!==false&&((window.codes&&codes.s[c])||(window.DEF_CODES&&DEF_CODES[c])))||""}
 /* each scan is kept as one record: b barcode, c code, w kg, t time, l محل/مخزن, k customer, m how it was read */
 function rec(b,c,w,m){return {b:b,c:c,w:w,t:Date.now(),l:loc,k:($("cust").value||"").trim(),m:m}}
 function ean13ok(v){if(!/^\d{13}$/.test(v))return false;var s=0;for(var i=0;i<12;i++)s+=(+v.charAt(i))*(i%2?3:1);return (10-s%10)%10===+v.charAt(12)}
@@ -476,18 +480,37 @@ setUI();
 /* the company's codes and colours (from the user, Dec 22); a phone starts with these and can add or remove */
 var DEF_CODES={"1":"درجه","10":"اسود مد","74":"افويت","75":"اسود","96":"ابيض","356":"احمر","357":"اكوا","359":"فوشي","361":"فضي","398":"نبيتي","410":"فرو افويت","411":"فرو اسود","412":"فرو بيج","413":"فرو نبيتي","414":"فرو عسلي","415":"فرو هافان","435":"بني","440":"نحاسي","444":"جيشي","510":"فرو وشين افويت","511":"فرو وشين اسود","512":"فرو وشين بيج","513":"فرو وشين نبيتي","514":"فرو وشين كافيه","515":"فرو وشين هافان","516":"فرو وشين فضي","517":"فرو وشين بني","640":"زنجاري","684":"سكري","723":"روز","815":"كشمير","816":"سيمون","817":"أصفر","955":"بيج","995":"بيج","1001":"بيج","1002":"اصفر","1003":"كشمير","2010":"روز","2011":"بترولي","2031":"روز","2080":"منت","2634":"كشمير","2641":"نبيتي","2703":"زيتي","2770":"كشميري","2840":"منت","3177":"بيج","3178":"بانجاني","3181":"بيج غامق","3294":"لبني","3323":"كحلي","3355":"زهري","3552":"جيشي","3642":"سيمون","3648":"كافيه","3649":"حديدي","3650":"كشمير","3757":"زيتي","3766":"عسلي","4332":"كافيه","4366":"دهبي","4389":"هافان","4785":"زهره العطرة","5080":"بانجاني","5081":"زيتوني","5511":"جيشي","5526":"كافيه","5533":"زهري","5543":"بيج محمر","5545":"كريز","5546":"عفني","5547":"كافيه","5576":"برجندي","5589":"تفاحي","5719":"اكوا","5721":"اصفر","5722":"لبني","5967":"فضي","6350":"زيتوني","6371":"بيج","6830":"بيج","10021":"عسلي","10022":"عسلي","10028":"روز","10029":"برجندي","32353":"بني","32354":"عنابي","32355":"بني","32358":"منت","32360":"نحاسي","33310":"كاكاو"};
 function defCodes(){return Object.keys(DEF_CODES).map(Number)}
-var CODES_KEY="rolls_codes",codes=(function(){var d=null;try{d=JSON.parse(localStorage.getItem(CODES_KEY)||"null")}catch(e){}if(!d||typeof d!=="object")return {on:true,c:defCodes()};return {on:d.on!==false,c:Array.isArray(d.c)?d.c:defCodes()}})();
+var CODES_KEY="rolls_codes",codes=(function(){var d=null;try{d=JSON.parse(localStorage.getItem(CODES_KEY)||"null")}catch(e){}if(!d||typeof d!=="object")return {on:true,c:defCodes(),s:{},u:"",t:0};return {on:d.on!==false,c:Array.isArray(d.c)?d.c:defCodes(),s:(d.s&&typeof d.s==="object")?d.s:{},u:typeof d.u==="string"?d.u:"",t:+d.t||0}})();
 function codesSave(){try{localStorage.setItem(CODES_KEY,JSON.stringify(codes))}catch(e){}codesUI()}
-function codeOk(c){return !codes.on||!codes.c.length||codes.c.indexOf(c)>=0}
+function codeOk(c){var n=codes.c.length+Object.keys(codes.s).length;return !codes.on||!n||codes.c.indexOf(c)>=0||(c in codes.s)}
 function codesAdd(list){list.forEach(function(c){c=parseInt(c,10);if(c>0&&codes.c.indexOf(c)<0)codes.c.push(c)});codes.c.sort(function(a,b){return a-b});codesSave()}
-function codesUI(){$("cdn").textContent=codes.c.length?"("+codes.c.length+")":"";$("cd_on").checked=codes.on;$("cd_list").innerHTML=codes.c.map(function(c){return '<span class="chip">'+c+'<button type="button" data-c="'+c+'" aria-label="شيل">×</button></span>'}).join("")}
+function codesUI(){var ns=Object.keys(codes.s).length;$("cdn").textContent=(codes.c.length||ns)?"("+(codes.c.length+ns)+")":"";$("cd_url").value=codes.u;$("cd_st").textContent=codes.u?(ns?"من الشيت: "+ns+" كود، آخر تحديث "+new Date(codes.t).toLocaleString("ar-EG"):"لسه متحدّثش من الشيت"):"";$("cd_on").checked=codes.on;$("cd_list").innerHTML=codes.c.map(function(c){return '<span class="chip">'+c+'<button type="button" data-c="'+c+'" aria-label="شيل">×</button></span>'}).join("")}
 function unknownCode(v){var c=parseInt(v.substr(1,6),10);beep("e");$("last").innerHTML='<div class="bad">الكود '+c+' مش في القايمة، ومتسجلش</div><div class="row"><button class="p" type="button" id="cd_new">➕ ضيف '+c+' للقايمة وسجّل التوب</button></div>';$("cd_new").onclick=function(){codesAdd([c]);process(v,false,"cam")}}
 $("cd_add").onclick=function(){var t=dg($("cd_in").value).match(/\d+/g)||[];if(t.length){codesAdd(t);$("cd_in").value=""}};
 $("cd_in").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("cd_add").click()}});
 $("cd_on").onchange=function(){codes.on=this.checked;codesSave()};
 $("cd_list").onclick=function(e){var b=e.target.closest("button[data-c]");if(!b)return;var c=+b.getAttribute("data-c");if(b.getAttribute("data-arm")!=="1"){b.setAttribute("data-arm","1");b.textContent="شيل؟";setTimeout(codesUI,3000);return}codes.c=codes.c.filter(function(x){return x!==c});codesSave()};
 $("cd_def").onclick=function(){codesAdd(defCodes())};
+/* shared codes sheet: published Google Sheet (CSV), column A code, column B colour; read on open and on the button */
+function csvRows(t){var rows=[],row=[],f="",q=false;for(var i=0;i<t.length;i++){var ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}else if(ch==='"')q=true;else if(ch===","){row.push(f);f=""}else if(ch==="\n"){row.push(f);rows.push(row);row=[];f=""}else if(ch!=="\r")f+=ch}if(f||row.length){row.push(f);rows.push(row)}return rows}
+function sheetApply(t,manual){
+  if(typeof t!=="string"||!t){$("cd_st").textContent="مقدرتش أقرا الشيت دلوقتي، شغال بآخر نسخة.";return}
+  var s={},n=0;csvRows(t).forEach(function(r){var c=parseInt(dg((r[0]||"").trim()),10);if(c>0&&/^\d+$/.test(dg((r[0]||"").trim()))){s[c]=(r[1]||"").trim();n++}});
+  if(!n){$("cd_st").textContent="الشيت مفيهوش أكواد. اتأكد إنه منشور بصيغة CSV.";return}
+  codes.s=s;codes.t=Date.now();codesSave();render();if(manual)toastMsg("اتحدّثت الأكواد من الشيت: "+n+" كود");
+}
+function toastMsg(t){try{msg("");$("last").innerHTML='<span class="hint">'+esc(t)+'</span>'}catch(e){}}
+var sheetManual=false;
+window.__nativeSheet=function(t){sheetApply(t,sheetManual);sheetManual=false};
+function sheetSync(manual){
+  var u=codes.u;if(!u)return;if(navigator.onLine===false){if(manual)$("cd_st").textContent="مفيش نت، شغال بآخر نسخة.";return}
+  sheetManual=!!manual;
+  fetch(u,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){sheetApply(t,manual);sheetManual=false},function(){if(NS&&NS.fetchSheet){try{NS.fetchSheet(u);return}catch(e){}}sheetApply(null,manual)});
+}
+$("cd_url").addEventListener("change",function(){var u=this.value.trim();if(u&&u.indexOf("https://docs.google.com/spreadsheets/")!==0){$("cd_st").textContent="الرابط لازم يكون رابط جوجل شيت.";return}codes.u=u;if(!u){codes.s={};codes.t=0}codesSave();render();if(u)sheetSync(true)});
+$("cd_sync").onclick=function(){sheetSync(true)};
 codesUI();
+setTimeout(function(){sheetSync(false)},1500);
 
 /* photo of a barcode */
 $("pic").onclick=function(){$("fi").click()};
