@@ -201,7 +201,7 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
     <label>تجاهل نفس الملصق لمدة<select id="s_dup"><option value="1">ثانية</option><option value="1.5">ثانية ونص</option><option value="2.5">ثانيتين ونص</option><option value="4">4 ثواني</option></select></label>
     <label>أنواع الباركود<select id="s_fmt"><option value="all">كل الأنواع</option><option value="ean13">EAN-13 بس (أسرع وأقل غلط)</option></select></label>
     <label>القارئ<select id="s_eng"><option value="both">الاتنين مع بعض: جوجل وZXing (الأدق)</option><option value="google">جوجل بس (أسرع)</option><option value="zxing">ZXing بس</option></select></label>
-    <div class="row"><label class="chk"><input type="checkbox" id="s_pfx"> قبول الملصقات اللي بتبدأ بـ 900 بس</label></div>
+    <div class="row"><label class="chk"><input type="checkbox" id="s_pfx"> قبول الملصقات اللي بتبدأ بـ 90 بس</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_snd"> صوت</label><label class="chk"><input type="checkbox" id="s_vib"> اهتزاز</label></div>
     <div class="hint" id="s_seen"></div>
     <div class="row"><button id="pic" type="button" style="flex:1">🖼 قراءة من صورة</button><button id="s_reset" type="button">رجوع للأصل</button></div>
@@ -226,6 +226,7 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
   <label class="chk"><input type="checkbox" id="cd_on"> رفض الأكواد اللي مش في القايمة (في الكاميرا)</label>
   <div class="row"><input id="cd_in" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="كود أو أكتر، بينهم مسافة"><button class="p" id="cd_add" type="button">ضيف</button></div>
   <div class="hint">لو الكاميرا قرت كود مش في القايمة، هيظهر زر تضيفه بيه. القايمة فاضية = مفيش رفض.</div>
+  <div class="row"><button type="button" id="cd_def">رجّع أكواد الشركة الأصلية</button></div>
   <div id="cd_list" class="chips"></div>
 </details>
 
@@ -253,7 +254,7 @@ function chime(){if(window.cfg&&!cfg.snd){}else try{audio();var t=ac.currentTime
  if(!window.cfg||cfg.vib)try{navigator.vibrate&&navigator.vibrate([150,80,150])}catch(e){}}
 function codeChanged(c){return scans.length>0&&scans[scans.length-1].c!==c}
 function seqs(){var n={};return scans.map(function(s){n[s.c]=(n[s.c]||0)+1;return n[s.c]})}
-function colorOf(c){return colors[c]||""}
+function colorOf(c){return colors[c]||(window.DEF_CODES&&DEF_CODES[c])||""}
 /* each scan is kept as one record: b barcode, c code, w kg, t time, l محل/مخزن, k customer, m how it was read */
 function rec(b,c,w,m){return {b:b,c:c,w:w,t:Date.now(),l:loc,k:($("cust").value||"").trim(),m:m}}
 function ean13ok(v){if(!/^\d{13}$/.test(v))return false;var s=0;for(var i=0;i<12;i++)s+=(+v.charAt(i))*(i%2?3:1);return (10-s%10)%10===+v.charAt(12)}
@@ -336,8 +337,8 @@ var TAP_MS=1500;/* tap mode: after a tap, record the first sticker read within 1
 function tapArm(){if(cfg.mode!=="tap"||!cam.on)return;var t=Date.now();cam.armT=t;cam.lastAdd="";cam.votes=[];cam.gv="";setTimeout(function(){if(cam.armT===t){cam.armT=0;msg("مقريتش الملصق، قرّب واضغط تاني")}},TAP_MS+50)}
 window.__nativeTap=function(){tapArm()};
 /* after any recorded camera read, ignore all reads for cfg.gap seconds (0 to 1, default 0.4) */
-/* every sticker starts with 900; a misread of the code half usually changes these digits too (setting s_pfx turns this off) */
-var PFX="900",VOTE_MS=1500,VOTE_N=8;
+/* every sticker starts with 9 and then the code padded to 6 digits, so "90" (5-digit codes give 903...); a misread of the code half usually changes these digits too (setting s_pfx turns this off) */
+var PFX="90",VOTE_MS=1500,VOTE_N=8;
 /* a code is recorded when it was read at least cfg.conf times and makes up 70% of the last 8 reads (within 1.5 s).
    In the app with both readers on, ZXing ("z") must also have read it, unless Google ("g") kept reading that same code for 1.5 s */
 var BOTH_WAIT=1500;
@@ -461,7 +462,10 @@ $("s_reset").onclick=function(){cfg=JSON.parse(JSON.stringify(CFG_DEF));cfgSave(
 setUI();
 
 /* list of real codes, kept on this phone: a camera read of a code not on it is not recorded (empty list = no check) */
-var CODES_KEY="rolls_codes",codes=(function(){try{var d=JSON.parse(localStorage.getItem(CODES_KEY)||"{}")||{};return {on:d.on!==false,c:Array.isArray(d.c)?d.c:[]}}catch(e){return {on:true,c:[]}}})();
+/* the company's codes and colours (from the user, Dec 22); a phone starts with these and can add or remove */
+var DEF_CODES={"1":"درجه","10":"اسود مد","74":"افويت","75":"اسود","96":"ابيض","356":"احمر","357":"اكوا","359":"فوشي","361":"فضي","398":"نبيتي","410":"فرو افويت","411":"فرو اسود","412":"فرو بيج","413":"فرو نبيتي","414":"فرو عسلي","415":"فرو هافان","435":"بني","440":"نحاسي","444":"جيشي","510":"فرو وشين افويت","511":"فرو وشين اسود","512":"فرو وشين بيج","513":"فرو وشين نبيتي","514":"فرو وشين كافيه","515":"فرو وشين هافان","516":"فرو وشين فضي","517":"فرو وشين بني","640":"زنجاري","684":"سكري","723":"روز","815":"كشمير","816":"سيمون","817":"أصفر","955":"بيج","995":"بيج","1001":"بيج","1002":"اصفر","1003":"كشمير","2010":"روز","2011":"بترولي","2031":"روز","2080":"منت","2634":"كشمير","2641":"نبيتي","2703":"زيتي","2770":"كشميري","2840":"منت","3177":"بيج","3178":"بانجاني","3181":"بيج غامق","3294":"لبني","3323":"كحلي","3355":"زهري","3552":"جيشي","3642":"سيمون","3648":"كافيه","3649":"حديدي","3650":"كشمير","3757":"زيتي","3766":"عسلي","4332":"كافيه","4366":"دهبي","4389":"هافان","4785":"زهره العطرة","5080":"بانجاني","5081":"زيتوني","5511":"جيشي","5526":"كافيه","5533":"زهري","5543":"بيج محمر","5545":"كريز","5546":"عفني","5547":"كافيه","5576":"برجندي","5589":"تفاحي","5719":"اكوا","5721":"اصفر","5722":"لبني","5967":"فضي","6350":"زيتوني","6371":"بيج","6830":"بيج","10021":"عسلي","10022":"عسلي","10028":"روز","10029":"برجندي","32353":"بني","32354":"عنابي","32355":"بني","32358":"منت","32360":"نحاسي","33310":"كاكاو"};
+function defCodes(){return Object.keys(DEF_CODES).map(Number)}
+var CODES_KEY="rolls_codes",codes=(function(){var d=null;try{d=JSON.parse(localStorage.getItem(CODES_KEY)||"null")}catch(e){}if(!d||typeof d!=="object")return {on:true,c:defCodes()};return {on:d.on!==false,c:Array.isArray(d.c)?d.c:defCodes()}})();
 function codesSave(){try{localStorage.setItem(CODES_KEY,JSON.stringify(codes))}catch(e){}codesUI()}
 function codeOk(c){return !codes.on||!codes.c.length||codes.c.indexOf(c)>=0}
 function codesAdd(list){list.forEach(function(c){c=parseInt(c,10);if(c>0&&codes.c.indexOf(c)<0)codes.c.push(c)});codes.c.sort(function(a,b){return a-b});codesSave()}
@@ -471,6 +475,7 @@ $("cd_add").onclick=function(){var t=dg($("cd_in").value).match(/\d+/g)||[];if(t
 $("cd_in").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("cd_add").click()}});
 $("cd_on").onchange=function(){codes.on=this.checked;codesSave()};
 $("cd_list").onclick=function(e){var b=e.target.closest("button[data-c]");if(!b)return;var c=+b.getAttribute("data-c");if(b.getAttribute("data-arm")!=="1"){b.setAttribute("data-arm","1");b.textContent="شيل؟";setTimeout(codesUI,3000);return}codes.c=codes.c.filter(function(x){return x!==c});codesSave()};
+$("cd_def").onclick=function(){codesAdd(defCodes())};
 codesUI();
 
 /* photo of a barcode */
