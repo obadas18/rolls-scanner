@@ -3,6 +3,10 @@ package com.obada.rollsscanner;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.hardware.camera2.CameraCharacteristics;
+import android.hardware.camera2.CameraManager;
+import android.hardware.camera2.CameraMetadata;
+import android.hardware.camera2.CaptureRequest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Canvas;
@@ -14,6 +18,7 @@ import android.graphics.RectF;
 import android.media.Image;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Range;
 import android.util.Size;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -38,12 +43,15 @@ import android.util.TypedValue;
 
 import androidx.activity.ComponentActivity;
 import androidx.annotation.OptIn;
+import androidx.camera.camera2.interop.Camera2Interop;
+import androidx.camera.camera2.interop.ExperimentalCamera2Interop;
 import androidx.camera.core.Camera;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ExperimentalGetImage;
 import androidx.camera.core.FocusMeteringAction;
 import androidx.camera.core.ImageAnalysis;
 import androidx.camera.core.ImageProxy;
+import androidx.camera.core.ExposureState;
 import androidx.camera.core.MeteringPoint;
 import androidx.camera.core.Preview;
 import androidx.camera.core.resolutionselector.AspectRatioStrategy;
@@ -115,8 +123,16 @@ public class MainActivity extends ComponentActivity {
     /** Which reader: "google" (ML Kit), "zxing", or "both" (the page records a code when the two agree). */
     private volatile String engine = "both";
     private volatile MultiFormatReader zx;
-    private byte[] yBuf, zxBuf;
+    private byte[] zxBuf;
     private int zxN;
+    /** Tap on the picture focuses there; automatic exposure keeps the scan box readable under glare or in the dark. */
+    private volatile boolean tapFocus = true, autoExp = true, antiBlur = true;
+    private long expAt;
+    /** Sharpness of recent frames, to skip the blurred ones while the phone moves. */
+    private float shMax;
+    /** Time spent reading frames, reported to the page every 2 s so it can be shown in the settings. */
+    private long statAt, statMs;
+    private int statN, statSkip;
     /** Zoom 0..1, set by the bar over the camera or a two-finger pinch. */
     private float zoomLin;
     private SeekBar zoomBar;
@@ -173,7 +189,7 @@ public class MainActivity extends ComponentActivity {
             if (a == MotionEvent.ACTION_DOWN) pinching = false;
             if (e.getPointerCount() > 1 || pinch.isInProgress()) pinching = true;
             if (a == MotionEvent.ACTION_UP && !pinching) {
-                focusAt(e.getX(), e.getY());
+                if (tapFocus) focusAt(e.getX(), e.getY());
                 if (web != null) web.evaluateJavascript("window.__nativeTap&&__nativeTap()", null);
             }
             return true;
@@ -377,6 +393,9 @@ public class MainActivity extends ComponentActivity {
         overlay.setBox(boxW, boxH);
         overlay.setLine(c.optBoolean("line", true));
         focusMode = c.optString("focus", "auto");
+        tapFocus = c.optBoolean("tapf", true);
+        autoExp = c.optBoolean("aexp", true);
+        antiBlur = c.optBoolean("sharp", true);
 
         BarcodeScannerOptions.Builder ob = new BarcodeScannerOptions.Builder();
         if ("ean13".equals(c.optString("fmt"))) {
@@ -438,12 +457,14 @@ public class MainActivity extends ComponentActivity {
         }
         ResolutionSelector sel = new ResolutionSelector.Builder().setAspectRatioStrategy(ar).setResolutionStrategy(rs).build();
 
-        Preview p = new Preview.Builder().setResolutionSelector(new ResolutionSelector.Builder().setAspectRatioStrategy(ar).build()).build();
-        p.setSurfaceProvider(preview.getSurfaceProvider());
-        ImageAnalysis ia = new ImageAnalysis.Builder()
+        Preview.Builder pb = new Preview.Builder().setResolutionSelector(new ResolutionSelector.Builder().setAspectRatioStrategy(ar).build());
+        ImageAnalysis.Builder ab = new ImageAnalysis.Builder()
                 .setResolutionSelector(sel)
-                .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-                .build();
+                .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST);
+        if (antiBlur) sharpCapture(pb, ab);
+        Preview p = pb.build();
+        p.setSurfaceProvider(preview.getSurfaceProvider());
+        ImageAnalysis ia = ab.build();
         ia.setAnalyzer(analysisExecutor, this::analyze);
         try {
             camera = provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, p, ia);
@@ -456,6 +477,7 @@ public class MainActivity extends ComponentActivity {
         scanner = BarcodeScanning.getClient(ob.build());
         lastHit = System.currentTimeMillis();
         ui.removeCallbacks(refocus);
+        camera.getCameraControl().setExposureCompensationIndex(0);
         ui.postDelayed(() -> centerFocus(), 300);
         if ("auto2".equals(focusMode)) ui.postDelayed(refocus, 2500);
         torchOn = false;
@@ -509,6 +531,7 @@ public class MainActivity extends ComponentActivity {
     private void stopScan() {
         scanning = false;
         ui.removeCallbacks(refocus);
+        ui.removeCallbacks(meterBox);
         if (provider != null) provider.unbindAll();
         camera = null;
         camBox.setVisibility(View.GONE);
@@ -519,6 +542,154 @@ public class MainActivity extends ComponentActivity {
         MeteringPoint pt = preview.getMeteringPointFactory().createPoint(viewW / 2f, viewH / 2f);
         camera.getCameraControl().startFocusAndMetering(new FocusMeteringAction.Builder(pt, FocusMeteringAction.FLAG_AF | FocusMeteringAction.FLAG_AE)
                 .setAutoCancelDuration(2, TimeUnit.SECONDS).build());
+        ui.removeCallbacks(meterBox);
+        ui.postDelayed(meterBox, 2300);
+    }
+
+    /** Measures light on the scan box only (not the whole picture), so a bright roll or a dark corner does not decide the exposure. */
+    private final Runnable meterBox = () -> {
+        if (camera == null || !autoExp || !scanning) return;
+        float size = Math.max(0.15f, Math.min(1f, boxH));
+        MeteringPoint pt = preview.getMeteringPointFactory().createPoint(viewW / 2f, viewH / 2f, size);
+        camera.getCameraControl().startFocusAndMetering(new FocusMeteringAction.Builder(pt, FocusMeteringAction.FLAG_AE).disableAutoCancel().build());
+    };
+
+    /**
+     * Less motion blur: keep the camera at a steady 30 frames a second, so no frame is exposed longer than 1/30 s
+     * (in dim light the picture gets grainier instead of blurred), and turn on the lens stabilizer where the phone has one.
+     */
+    @OptIn(markerClass = ExperimentalCamera2Interop.class)
+    private void sharpCapture(Preview.Builder pb, ImageAnalysis.Builder ab) {
+        try {
+            CameraManager cm = (CameraManager) getSystemService(Context.CAMERA_SERVICE);
+            for (String id : cm.getCameraIdList()) {
+                CameraCharacteristics ch = cm.getCameraCharacteristics(id);
+                Integer f = ch.get(CameraCharacteristics.LENS_FACING);
+                if (f == null || f != CameraCharacteristics.LENS_FACING_BACK) continue;
+                Range<Integer> best = null;
+                Range<Integer>[] fps = ch.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES);
+                if (fps != null) for (Range<Integer> r : fps) {
+                    if (r.getUpper() > 30) continue;
+                    if (best == null || r.getLower() > best.getLower() || (r.getLower().equals(best.getLower()) && r.getUpper() > best.getUpper())) best = r;
+                }
+                boolean ois = false;
+                int[] modes = ch.get(CameraCharacteristics.LENS_INFO_AVAILABLE_OPTICAL_STABILIZATION);
+                if (modes != null) for (int m : modes) if (m == CameraMetadata.LENS_OPTICAL_STABILIZATION_MODE_ON) ois = true;
+                Camera2Interop.Extender<Preview> pe = new Camera2Interop.Extender<>(pb);
+                Camera2Interop.Extender<ImageAnalysis> ae = new Camera2Interop.Extender<>(ab);
+                if (best != null && best.getLower() >= 24) {
+                    pe.setCaptureRequestOption(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, best);
+                    ae.setCaptureRequestOption(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, best);
+                }
+                if (ois) {
+                    pe.setCaptureRequestOption(CaptureRequest.LENS_OPTICAL_STABILIZATION_MODE, CameraMetadata.LENS_OPTICAL_STABILIZATION_MODE_ON);
+                    ae.setCaptureRequestOption(CaptureRequest.LENS_OPTICAL_STABILIZATION_MODE, CameraMetadata.LENS_OPTICAL_STABILIZATION_MODE_ON);
+                }
+                break;
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** How sharp the scan box is: the average change between neighbouring pixels along a few rows (bars give big changes). */
+    private float sharpness(Image img, int rot, int iw, int ih) {
+        Image.Plane p = img.getPlanes()[0];
+        ByteBuffer b = p.getBuffer();
+        int W = img.getWidth(), H = img.getHeight(), rs = p.getRowStride(), ps = p.getPixelStride(), n = b.limit();
+        float scale = Math.max(viewW / (float) iw, viewH / (float) ih);
+        int cw = (int) Math.min(iw, boxW * viewW / scale), ch = (int) Math.min(ih, boxH * viewH / scale);
+        int x0 = (iw - cw) / 2, y0 = (ih - ch) / 2, rows = 10;
+        long sum = 0;
+        int cnt = 0;
+        for (int r = 1; r <= rows; r++) {
+            int uy = y0 + ch * r / (rows + 1), prev = -1;
+            for (int ux = x0; ux < x0 + cw; ux += 2) {
+                int k = yIndex(ux, uy, rot, W, H, rs, ps);
+                if (k < 0 || k >= n) {
+                    prev = -1;
+                    continue;
+                }
+                int v = b.get(k) & 0xFF;
+                if (prev >= 0) {
+                    sum += Math.abs(v - prev);
+                    cnt++;
+                }
+                prev = v;
+            }
+        }
+        return cnt == 0 ? 0 : sum / (float) cnt;
+    }
+
+    private void stat(long t0, boolean skipped) {
+        long now = System.currentTimeMillis();
+        if (skipped) statSkip++;
+        else {
+            statMs += now - t0;
+            statN++;
+        }
+        if (now - statAt >= 2000) {
+            int avg = statN == 0 ? 0 : (int) (statMs / statN);
+            final String js = "{\"ms\":" + avg + ",\"frames\":" + statN + ",\"skipped\":" + statSkip + "}";
+            statAt = now;
+            statMs = 0;
+            statN = 0;
+            statSkip = 0;
+            runOnUiThread(() -> sendState(js));
+        }
+    }
+
+    /** Where upright pixel (ux, uy) sits in the camera's grey plane. */
+    private static int yIndex(int ux, int uy, int rot, int W, int H, int rs, int ps) {
+        int sx, sy;
+        switch (rot) {
+            case 90: sx = uy; sy = H - 1 - ux; break;
+            case 180: sx = W - 1 - ux; sy = H - 1 - uy; break;
+            case 270: sx = W - 1 - uy; sy = ux; break;
+            default: sx = ux; sy = uy;
+        }
+        return sy * rs + sx * ps;
+    }
+
+    /**
+     * Automatic exposure for the scan box: glare (many white-out pixels) steps exposure down, a dark box steps it up,
+     * at most one step every 0.7 s, within a mild range.
+     */
+    private void exposureCheck(Image img, int rot, int iw, int ih) {
+        long now = System.currentTimeMillis();
+        Camera cam = camera;
+        if (!autoExp || cam == null || now - expAt < 700) return;
+        expAt = now;
+        ExposureState es = cam.getCameraInfo().getExposureState();
+        if (!es.isExposureCompensationSupported()) return;
+        Image.Plane p = img.getPlanes()[0];
+        ByteBuffer b = p.getBuffer();
+        int W = img.getWidth(), H = img.getHeight(), rs = p.getRowStride(), ps = p.getPixelStride(), n = b.limit();
+        float scale = Math.max(viewW / (float) iw, viewH / (float) ih);
+        int cw = (int) Math.min(iw, boxW * viewW / scale), ch = (int) Math.min(ih, boxH * viewH / scale);
+        int x0 = (iw - cw) / 2, y0 = (ih - ch) / 2, step = Math.max(4, Math.min(cw, ch) / 60);
+        long sum = 0;
+        int cnt = 0, hot = 0;
+        for (int uy = y0; uy < y0 + ch; uy += step)
+            for (int ux = x0; ux < x0 + cw; ux += step) {
+                int k = yIndex(ux, uy, rot, W, H, rs, ps);
+                if (k < 0 || k >= n) continue;
+                int v = b.get(k) & 0xFF;
+                sum += v;
+                cnt++;
+                if (v >= 245) hot++;
+            }
+        if (cnt == 0) return;
+        int mean = (int) (sum / cnt);
+        float hotF = hot / (float) cnt;
+        int idx = es.getExposureCompensationIndex(), want = idx;
+        if (hotF > 0.06f || mean > 205) want = idx - 1;
+        else if (mean < 70) want = idx + 1;
+        else if (idx < 0 && hotF < 0.01f && mean < 150) want = idx + 1;
+        else if (idx > 0 && mean > 120) want = idx - 1;
+        Range<Integer> r = es.getExposureCompensationRange();
+        int lo = Math.max(r.getLower(), -6), hi = Math.min(r.getUpper(), 4);
+        want = Math.max(lo, Math.min(hi, want));
+        if (want != idx) cam.getCameraControl().setExposureCompensationIndex(want);
     }
 
     private void focusAt(float x, float y) {
@@ -529,6 +700,8 @@ public class MainActivity extends ComponentActivity {
         else b.setAutoCancelDuration(3, TimeUnit.SECONDS);
         camera.getCameraControl().startFocusAndMetering(b.build());
         overlay.focusRing(x, y);
+        ui.removeCallbacks(meterBox);
+        if (!"tap".equals(focusMode)) ui.postDelayed(meterBox, 3300);
     }
 
     @OptIn(markerClass = ExperimentalGetImage.class)
@@ -544,6 +717,25 @@ public class MainActivity extends ComponentActivity {
         int rot = proxy.getImageInfo().getRotationDegrees();
         final int iw = rot % 180 == 0 ? proxy.getWidth() : proxy.getHeight();
         final int ih = rot % 180 == 0 ? proxy.getHeight() : proxy.getWidth();
+        final long t0 = System.currentTimeMillis();
+        try {
+            exposureCheck(img, rot, iw, ih);
+        } catch (Exception ignored) {
+        }
+        if (antiBlur) {
+            float sh = 0;
+            try {
+                sh = sharpness(img, rot, iw, ih);
+            } catch (Exception ignored) {
+            }
+            shMax = Math.max(sh, shMax * 0.97f);
+            // a frame much softer than the recent ones was taken while moving: skip it, it can only misread
+            if (shMax > 4f && sh < shMax * 0.5f) {
+                stat(t0, true);
+                proxy.close();
+                return;
+            }
+        }
         if (useZ) {
             Result z = null;
             try {
@@ -553,13 +745,17 @@ public class MainActivity extends ComponentActivity {
             if (z != null) send(z.getText(), z.getBarcodeFormat().name().replace('_', '-'), "z");
         }
         if (!useG) {
+            stat(t0, false);
             proxy.close();
             return;
         }
         InputImage in = InputImage.fromMediaImage(img, rot);
         sc.process(in)
                 .addOnSuccessListener(list -> pick(list, iw, ih))
-                .addOnCompleteListener(t -> proxy.close());
+                .addOnCompleteListener(t -> {
+                    stat(t0, false);
+                    proxy.close();
+                });
     }
 
     /**
@@ -571,11 +767,8 @@ public class MainActivity extends ComponentActivity {
         if (r == null) return null;
         Image.Plane p = img.getPlanes()[0];
         int W = img.getWidth(), H = img.getHeight(), rs = p.getRowStride(), ps = p.getPixelStride();
-        ByteBuffer b = p.getBuffer().duplicate();
-        b.rewind();
-        int n = b.remaining();
-        if (yBuf == null || yBuf.length < n) yBuf = new byte[n];
-        b.get(yBuf, 0, n);
+        ByteBuffer b = p.getBuffer();
+        int n = b.limit();
         float scale = Math.max(viewW / (float) iw, viewH / (float) ih);
         // the whole visible width, not just the box: an EAN needs a white margin left and right of the bars,
         // and a barcode that fills the box had its margins cut, so ZXing could not read it
@@ -589,15 +782,8 @@ public class MainActivity extends ComponentActivity {
         for (int j = 0; j < oh; j++) {
             int uy = y0 + j * step, o = j * ow;
             for (int i = 0; i < ow; i++) {
-                int ux = x0 + i * step, sx, sy;
-                switch (rot) {
-                    case 90: sx = uy; sy = H - 1 - ux; break;
-                    case 180: sx = W - 1 - ux; sy = H - 1 - uy; break;
-                    case 270: sx = W - 1 - uy; sy = ux; break;
-                    default: sx = ux; sy = uy;
-                }
-                int k = sy * rs + sx * ps;
-                out[o + i] = k < n ? yBuf[k] : 0;
+                int k = yIndex(x0 + i * step, uy, rot, W, H, rs, ps);
+                out[o + i] = k >= 0 && k < n ? b.get(k) : 0;
             }
         }
         PlanarYUVLuminanceSource src = new PlanarYUVLuminanceSource(out, ow, oh, 0, 0, ow, oh, false);

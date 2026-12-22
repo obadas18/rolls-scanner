@@ -194,7 +194,7 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
 <details id="setp"><summary>⚙️ إعدادات الكاميرا</summary>
   <div class="set">
     <label>طريقة المسح<select id="s_mode"><option value="auto">تلقائي (أول ما يشوف الملصق)</option><option value="tap">بالضغط (اضغط على الصورة لكل ملصق)</option></select></label>
-    <label>دقة الكاميرا<select id="s_res"><option value="720">عادية 720</option><option value="1080">عالية 1080</option><option value="max">أعلى دقة</option></select></label>
+    <label>دقة الكاميرا<select id="s_res"><option value="720">عادية (أسرع)</option><option value="1080">عالية (الأصل)</option><option value="max">أعلى دقة (أبطأ)</option></select></label>
     <label>حجم مربع المسح<select id="s_box"><option value="m">مستطيل على قد الباركود (الأصل)</option><option value="s">مستطيل صغير (للملصقات القريبة من بعض)</option><option value="l">كبير</option><option value="f">كل الصورة</option></select></label>
     <label>التركيز<select id="s_focus"><option value="auto">تلقائي (ثابت)</option><option value="auto2">تلقائي مع إعادة كل ثانيتين ونص (القديم، في التطبيق)</option><option value="tap">باللمس (اضغط على الصورة ويثبت)</option></select></label>
     <label>تأكيد القراءة<select id="s_conf"><option value="1">قراءة واحدة (أسرع)</option><option value="2">قراءتين متطابقتين</option><option value="3">3 قراءات (الأدق)</option></select></label>
@@ -204,10 +204,14 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
     <label>القارئ<select id="s_eng"><option value="both">الاتنين مع بعض: جوجل وZXing (الأدق)</option><option value="google">جوجل بس (أسرع)</option><option value="zxing">ZXing بس</option></select></label>
     <div class="row"><label class="chk"><input type="checkbox" id="s_pfx"> قبول الملصقات اللي بتبدأ بـ 90 بس</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_vote"> تسجيل الكود الأغلب بس (لو اتقفل: نفس الكود ورا بعض بعدد تأكيد القراءة)</label></div>
+    <div class="row"><label class="chk"><input type="checkbox" id="s_tapf"> اضغط على الصورة عشان تركّز على الملصق</label></div>
+    <div class="row"><label class="chk"><input type="checkbox" id="s_aexp"> تظبيط الإضاءة لوحده مع اللمعة والضلمة (في التطبيق)</label></div>
+    <div class="row"><label class="chk"><input type="checkbox" id="s_sharp"> تقليل الغباش وقت الحركة (في التطبيق)</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_line"> الخط الأحمر في نص مربع المسح</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_autoc"> اللون يظهر لوحده من قايمة الأكواد</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_snd"> صوت</label><label class="chk"><input type="checkbox" id="s_vib"> اهتزاز</label></div>
     <div class="hint" id="s_seen"></div>
+    <div class="hint" id="s_speed"></div>
     <div class="row"><button id="s_reset" type="button" style="flex:1">رجوع للأصل</button></div>
   </div>
 </details>
@@ -326,15 +330,15 @@ function zxReader(){var r=new ZXing.MultiFormatReader(),h=new Map();var F=ZXing.
 
 /* camera settings, kept on this phone */
 var IS_APP=false;try{IS_APP=!!window.NativeScan}catch(e){}
-var CFG_DEF={v:3,res:IS_APP?"max":"1080",zoom:0,box:"m",focus:"auto",conf:IS_APP?1:2,dup:1,gap:0.4,mode:"auto",eng:"both",pfx:true,vote:true,autoc:true,line:true,fmt:"all",snd:true,vib:true};
-var cfg=(function(){var c={};try{c=JSON.parse(localStorage.getItem("rolls_cfg")||"{}")||{}}catch(e){}if((+c.v||1)<2&&IS_APP)delete c.res;if((+c.v||1)<3&&c.box==="f")delete c.box;var o={};for(var k in CFG_DEF)o[k]=(k in c)?c[k]:CFG_DEF[k];return o})();
+var CFG_DEF={v:4,res:"1080",zoom:0,box:"m",focus:"auto",conf:IS_APP?1:2,dup:1,gap:0.4,mode:"auto",eng:"both",pfx:true,vote:true,autoc:true,line:true,tapf:true,aexp:true,sharp:true,fmt:"all",snd:true,vib:true};
+var cfg=(function(){var c={};try{c=JSON.parse(localStorage.getItem("rolls_cfg")||"{}")||{}}catch(e){}if((+c.v||1)<2&&IS_APP)delete c.res;if((+c.v||1)<3&&c.box==="f")delete c.box;if((+c.v||1)<4&&IS_APP&&c.res==="max")delete c.res;var o={};for(var k in CFG_DEF)o[k]=(k in c)?c[k]:CFG_DEF[k];return o})();
 function cfgSave(){try{localStorage.setItem("rolls_cfg",JSON.stringify(cfg))}catch(e){}}
 var BOX={s:[.6,.22],m:[.86,.34],l:[.96,.56],f:[1,1]};
 function boxCss(){var b=BOX[cfg.box]||BOX.m,a=$("aim");a.className=cfg.line===false?"noline":"";a.style.left=a.style.right=((1-b[0])/2*100)+"%";a.style.top=a.style.bottom=((1-b[1])/2*100)+"%"}
 
 /* the app's own scanner (Android app only); the page's camera is the fallback */
 var NS=null;try{NS=window.NativeScan||null}catch(e){}
-function nsCfg(){return JSON.stringify({res:cfg.res,zoom:cfg.zoom/100,box:BOX[cfg.box]||BOX.m,focus:cfg.focus,fmt:cfg.fmt,eng:cfg.eng,line:cfg.line!==false})}
+function nsCfg(){return JSON.stringify({res:cfg.res,zoom:cfg.zoom/100,box:BOX[cfg.box]||BOX.m,focus:cfg.focus,fmt:cfg.fmt,eng:cfg.eng,line:cfg.line!==false,tapf:cfg.tapf!==false,aexp:cfg.aexp!==false,sharp:cfg.sharp!==false})}
 
 /* live camera scanning */
 var cam={armT:0,hit:0,zt:0,detErr:0,on:false,want:false,stream:null,track:null,det:null,zx:null,timer:0,cand:"",candT:0,candN:0,lastAdd:"",lastSeen:0,addT:0,torch:false,n:0,native:false,caps:{}};
@@ -410,7 +414,7 @@ function camReady(){
 /* called by the app's own scanner */
 window.__nativeScan=function(v,f,s){if(f&&f!==cam.fmtSeen){cam.fmtSeen=f;var e=$("s_seen");if(e)e.textContent="نوع باركود الملصقات اللي اتقرى: "+f}if(cam.on&&cam.native)seen(v,s)};
 window.__nativeState=function(s){try{s=typeof s==="string"?JSON.parse(s):s}catch(e){s={}}if(s.error){cam.busy=false;cam.on=false;cam.native=false;camUI(false);msg(s.error==="denied"?"الكاميرا مش مسموح بيها. اسمح بالكاميرا للتطبيق من إعدادات الموبايل، وبعدين اضغط زر الكاميرا تاني.":"الكاميرا ما اشتغلتش ("+s.error+"). استخدم السكنر البلوتوث أو الإضافة اليدوية.");return}
-  if(s.on){cam.native=true;camReady()}if("zoom" in s){cfg.zoom=Math.round((+s.zoom||0)*100);cfgSave()}if("torch" in s){cam.torch=!!s.torch;$("tor").className=cam.torch?"on":""}};
+  if(s.on){cam.native=true;camReady()}if("zoom" in s){cfg.zoom=Math.round((+s.zoom||0)*100);cfgSave()}if("ms" in s){var e2=$("s_speed");if(e2)e2.textContent="سرعة القراية: "+s.ms+" مللي ثانية للصورة، "+Math.round((+s.frames||0)/2)+" صورة في الثانية"+(s.skipped?"، واتسابت "+Math.round(s.skipped/2)+" صورة مغبشة في الثانية":"")}if("torch" in s){cam.torch=!!s.torch;$("tor").className=cam.torch?"on":""}};
 async function camStart(){
   if(cam.on||cam.busy)return;
   msg("");
@@ -452,10 +456,10 @@ $("cam").onclick=function(){audio();if(cam.on||cam.busy)camStop(true);else camSt
 $("cst").onclick=function(){camStop(true)};
 $("tor").onclick=function(){var on=!cam.torch;if(cam.native){try{NS.torch(on)}catch(e){}return}if(!cam.track)return;cam.track.applyConstraints({advanced:[{torch:on}]}).then(function(){cam.torch=on;$("tor").className=on?"on":""},function(){})};
 document.addEventListener("visibilitychange",function(){if(document.hidden){if(cam.on){camStop(false);cam.want=true}}else if(cam.want)camStart()});
-$("vid").addEventListener("click",function(e){tapArm();if(!cam.track)return;var r=this.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;cam.track.applyConstraints({advanced:[{pointsOfInterest:[{x:x,y:y}],focusMode:cfg.focus==="tap"?"single-shot":"continuous"}]}).catch(function(){})});
+$("vid").addEventListener("click",function(e){tapArm();if(!cam.track||cfg.tapf===false)return;var r=this.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;cam.track.applyConstraints({advanced:[{pointsOfInterest:[{x:x,y:y}],focusMode:cfg.focus==="tap"?"single-shot":"continuous"}]}).catch(function(){})});
 
 /* settings panel */
-function setUI(){$("czoom").value=cfg.zoom;$("s_res").value=cfg.res;$("s_box").value=cfg.box;$("s_focus").value=cfg.focus;$("s_conf").value=String(cfg.conf);$("s_dup").value=String(cfg.dup);$("s_mode").value=cfg.mode||"auto";$("s_gap").value=cfg.gap;gapTxt();$("s_fmt").value=cfg.fmt;$("s_eng").value=cfg.eng||"both";$("s_pfx").checked=cfg.pfx!==false;$("s_vote").checked=cfg.vote!==false;$("s_autoc").checked=cfg.autoc!==false;$("s_line").checked=cfg.line!==false;$("s_snd").checked=!!cfg.snd;$("s_vib").checked=!!cfg.vib;boxCss()}
+function setUI(){$("czoom").value=cfg.zoom;$("s_res").value=cfg.res;$("s_box").value=cfg.box;$("s_focus").value=cfg.focus;$("s_conf").value=String(cfg.conf);$("s_dup").value=String(cfg.dup);$("s_mode").value=cfg.mode||"auto";$("s_gap").value=cfg.gap;gapTxt();$("s_fmt").value=cfg.fmt;$("s_eng").value=cfg.eng||"both";$("s_pfx").checked=cfg.pfx!==false;$("s_vote").checked=cfg.vote!==false;$("s_autoc").checked=cfg.autoc!==false;$("s_line").checked=cfg.line!==false;$("s_tapf").checked=cfg.tapf!==false;$("s_aexp").checked=cfg.aexp!==false;$("s_sharp").checked=cfg.sharp!==false;$("s_snd").checked=!!cfg.snd;$("s_vib").checked=!!cfg.vib;boxCss()}
 $("setp").addEventListener("change",function(e){var id=e.target.id;
   if(id==="s_res"){cfg.res=e.target.value;cfgSave();camRestart()}
   else if(id==="s_box"){cfg.box=e.target.value;cfgSave();boxCss();if(cam.native)camRestart()}
@@ -467,6 +471,9 @@ $("setp").addEventListener("change",function(e){var id=e.target.id;
   else if(id==="s_eng"){cfg.eng=e.target.value;cam.votes=[];cfgSave();camRestart()}
   else if(id==="s_pfx"){cfg.pfx=e.target.checked;cam.votes=[];cfgSave()}
   else if(id==="s_vote"){cfg.vote=e.target.checked;cam.votes=[];cam.cand="";cfgSave()}
+  else if(id==="s_tapf"){cfg.tapf=e.target.checked;cfgSave();if(cam.native)camRestart()}
+  else if(id==="s_aexp"){cfg.aexp=e.target.checked;cfgSave();if(cam.native)camRestart()}
+  else if(id==="s_sharp"){cfg.sharp=e.target.checked;cfgSave();if(cam.native)camRestart()}
   else if(id==="s_line"){cfg.line=e.target.checked;cfgSave();boxCss();if(cam.native)camRestart()}
   else if(id==="s_autoc"){cfg.autoc=e.target.checked;cfgSave();render()}
   else if(id==="s_snd"){cfg.snd=e.target.checked;cfgSave()}
