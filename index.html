@@ -346,9 +346,9 @@ window.__nativeTap=function(){tapArm()};
 /* every sticker starts with 9 and then the code padded to 6 digits, so "90" (5-digit codes give 903...); a misread of the code half usually changes these digits too (setting s_pfx turns this off) */
 var PFX="90",VOTE_MS=1500,VOTE_N=8;
 /* a code is recorded when it was read at least cfg.conf times and makes up 70% of the last 8 reads (within 1.5 s).
-   In the app with both readers on, ZXing ("z") must also have read it, unless Google ("g") kept reading that same code for 0.6 s.
+   In the app with both readers on, ZXing ("z") must also have read it, unless Google ("g") kept reading that same code for 1.5 s.
    Fast path: when Google and ZXing both read the same code in the last 0.3 s and nothing else was read then, it is recorded at once */
-var BOTH_WAIT=600,FAST_MS=300;
+var BOTH_WAIT=1500,FAST_MS=300;
 function seen(raw,src){
   var v=dg(raw||"").replace(/\D/g,""),now=Date.now(),need=+cfg.conf||1;
   if(v.length!==13)return;
