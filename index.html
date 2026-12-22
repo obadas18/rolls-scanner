@@ -195,7 +195,7 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
   <div class="set">
     <label>طريقة المسح<select id="s_mode"><option value="auto">تلقائي (أول ما يشوف الملصق)</option><option value="tap">بالضغط (اضغط على الصورة لكل ملصق)</option></select></label>
     <label>دقة الكاميرا<select id="s_res"><option value="720">عادية 720</option><option value="1080">عالية 1080</option><option value="max">أعلى دقة</option></select></label>
-    <label>حجم مربع المسح<select id="s_box"><option value="f">كل الصورة (أسرع)</option><option value="s">صغير (أدق مع الملصقات القريبة من بعض)</option><option value="m">متوسط</option><option value="l">كبير</option></select></label>
+    <label>حجم مربع المسح<select id="s_box"><option value="m">مستطيل على قد الباركود (الأصل)</option><option value="s">مستطيل صغير (للملصقات القريبة من بعض)</option><option value="l">كبير</option><option value="f">كل الصورة</option></select></label>
     <label>التركيز<select id="s_focus"><option value="auto">تلقائي (ثابت)</option><option value="auto2">تلقائي مع إعادة كل ثانيتين ونص (القديم، في التطبيق)</option><option value="tap">باللمس (اضغط على الصورة ويثبت)</option></select></label>
     <label>تأكيد القراءة<select id="s_conf"><option value="1">قراءة واحدة (أسرع)</option><option value="2">قراءتين متطابقتين</option><option value="3">3 قراءات (الأدق)</option></select></label>
     <label>الوقت بين كل مسحة <b id="s_gv">0.4 ثانية</b><input type="range" id="s_gap" min="0" max="1" step="0.1"></label>
@@ -326,8 +326,8 @@ function zxReader(){var r=new ZXing.MultiFormatReader(),h=new Map();var F=ZXing.
 
 /* camera settings, kept on this phone */
 var IS_APP=false;try{IS_APP=!!window.NativeScan}catch(e){}
-var CFG_DEF={v:2,res:IS_APP?"max":"1080",zoom:0,box:"f",focus:"auto",conf:IS_APP?1:2,dup:1,gap:0.4,mode:"auto",eng:"both",pfx:true,vote:true,autoc:true,line:true,fmt:"all",snd:true,vib:true};
-var cfg=(function(){var c={};try{c=JSON.parse(localStorage.getItem("rolls_cfg")||"{}")||{}}catch(e){}if((+c.v||1)<2&&IS_APP)delete c.res;var o={};for(var k in CFG_DEF)o[k]=(k in c)?c[k]:CFG_DEF[k];return o})();
+var CFG_DEF={v:3,res:IS_APP?"max":"1080",zoom:0,box:"m",focus:"auto",conf:IS_APP?1:2,dup:1,gap:0.4,mode:"auto",eng:"both",pfx:true,vote:true,autoc:true,line:true,fmt:"all",snd:true,vib:true};
+var cfg=(function(){var c={};try{c=JSON.parse(localStorage.getItem("rolls_cfg")||"{}")||{}}catch(e){}if((+c.v||1)<2&&IS_APP)delete c.res;if((+c.v||1)<3&&c.box==="f")delete c.box;var o={};for(var k in CFG_DEF)o[k]=(k in c)?c[k]:CFG_DEF[k];return o})();
 function cfgSave(){try{localStorage.setItem("rolls_cfg",JSON.stringify(cfg))}catch(e){}}
 var BOX={s:[.6,.22],m:[.86,.34],l:[.96,.56],f:[1,1]};
 function boxCss(){var b=BOX[cfg.box]||BOX.m,a=$("aim");a.className=cfg.line===false?"noline":"";a.style.left=a.style.right=((1-b[0])/2*100)+"%";a.style.top=a.style.bottom=((1-b[1])/2*100)+"%"}
