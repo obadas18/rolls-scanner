@@ -46,6 +46,7 @@ import androidx.camera.core.ImageAnalysis;
 import androidx.camera.core.ImageProxy;
 import androidx.camera.core.MeteringPoint;
 import androidx.camera.core.Preview;
+import androidx.camera.core.resolutionselector.AspectRatioStrategy;
 import androidx.camera.core.resolutionselector.ResolutionSelector;
 import androidx.camera.core.resolutionselector.ResolutionStrategy;
 import androidx.camera.lifecycle.ProcessCameraProvider;
@@ -68,6 +69,7 @@ import com.google.zxing.DecodeHintType;
 import com.google.zxing.MultiFormatReader;
 import com.google.zxing.PlanarYUVLuminanceSource;
 import com.google.zxing.Result;
+import com.google.zxing.common.GlobalHistogramBinarizer;
 import com.google.zxing.common.HybridBinarizer;
 
 import org.json.JSONArray;
@@ -114,6 +116,7 @@ public class MainActivity extends ComponentActivity {
     private volatile String engine = "both";
     private volatile MultiFormatReader zx;
     private byte[] yBuf, zxBuf;
+    private int zxN;
     /** Zoom 0..1, set by the bar over the camera or a two-finger pinch. */
     private float zoomLin;
     private SeekBar zoomBar;
@@ -422,17 +425,20 @@ public class MainActivity extends ComponentActivity {
         provider.unbindAll();
         String res = c.optString("res", "1080");
         ResolutionStrategy rs;
+        // preview and analysis both 4:3, so the frame that is read shows exactly what the worker sees;
+        // with different shapes the read frame was narrower and could cut the ends of a wide barcode
+        AspectRatioStrategy ar = AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY;
         if ("max".equals(res)) {
-            // highest the camera gives, but no more than about 4K: phones with 50/108 MP sensors would
+            // high, but no more than about 8 MP: phones with 50/108 MP sensors would
             // otherwise hand ML Kit huge frames and read only a few times a second
-            rs = new ResolutionStrategy(new Size(3840, 2160), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER);
+            rs = new ResolutionStrategy(new Size(3264, 2448), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER);
         } else {
-            Size size = "720".equals(res) ? new Size(1280, 720) : new Size(1920, 1080);
+            Size size = "720".equals(res) ? new Size(1280, 960) : new Size(1920, 1440);
             rs = new ResolutionStrategy(size, ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER);
         }
-        ResolutionSelector sel = new ResolutionSelector.Builder().setResolutionStrategy(rs).build();
+        ResolutionSelector sel = new ResolutionSelector.Builder().setAspectRatioStrategy(ar).setResolutionStrategy(rs).build();
 
-        Preview p = new Preview.Builder().build();
+        Preview p = new Preview.Builder().setResolutionSelector(new ResolutionSelector.Builder().setAspectRatioStrategy(ar).build()).build();
         p.setSurfaceProvider(preview.getSurfaceProvider());
         ImageAnalysis ia = new ImageAnalysis.Builder()
                 .setResolutionSelector(sel)
@@ -571,8 +577,10 @@ public class MainActivity extends ComponentActivity {
         if (yBuf == null || yBuf.length < n) yBuf = new byte[n];
         b.get(yBuf, 0, n);
         float scale = Math.max(viewW / (float) iw, viewH / (float) ih);
-        int cw = (int) Math.min(iw, boxW * viewW / scale), ch = (int) Math.min(ih, boxH * viewH / scale);
-        int step = Math.max(cw, ch) > 2000 ? 2 : 1;
+        // the whole visible width, not just the box: an EAN needs a white margin left and right of the bars,
+        // and a barcode that fills the box had its margins cut, so ZXing could not read it
+        int cw = (int) Math.min(iw, viewW / scale), ch = (int) Math.min(ih, boxH * viewH / scale * 1.15f);
+        int step = Math.max(1, (int) Math.ceil(cw / 1400.0));
         int ow = cw / step, oh = ch / step;
         if (ow < 40 || oh < 20) return null;
         int x0 = (iw - cw) / 2, y0 = (ih - ch) / 2;
@@ -594,7 +602,9 @@ public class MainActivity extends ComponentActivity {
         }
         PlanarYUVLuminanceSource src = new PlanarYUVLuminanceSource(out, ow, oh, 0, 0, ow, oh, false);
         try {
-            return r.decodeWithState(new BinaryBitmap(new HybridBinarizer(src)));
+            // alternate the two ways ZXing turns grey into black and white: one copes better with glare, the other with blur
+            boolean hybrid = (zxN++ & 1) == 0;
+            return r.decodeWithState(new BinaryBitmap(hybrid ? new HybridBinarizer(src) : new GlobalHistogramBinarizer(src)));
         } catch (Exception e) {
             return null;
         } finally {
