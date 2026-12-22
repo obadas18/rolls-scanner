@@ -281,7 +281,7 @@ function process(v,force,how){
 function groups(){var g={},o=[];scans.forEach(function(s){if(!g[s.c]){g[s.c]={c:s.c,n:0,w:0};o.push(g[s.c])}g[s.c].n++;g[s.c].w+=s.w});return o}
 function render(){
   var g=groups(),h="",tc=0,tw=0;
-  g.forEach(function(x){tc+=x.n;tw+=x.w;h+='<tr><td><b>'+x.c+'</b></td><td><input data-c="'+x.c+'" value="'+esc(colorOf(x.c))+'" placeholder="اللون"></td><td>'+x.n+'</td><td>'+x.w.toFixed(3)+'</td><td><button class="x" data-dc="'+x.c+'">✕</button></td></tr>'});
+  g.forEach(function(x){tc+=x.n;tw+=x.w;h+='<tr data-c="'+x.c+'"><td><b>'+x.c+'</b></td><td><input data-c="'+x.c+'" value="'+esc(colorOf(x.c))+'" placeholder="اللون"></td><td>'+x.n+'</td><td>'+x.w.toFixed(3)+'</td><td><button class="x" data-dc="'+x.c+'">✕</button></td></tr>'});
   $("sum").innerHTML=h||'<tr><td colspan="5" class="hint">ما في مسحات بعد</td></tr>';
   $("tc").textContent=tc;$("tw").textContent=tw.toFixed(3);setGo();
   var q=seqs(),l="";
@@ -290,7 +290,7 @@ function render(){
 }
 $("sum").addEventListener("input",function(e){var c=e.target.getAttribute("data-c");if(c){colors[c]=e.target.value;save()}});
 $("sum").addEventListener("change",render);
-$("sum").addEventListener("click",function(e){var c=e.target.getAttribute("data-dc");if(c!==null){c=+c;scans=scans.filter(function(s){return s.c!==c});save();render()}});
+$("sum").addEventListener("click",function(e){var c=e.target.getAttribute("data-dc");if(c!==null)delCode(+c)});
 $("list").addEventListener("click",function(e){var d=e.target.getAttribute("data-d");if(d!==null){scans.splice(+d,1);save();render()}});
 $("last").addEventListener("click",function(e){if(e.target.id==="addd"&&pend){var p=pend;pend="";process(p,true)}});
 
@@ -602,6 +602,14 @@ swipe($("list"),"tr","x",function(r){
   var i=+r.getAttribute("data-i"),o=curOrder(),gone=scans.splice(i,1)[0];if(!gone){render();return}
   save();render();toast("اتمسح توب كود "+gone.c+" ("+gone.w.toFixed(3)+" كغ)",function(){o.s.splice(Math.min(i,o.s.length),0,gone);if(o===curOrder()){scans=o.s}save();render()});
 });
+/* a code's total row: swipe (or ✕) removes all its rolls, with undo */
+function delCode(c){
+  var o=curOrder(),gone=[];for(var i=0;i<scans.length;i++)if(scans[i].c===c)gone.push([i,scans[i]]);if(!gone.length){render();return}
+  scans=scans.filter(function(s){return s.c!==c});if(o)o.s=scans;save();render();
+  var w=gone.reduce(function(a,g){return a+g[1].w},0);
+  toast("اتمسحت كل توبات كود "+c+" ("+gone.length+" توب، "+w.toFixed(3)+" كغ)",function(){var t=o?o.s:scans;gone.forEach(function(g){t.splice(Math.min(g[0],t.length),0,g[1])});if(!o||o===curOrder())scans=t;save();render()});
+}
+swipe($("sum"),"tr[data-c]","x",function(r){delCode(+r.getAttribute("data-c"))});
 swipe($("tabs"),".tab:not(.add)","y",function(r){
   var n=+r.getAttribute("data-o"),idx=-1;orders.list.forEach(function(o,k){if(o.n===n)idx=k});if(idx<0)return;
   save();var gone=orders.list.splice(idx,1)[0],made=null;
