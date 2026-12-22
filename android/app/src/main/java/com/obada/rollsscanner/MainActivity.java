@@ -32,6 +32,9 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.SeekBar;
+import android.widget.TextView;
+import android.graphics.drawable.GradientDrawable;
+import android.util.TypedValue;
 
 import androidx.activity.ComponentActivity;
 import androidx.annotation.OptIn;
@@ -114,6 +117,8 @@ public class MainActivity extends ComponentActivity {
     /** Zoom 0..1, set by the bar over the camera or a two-finger pinch. */
     private float zoomLin;
     private SeekBar zoomBar;
+    private TextView torchBtn;
+    private boolean torchOn;
     private boolean pinching;
     private BarcodeScannerOptions.Builder optionsBase;
     private volatile long lastHit;
@@ -170,11 +175,11 @@ public class MainActivity extends ComponentActivity {
             }
             return true;
         });
+        float dp = getResources().getDisplayMetrics().density;
         zoomBar = new SeekBar(this);
         zoomBar.setMax(100);
-        zoomBar.setBackgroundColor(0x55000000);
-        int pad = (int) (12 * getResources().getDisplayMetrics().density);
-        zoomBar.setPadding(pad * 2, pad, pad * 2, pad);
+        int pad = (int) (12 * dp);
+        zoomBar.setPadding(pad, pad, pad, pad);
         zoomBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar sb, int p, boolean fromUser) {
@@ -189,7 +194,22 @@ public class MainActivity extends ComponentActivity {
             public void onStopTrackingTouch(SeekBar sb) {
             }
         });
-        camBox.addView(zoomBar, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
+        // bottom of the camera: zoom out (−), the zoom bar, zoom in (+), like a dedicated scanner app
+        LinearLayout zoomRow = new LinearLayout(this);
+        zoomRow.setOrientation(LinearLayout.HORIZONTAL);
+        zoomRow.setGravity(Gravity.CENTER_VERTICAL);
+        zoomRow.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        zoomRow.setPadding((int) (8 * dp), (int) (4 * dp), (int) (8 * dp), (int) (6 * dp));
+        zoomRow.addView(roundButton("−", dp, v -> setZoom(zoomLin - 0.1f, true)));
+        zoomRow.addView(zoomBar, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        zoomRow.addView(roundButton("+", dp, v -> setZoom(zoomLin + 0.1f, true)));
+        camBox.addView(zoomRow, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
+        // top right of the camera: the torch
+        torchBtn = roundButton("🔦", dp, v -> setTorch(!torchOn));
+        torchBtn.setVisibility(View.GONE);
+        FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.RIGHT);
+        tl.setMargins(0, (int) (8 * dp), (int) (8 * dp), 0);
+        camBox.addView(torchBtn, tl);
         int camH = (int) (getResources().getDisplayMetrics().heightPixels * 0.40f);
         root.addView(camBox, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, camH));
 
@@ -282,11 +302,7 @@ public class MainActivity extends ComponentActivity {
 
         @JavascriptInterface
         public void torch(boolean on) {
-            runOnUiThread(() -> {
-                if (camera == null) return;
-                camera.getCameraControl().enableTorch(on);
-                sendState("{\"torch\":" + on + "}");
-            });
+            runOnUiThread(() -> setTorch(on));
         }
 
         @JavascriptInterface
@@ -356,6 +372,7 @@ public class MainActivity extends ComponentActivity {
             boxH = (float) box.optDouble(1, .34);
         }
         overlay.setBox(boxW, boxH);
+        overlay.setLine(c.optBoolean("line", true));
         focusMode = c.optString("focus", "auto");
 
         BarcodeScannerOptions.Builder ob = new BarcodeScannerOptions.Builder();
@@ -435,7 +452,39 @@ public class MainActivity extends ComponentActivity {
         ui.removeCallbacks(refocus);
         ui.postDelayed(() -> centerFocus(), 300);
         if ("auto2".equals(focusMode)) ui.postDelayed(refocus, 2500);
+        torchOn = false;
+        if (torchBtn != null) {
+            torchBtn.setVisibility(camera.getCameraInfo().hasFlashUnit() ? View.VISIBLE : View.GONE);
+            ((GradientDrawable) torchBtn.getBackground()).setColor(0x66000000);
+        }
         sendState("{\"on\":true,\"torch\":false,\"hasTorch\":" + camera.getCameraInfo().hasFlashUnit() + "}");
+    }
+
+    private TextView roundButton(String label, float dp, View.OnClickListener click) {
+        TextView t = new TextView(this);
+        t.setText(label);
+        t.setTextColor(Color.WHITE);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+        t.setGravity(Gravity.CENTER);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setShape(GradientDrawable.OVAL);
+        bg.setColor(0x66000000);
+        bg.setStroke((int) (1 * dp), 0x88FFFFFF);
+        t.setBackground(bg);
+        int s = (int) (42 * dp);
+        t.setLayoutParams(new LinearLayout.LayoutParams(s, s));
+        t.setWidth(s);
+        t.setHeight(s);
+        t.setOnClickListener(click);
+        return t;
+    }
+
+    private void setTorch(boolean on) {
+        if (camera == null) return;
+        torchOn = on;
+        camera.getCameraControl().enableTorch(on);
+        if (torchBtn != null) ((GradientDrawable) torchBtn.getBackground()).setColor(on ? 0xFFFACC15 : 0x66000000);
+        sendState("{\"torch\":" + on + "}");
     }
 
     /** Sets the zoom (0..1) on the camera and the bar; report=true also tells the page so it is kept. */
@@ -659,18 +708,23 @@ public class MainActivity extends ComponentActivity {
 
     /** Draws the scan box, a red aiming line, a green flash on each roll, and a focus ring. */
     private static class Overlay extends View {
-        private final Paint dim = new Paint(), frame = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(), ok = new Paint(), ring = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint dim = new Paint(), frame = new Paint(Paint.ANTI_ALIAS_FLAG), corner = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(), ok = new Paint(), ring = new Paint(Paint.ANTI_ALIAS_FLAG);
         private float bw = .86f, bh = .34f, fx = -1, fy = -1;
+        private boolean showLine = true;
         private long flashAt, ringAt;
 
         Overlay(Context c) {
             super(c);
-            dim.setColor(0x55000000);
-            frame.setColor(0xE6FFFFFF);
+            dim.setColor(0x2E000000);
+            frame.setColor(0x73FFFFFF);
             frame.setStyle(Paint.Style.STROKE);
-            frame.setStrokeWidth(6);
-            line.setColor(0xFFEF4444);
-            line.setStrokeWidth(4);
+            frame.setStrokeWidth(2);
+            corner.setColor(0xFF2F80ED);
+            corner.setStyle(Paint.Style.STROKE);
+            corner.setStrokeWidth(10);
+            corner.setStrokeCap(Paint.Cap.SQUARE);
+            line.setColor(0xD9EF4444);
+            line.setStrokeWidth(2);
             ok.setColor(0x7722C55E);
             ring.setColor(0xFFFACC15);
             ring.setStyle(Paint.Style.STROKE);
@@ -680,6 +734,11 @@ public class MainActivity extends ComponentActivity {
         void setBox(float w, float h) {
             bw = w;
             bh = h;
+            invalidate();
+        }
+
+        void setLine(boolean on) {
+            showLine = on;
             invalidate();
         }
 
@@ -704,10 +763,21 @@ public class MainActivity extends ComponentActivity {
             Path p = new Path();
             p.setFillType(Path.FillType.EVEN_ODD);
             p.addRect(0, 0, w, h, Path.Direction.CW);
-            p.addRoundRect(new RectF(l, t, r, b), 24, 24, Path.Direction.CW);
+            p.addRect(l, t, r, b, Path.Direction.CW);
             c.drawPath(p, dim);
-            c.drawRoundRect(new RectF(l, t, r, b), 24, 24, frame);
-            c.drawLine(l + 16, (t + b) / 2, r - 16, (t + b) / 2, line);
+            c.drawRect(l, t, r, b, frame);
+            // blue corner brackets
+            float k = Math.max(36, Math.min(r - l, b - t) * 0.12f), e = 5;
+            float L = l + e, T = t + e, R = r - e, B = b - e;
+            c.drawLine(L, T, L + k, T, corner);
+            c.drawLine(L, T, L, T + k, corner);
+            c.drawLine(R, T, R - k, T, corner);
+            c.drawLine(R, T, R, T + k, corner);
+            c.drawLine(L, B, L + k, B, corner);
+            c.drawLine(L, B, L, B - k, corner);
+            c.drawLine(R, B, R - k, B, corner);
+            c.drawLine(R, B, R, B - k, corner);
+            if (showLine) c.drawLine(l + 12, (t + b) / 2, r - 12, (t + b) / 2, line);
             long now = System.currentTimeMillis();
             if (now - flashAt < 1000) c.drawRect(0, 0, w, h, ok);
             if (fx >= 0 && now - ringAt < 750) c.drawCircle(fx, fy, 60, ring);
