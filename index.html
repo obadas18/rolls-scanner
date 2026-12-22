@@ -108,6 +108,7 @@ button.big{flex:1;font-size:20px;padding:16px 12px;border-radius:12px}
 .kbrow{margin-top:10px}
 #scan{font-size:16px;direction:ltr;text-align:center;letter-spacing:1px;padding:9px}
 .bad{color:var(--er);font-weight:700}.warn{color:var(--wn);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chip{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--bd);border-radius:999px;padding:2px 4px 2px 10px;direction:ltr}.chip button{padding:2px 8px;border:0;background:none;color:var(--mut)}
 #cw{position:relative;margin-top:8px;border-radius:12px;overflow:hidden;background:#000}
 #cw[hidden]{display:none}
 video{display:block;width:100%;height:42vh;min-height:220px;object-fit:cover}
@@ -221,6 +222,13 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
   <div class="row"><input id="mc" inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="رقم الكود"><input id="mw" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="الوزن (كغ)"><button class="p" id="ma">إضافة</button></div>
 </details>
 
+<details id="codp"><summary>📋 قايمة الأكواد <b id="cdn"></b></summary>
+  <label class="chk"><input type="checkbox" id="cd_on"> رفض الأكواد اللي مش في القايمة (في الكاميرا)</label>
+  <div class="row"><input id="cd_in" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="كود أو أكتر، بينهم مسافة"><button class="p" id="cd_add" type="button">ضيف</button></div>
+  <div class="hint">لو الكاميرا قرت كود مش في القايمة، هيظهر زر تضيفه بيه. القايمة فاضية = مفيش رفض.</div>
+  <div id="cd_list" class="chips"></div>
+</details>
+
 <h2>كل المسحات (الأحدث أولاً) · اسحب السطر يمين أو شمال للحذف</h2>
 <div class="card wrap"><table><thead><tr><th>الكود</th><th>اللون</th><th>الوزن</th><th>التوب</th><th></th></tr></thead><tbody id="list"></tbody></table></div>
 <button id="clr">مسح كل الطلبيات</button>
@@ -260,7 +268,7 @@ function process(v,force,how){
   var chg=codeChanged(code);
   scans.push(rec(v,code,w,how||"kb"));save();if(chg)chime();else beep(!dup);
   var n=scans.filter(function(s){return s.c===code}).length;
-  L.innerHTML='<div class="big">'+code+(colorOf(code)?' · '+esc(colorOf(code)):'')+'</div><div class="meta"><span>الوزن: <b>'+w.toFixed(3)+' كغ</b></span><span>التوب رقم <b>'+n+'</b></span></div>'+(dup?'<div class="warn">⚠ مكرر، انضاف</div>':'');
+  L.innerHTML='<div class="big">'+code+(colorOf(code)?' · '+esc(colorOf(code)):'')+'</div><div class="meta"><span>الوزن: <b>'+w.toFixed(3)+' كغ</b></span><span>التوب رقم <b>'+n+'</b></span></div>'+(dup?'<div class="warn">⚠ مكرر، انضاف</div>':'')+(how!=="cam"&&!codeOk(code)?'<div class="warn">⚠ الكود ده مش في قايمة الأكواد</div>':'');
   render();
 }
 function groups(){var g={},o=[];scans.forEach(function(s){if(!g[s.c]){g[s.c]={c:s.c,n:0,w:0};o.push(g[s.c])}g[s.c].n++;g[s.c].w+=s.w});return o}
@@ -347,7 +355,9 @@ function seen(raw,src){
   var z=0;for(var i=0;i<V.length;i++)if(V[i].v===v){n++;if(V[i].s==="z")z++}
   if(n<need||n*10<V.length*7)return;
   if(cam.native&&cfg.eng==="both"&&!z&&!(cam.gv===v&&now-cam.gt>=BOTH_WAIT))return;
-  cam.votes=[];cam.gv="";cam.lastAdd=v;cam.lastSeen=now;cam.addT=now;cam.armT=0;flash();process(v,false,"cam");
+  cam.votes=[];cam.gv="";cam.lastAdd=v;cam.lastSeen=now;cam.addT=now;cam.armT=0;
+  if(!codeOk(parseInt(v.substr(1,6),10))){unknownCode(v);return}
+  flash();process(v,false,"cam");
 }
 function nearest(r,W,H){var best=null,bd=1e18;for(var i=0;i<r.length;i++){if(dg(r[i].rawValue||"").replace(/\D/g,"").length!==13)continue;var b=r[i].boundingBox,d=0;if(b){var dx=b.x+b.width/2-W/2,dy=b.y+b.height/2-H/2;d=dx*dx+dy*dy}if(d<bd){bd=d;best=r[i]}}return best}
 function zxFrame(v){
@@ -449,6 +459,19 @@ $("s_gap").addEventListener("input",function(){cfg.gap=+this.value;gapTxt();cfgS
 $("s_zoom").addEventListener("input",function(){cfg.zoom=+this.value;$("s_zv").textContent=cfg.zoom+"%";applyZoom()});
 $("s_reset").onclick=function(){cfg=JSON.parse(JSON.stringify(CFG_DEF));cfgSave();setUI();applyZoom();camRestart()};
 setUI();
+
+/* list of real codes, kept on this phone: a camera read of a code not on it is not recorded (empty list = no check) */
+var CODES_KEY="rolls_codes",codes=(function(){try{var d=JSON.parse(localStorage.getItem(CODES_KEY)||"{}")||{};return {on:d.on!==false,c:Array.isArray(d.c)?d.c:[]}}catch(e){return {on:true,c:[]}}})();
+function codesSave(){try{localStorage.setItem(CODES_KEY,JSON.stringify(codes))}catch(e){}codesUI()}
+function codeOk(c){return !codes.on||!codes.c.length||codes.c.indexOf(c)>=0}
+function codesAdd(list){list.forEach(function(c){c=parseInt(c,10);if(c>0&&codes.c.indexOf(c)<0)codes.c.push(c)});codes.c.sort(function(a,b){return a-b});codesSave()}
+function codesUI(){$("cdn").textContent=codes.c.length?"("+codes.c.length+")":"";$("cd_on").checked=codes.on;$("cd_list").innerHTML=codes.c.map(function(c){return '<span class="chip">'+c+'<button type="button" data-c="'+c+'" aria-label="شيل">×</button></span>'}).join("")}
+function unknownCode(v){var c=parseInt(v.substr(1,6),10);beep("e");$("last").innerHTML='<div class="bad">الكود '+c+' مش في القايمة، ومتسجلش</div><div class="row"><button class="p" type="button" id="cd_new">➕ ضيف '+c+' للقايمة وسجّل التوب</button></div>';$("cd_new").onclick=function(){codesAdd([c]);process(v,false,"cam")}}
+$("cd_add").onclick=function(){var t=dg($("cd_in").value).match(/\d+/g)||[];if(t.length){codesAdd(t);$("cd_in").value=""}};
+$("cd_in").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("cd_add").click()}});
+$("cd_on").onchange=function(){codes.on=this.checked;codesSave()};
+$("cd_list").onclick=function(e){var b=e.target.closest("button[data-c]");if(!b)return;var c=+b.getAttribute("data-c");if(b.getAttribute("data-arm")!=="1"){b.setAttribute("data-arm","1");b.textContent="شيل؟";setTimeout(codesUI,3000);return}codes.c=codes.c.filter(function(x){return x!==c});codesSave()};
+codesUI();
 
 /* photo of a barcode */
 $("pic").onclick=function(){$("fi").click()};
