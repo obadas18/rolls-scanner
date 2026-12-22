@@ -723,7 +723,7 @@ public class MainActivity extends ComponentActivity {
             corner.setStyle(Paint.Style.STROKE);
             corner.setStrokeWidth(10);
             corner.setStrokeCap(Paint.Cap.SQUARE);
-            line.setColor(0xD9EF4444);
+            line.setColor(0x73EF4444);
             line.setStrokeWidth(2);
             ok.setColor(0x7722C55E);
             ring.setColor(0xFFFACC15);
