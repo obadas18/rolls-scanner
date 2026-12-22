@@ -126,7 +126,7 @@ public class MainActivity extends ComponentActivity {
     private byte[] zxBuf;
     private int zxN;
     /** Tap on the picture focuses there; automatic exposure keeps the scan box readable under glare or in the dark. */
-    private volatile boolean tapFocus = true, autoExp = true, antiBlur = true;
+    private volatile boolean tapFocus = true, autoExp = true, antiBlur = true, torchAuto = true;
     private long expAt;
     /** Sharpness of recent frames, to skip the blurred ones while the phone moves. */
     private float shMax;
@@ -396,6 +396,7 @@ public class MainActivity extends ComponentActivity {
         tapFocus = c.optBoolean("tapf", true);
         autoExp = c.optBoolean("aexp", true);
         antiBlur = c.optBoolean("sharp", true);
+        torchAuto = c.optBoolean("tauto", true);
 
         BarcodeScannerOptions.Builder ob = new BarcodeScannerOptions.Builder();
         if ("ean13".equals(c.optString("fmt"))) {
@@ -486,6 +487,7 @@ public class MainActivity extends ComponentActivity {
             ((GradientDrawable) torchBtn.getBackground()).setColor(0x66000000);
         }
         sendState("{\"on\":true,\"torch\":false,\"hasTorch\":" + camera.getCameraInfo().hasFlashUnit() + "}");
+        if (torchAuto && camera.getCameraInfo().hasFlashUnit()) setTorch(true);
     }
 
     private TextView roundButton(String label, float dp, View.OnClickListener click) {
@@ -898,6 +900,12 @@ public class MainActivity extends ComponentActivity {
     @SuppressWarnings("deprecation")
     @Override
     public void onBackPressed() {
+        // Back closes the camera first (through the page, so its buttons and settings stay in step)
+        if (scanning) {
+            web.evaluateJavascript("window.camStop?camStop(true):0", null);
+            stopScan();
+            return;
+        }
         if (web.canGoBack()) web.goBack();
         else super.onBackPressed();
     }
