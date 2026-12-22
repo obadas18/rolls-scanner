@@ -406,9 +406,9 @@ public class MainActivity extends ComponentActivity {
         String res = c.optString("res", "1080");
         ResolutionStrategy rs;
         if ("max".equals(res)) {
-            // highest the camera gives, but no more than about 4K: phones with 50/108 MP sensors would
-            // otherwise hand ML Kit huge frames and read only a few times a second
-            rs = new ResolutionStrategy(new Size(3840, 2160), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER);
+            // high, but capped near 1440p: bigger frames make ML Kit and ZXing read fewer times a second
+            // (4K was tried first; 50/108 MP sensors would hand over even larger frames)
+            rs = new ResolutionStrategy(new Size(2560, 1440), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER);
         } else {
             Size size = "720".equals(res) ? new Size(1280, 720) : new Size(1920, 1080);
             rs = new ResolutionStrategy(size, ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER);
