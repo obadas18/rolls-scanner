@@ -169,7 +169,7 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
 .whnav button{padding:8px 4px;font-size:14px;min-height:42px}.whnav button.on.ret{background:var(--wn);border-color:var(--wn);color:#fff}
 .whs{flex-basis:100%;font-size:12px;color:var(--mut);display:flex;justify-content:space-between;gap:8px;margin-top:-4px}.whs b{font-weight:700}
 .whw{display:flex;gap:8px}.whw button{flex:1;font-size:16px;white-space:normal}
-.whtype{margin-top:8px;display:grid;gap:8px}
+.whtype{margin-top:10px;padding-top:10px;border-top:1px solid var(--bd);display:grid;gap:8px}.hint.warn{color:var(--wn);font-size:14px}.hint.bad{color:var(--er)}
 .whl{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700}
 .whl button{min-height:36px;padding:4px 10px}
 .whc{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:8px;width:100%;display:block;text-align:start;white-space:normal;color:var(--tx);font-weight:400}
@@ -902,14 +902,14 @@ function wbDraw(){
   var b=whEff(),all=whCodes(b),inn=all.filter(function(c){return whIn(b,c)}),out=all.filter(function(c){return !whIn(b,c)}),q=$("wb_q").value;
   $("wb_f").innerHTML=[["all","كل الألوان",all],["in","داخلة",inn],["no","لسا ما دخلت",out]].map(function(x){return '<button type="button" data-f="'+x[0]+'" class="'+(whs.filt===x[0]?"on":"")+'">'+x[1]+" ("+x[2].length+")</button>"}).join("");
   var l=whFind(whs.filt==="in"?inn:whs.filt==="no"?out:inn.concat(out),q);
-  if(!q&&inn.length)$("wb_sum").innerHTML='<div class="whc"><div class="h"><span>المجموع</span></div><div class="g">'+wh.names.map(function(n){var r=0,g=0;inn.forEach(function(c){var x=whCell(b,c,n[0]);if(x[0]){r+=x[1];g+=x[2]}});return "<span>"+esc(n[1])+"<b>"+r+" توب</b>"+whKg(g)+" كغ</span>"}).join("")+"</div></div>";else $("wb_sum").innerHTML="";
+  if(!q&&inn.length)$("wb_sum").innerHTML='<div class="whc"><div class="h"><span>مجموع الألوان الداخلة</span></div><div class="g">'+wh.names.map(function(n){var r=0,g=0;inn.forEach(function(c){var x=whCell(b,c,n[0]);if(x[0]){r+=x[1];g+=x[2]}});return "<span>"+esc(n[1])+"<b>"+r+" توب</b>"+whKg(g)+" كغ</span>"}).join("")+"</div></div>";else $("wb_sum").innerHTML="";
   $("wb_l").innerHTML=l.map(function(c){return '<button type="button" class="whc'+(whIn(b,c)?"":" no")+'" data-c="'+c+'">'+whHead(b,c)+(whIn(b,c)||q||b[c]?whCells(b,c):"")+"</button>"}).join("")||'<div class="hint">ما في لون بهالكود أو الاسم.</div>';
 }
 $("wb_q").addEventListener("input",function(){var v=dg(this.value).replace(/\s/g,"");if(/^\d{13}$/.test(v))this.value=String(parseInt(v.substr(1,6),10));wbDraw()});
 $("wb_f").addEventListener("click",function(e){var b=e.target.closest("button");if(b){whs.filt=b.getAttribute("data-f");wbDraw()}});
 $("wb_l").addEventListener("click",function(e){var b=e.target.closest("button[data-c]");if(b)whCode(+b.getAttribute("data-c"))});
 var WHT={set:"رصيد أول",in:"وارد",out:"صادر",ret:"مرتجع"};
-function whRow(m,wait){return '<tr class="'+(m.off?"off":"")+'"><td>'+(m.t==="out"?"−":m.t==="set"?"=":"+")+m.n+" توب<small>"+whKg(m.g)+" كغ</small></td><td><b>"+m.c+"</b> "+esc(colorOf(m.c))+"<small>"+WHT[m.t]+" · "+esc(whName(m.w))+(m.k?" · "+esc(m.k):"")+(m.note?" · "+esc(m.note):"")+"</small></td><td><small>"+(wait?"⏳ ":"")+whTime(m.at)+(m.who?"<br>"+esc(m.who):"")+'</small></td><td><button type="button" class="x" data-id="'+esc(m.id)+'" style="color:'+(m.off?"var(--ac)":"var(--er)")+'">'+(m.off?"رجّعها":"إلغاء")+"</button></td></tr>"}
+function whRow(m,wait){return '<tr class="'+(m.off?"off":"")+'"><td>'+(m.t==="out"?"سحب ":m.t==="set"?"":"زيادة ")+m.n+" توب<small>"+whKg(m.g)+" كغ</small></td><td><b>"+m.c+"</b> "+esc(colorOf(m.c))+"<small>"+WHT[m.t]+" · "+esc(whName(m.w))+(m.k?" · "+esc(m.k):"")+(m.note?" · "+esc(m.note):"")+"</small></td><td><small>"+(wait?"⏳ ":"")+whTime(m.at)+(m.who?"<br>"+esc(m.who):"")+'</small></td><td><button type="button" class="x" data-id="'+esc(m.id)+'" style="color:'+(m.off?"var(--ac)":"var(--er)")+'">'+(m.off?"رجّعها":"إلغاء")+"</button></td></tr>"}
 /* the sheet's list of movements plus the ones still waiting here */
 function whRows(l,ok){
   var off={},w=[],h={};whQ.forEach(function(x){var o=x.op;if(o.op==="add"&&ok(o)){w.unshift(o);h[o.id]=1}else if(o.op==="void"||o.op==="back")o.ids.forEach(function(i){off[i]=o.op==="void"?1:0})});
