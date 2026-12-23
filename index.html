@@ -168,7 +168,7 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
 .whnav{flex-basis:100%;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.whnav[hidden],.whs[hidden],.whpg[hidden],.whtype[hidden]{display:none}
 .whnav button{padding:8px 4px;font-size:14px;min-height:42px}.whnav button.on.ret{background:var(--wn);border-color:var(--wn);color:#fff}
 .whs{flex-basis:100%;font-size:12px;color:var(--mut);display:flex;justify-content:space-between;gap:8px;margin-top:-4px}.whs b{font-weight:700}
-.whw{display:flex;gap:8px}.whw button{flex:1;font-size:16px;white-space:normal}
+.whw{display:flex;gap:8px}.whw button{flex:1;font-size:16px;white-space:normal}#lk.whp1,.whw .on.whp1{background:var(--ac);color:var(--acx);border-color:var(--ac)}#lk.whp2,.whw .on.whp2{background:#7c3aed;color:#fff;border-color:#7c3aed}#lk.whp1,#lk.whp2{font-size:18px}#lk small{font-weight:400;opacity:.85}
 .whtype{margin-top:10px;padding-top:10px;border-top:1px solid var(--bd);display:grid;gap:8px}.hint.warn{color:var(--wn);font-size:14px}.hint.bad{color:var(--er)}
 .whl{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700}
 .whl button{min-height:36px;padding:4px 10px}
@@ -229,7 +229,7 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
   <label for="cust">👤 اسم العميل · طلبية <span id="onum">1</span> <small style="font-weight:400;color:var(--mut)">(اسحب الطلبية لفوق عشان تمسحها)</small></label>
   <div class="custrow"><input id="cust" placeholder="اكتب اسم العميل هنا" autocomplete="off" enterkeyhint="next"><button id="cx" type="button" title="مسح الاسم">✕</button></div>
   <div class="row"><button id="lm" style="display:none">🏪 محل</button><button id="lk" style="flex:1">📦 مخزن</button><button id="odel" type="button" class="del">🗑 حذف الطلبية</button></div>
-  <div class="whtype" id="whtype" hidden><div class="whw" data-whw></div><select id="whmv" aria-label="شو بتعمل هالطلبية بالمخزن"><option value="out">كل توب بينسحب من المخزن فوراً</option><option value="none">عدّ بس، بدون ما ينسحب من المخزن</option></select></div>
+  <div class="whtype" id="whtype" hidden><div class="hint warn" id="whmix" style="margin:0" hidden></div><select id="whmv" aria-label="شو بتعمل هالطلبية بالرصيد"><option value="out">كل توب بينسحب من الرصيد فوراً</option><option value="none">عدّ بس، بدون ما ينسحب من الرصيد</option></select></div>
 </section>
 
 <section class="card scanc">
@@ -345,7 +345,6 @@ function process(v,force,how){
   var L=$("last");
   if(whOther(v))return;
   if(v.length!==13){L.innerHTML='<div class="bad">باركود غير صحيح ('+v.length+' رقم بدل 13)</div>';beep("e");return}
-  if(whPick(function(){process(v,force,how)}))return;
   var dup=scans.some(function(s){return s.b===v});
   pend="";
   var code=parseInt(v.substr(1,6),10),w=parseInt(v.substr(7,5),10)/1000;
@@ -362,7 +361,7 @@ function render(){
   $("sum").innerHTML=h||'<tr><td colspan="5" class="hint">ما في مسحات بعد</td></tr>';
   $("tc").textContent=tc;$("tw").textContent=tw.toFixed(3);setGo();
   var q=seqs(),l="";
-  for(var i=scans.length-1;i>=0;i--){var s=scans[i];l+='<tr data-i="'+i+'"><td>'+s.c+'</td><td>'+esc(colorOf(s.c))+'</td><td>'+s.w.toFixed(3)+'</td><td>'+q[i]+'</td><td><button class="x" data-d="'+i+'">✕</button></td></tr>'}
+  for(var i=scans.length-1;i>=0;i--){var s=scans[i];l+='<tr data-i="'+i+'"><td>'+s.c+'</td><td>'+esc(colorOf(s.c))+whTag(s)+'</td><td>'+s.w.toFixed(3)+'</td><td>'+q[i]+'</td><td><button class="x" data-d="'+i+'">✕</button></td></tr>'}
   $("list").innerHTML=l;
 }
 $("sum").addEventListener("input",function(e){var c=e.target.getAttribute("data-c");if(c){colors[c]=e.target.value;save()}});
@@ -388,7 +387,7 @@ function copy(t,m){
 $("cs").onclick=function(){copy(groups().map(function(x){return [x.c,colorOf(x.c),x.n,x.w.toFixed(3)].join("\t")}).join("\n"),"اننسخ الملخص، الصقه بالإكسل")};
 $("ca").onclick=function(){var q=seqs();copy(scans.map(function(s,i){return [s.b,s.c,colorOf(s.c),s.w.toFixed(3),q[i]].join("\t")}).join("\n"),"اننسخت كل المسحات")};
 var loc="";try{loc=localStorage.getItem("rolls_loc")||""}catch(e){}
-function waBuild(){var cn=($("cust").value||"").trim(),g=groups(),c=0,w=0,t=(whRet()?"*مرتجع*\n":"")+(loc?loc+"\n":"")+(cn?"*"+cn+"*\n":"");g.forEach(function(x){c+=x.n;w+=x.w;t+="• كود "+x.c+(colorOf(x.c)?" ("+colorOf(x.c)+")":"")+": "+x.n+" توب — "+x.w.toFixed(3)+" كغ\n"});return g.length>1?t+"\n*الإجمالي:* "+c+" توب — "+w.toFixed(3)+" كغ":t.replace(/\n$/,"")}
+function waBuild(){var cn=($("cust").value||"").trim(),g=groups(),c=0,w=0,t=(whRet()?"*مرتجع*\n":"")+(whLoc()?whLoc()+"\n":"")+(cn?"*"+cn+"*\n":"");g.forEach(function(x){c+=x.n;w+=x.w;t+="• كود "+x.c+(colorOf(x.c)?" ("+colorOf(x.c)+")":"")+": "+x.n+" توب — "+x.w.toFixed(3)+" كغ\n"});return g.length>1?t+"\n*الإجمالي:* "+c+" توب — "+w.toFixed(3)+" كغ":t.replace(/\n$/,"")}
 function setGo(){$("go").href="https://wa.me/?text="+encodeURIComponent(waBuild())}
 $("wa").onclick=function(){copy(waBuild(),"اننسخ، الصقه بالواتساب")};
 $("go").addEventListener("click",function(){setGo();try{copy(waBuild(),"اننسخت الرسالة. إذا ما انفتح الواتساب، افتحه والصق.")}catch(e){}});
@@ -627,10 +626,9 @@ $("cust").addEventListener("change",function(){whCust()});
 $("cust").addEventListener("keydown",function(e){if(e.key==="Enter"||e.keyCode===13){e.preventDefault();save();this.blur();$("scan").focus()}});
 $("cx").onclick=function(){$("cust").value="";try{localStorage.setItem("rolls_cust","")}catch(e){}setGo();custChip()};
 function setLoc(v){loc=v;try{localStorage.setItem("rolls_loc",v)}catch(e){}$("lm").className=v==="🏪 محل"?"on":"";$("lk").className=v==="📦 مخزن"?"on":"";setGo();var o=curOrder();if(o&&o.loc!==v)save()}
-$("lm").onclick=function(){setLoc("🏪 محل")};$("lk").onclick=function(){setLoc(loc==="📦 مخزن"?"":"📦 مخزن")};
+$("lm").onclick=function(){setLoc("🏪 محل")};$("lk").onclick=function(){if(whFlip())return;setLoc(loc==="📦 مخزن"?"":"📦 مخزن");whShow()};
 $("ma").onclick=function(){var c=parseInt(dg($("mc").value).replace(/\D/g,""),10),w=parseFloat(dg($("mw").value).replace(",",".").replace("٫","."));
  if(!(c>0)||!(w>0)){beep("e");$("last").innerHTML='<div class="bad">اكتب رقم الكود والوزن بشكل صحيح</div>';$(c>0?"mw":"mc").focus();return}
- if(whPick(function(){$("ma").onclick()}))return;
  var chg=codeChanged(c);
  var wr=rec("m"+Date.now(),c,Math.round(w*1000)/1000,"man");scans.push(wr);whAdd(wr);save();if(chg)chime();else beep(true);
  var n=scans.filter(function(s){return s.c===c}).length;
@@ -720,13 +718,15 @@ swipe($("tabs"),".tab:not(.add)","y",function(r){
 var WH_URL="";/* the script's address, once it is deployed; the password is typed on each phone and never kept here */
 var WH_KEY="rolls_wh",WH_BAL="rolls_wh_bal",WH_DEMO="rolls_wh_demo";
 var wh=(function(){var d={},b={},o;try{d=JSON.parse(localStorage.getItem(WH_KEY)||"{}")||{};b=JSON.parse(localStorage.getItem(WH_BAL)||"{}")||{}}catch(e){}
-  var f=d.f||{};o={on:!!d.on,url:d.url||"",pin:d.pin||"",who:d.who||"",w:+d.w||0,dev:d.dev||whRnd(5),bad:d.bad||[],f:{out:f.out!==false,ret:f.ret!==false,in:f.in!==false,bal:f.bal!==false}};
-  o.bal=b.bal||{};o.names=b.names&&b.names.length?b.names:[[1,"المخزن الأول"],[2,"المخزن الثاني"]];o.t=+b.t||0;return o})();
+  var f=d.f||{};o={on:!!d.on,url:d.url||"",pin:d.pin||"",who:d.who||"",w:+d.w||0,dev:d.dev||whRnd(5),bad:d.bad||[],names:[[1,"مخزن"],[2,"محل"]],f:{out:f.out!==false,ret:f.ret!==false,in:f.in!==false,bal:f.bal!==false}};
+  o.bal=b.bal||{};if(o.w!==2)o.w=1;o.t=+b.t||0;return o})();
 var whPage="out",whs={busy:false,again:false,timer:0,fail:0,err:"",want:null,log:[],one:null,seq:0,filt:"all",c:0};
 function whRnd(n){var a=new Uint8Array(n),s="";try{crypto.getRandomValues(a)}catch(e){for(var i=0;i<n;i++)a[i]=Math.random()*256}for(var j=0;j<n;j++)s+=(a[j]%36).toString(36);return s}
-function whSave(){try{localStorage.setItem(WH_KEY,JSON.stringify({on:wh.on,url:wh.url,pin:wh.pin,who:wh.who,w:wh.w,dev:wh.dev,bad:wh.bad,f:wh.f}));localStorage.setItem(WH_BAL,JSON.stringify({bal:wh.bal,names:wh.names,t:wh.t}))}catch(e){}}
+function whSave(){try{localStorage.setItem(WH_KEY,JSON.stringify({on:wh.on,url:wh.url,pin:wh.pin,who:wh.who,w:wh.w,dev:wh.dev,bad:wh.bad,f:wh.f}));localStorage.setItem(WH_BAL,JSON.stringify({bal:wh.bal,t:wh.t}))}catch(e){}}
 function whUrl(){return wh.url==="demo"?"demo":wh.url||WH_URL}
-function whName(w){for(var i=0;i<wh.names.length;i++)if(wh.names[i][0]===+w)return wh.names[i][1];return "مخزن "+w}
+function whName(w){for(var i=0;i<wh.names.length;i++)if(wh.names[i][0]===+w)return wh.names[i][1];return "مخزن"}
+var WHL={1:"📦 مخزن",2:"🏪 محل"};/* the same words the order has always kept in its place (loc) */
+function whAt(w){return "ال"+whName(w)}
 function whKg(g){return (g/1000).toLocaleString("en-US",{maximumFractionDigits:1})}
 function whTime(t){var d=new Date(t),p=function(n){return (n<10?"0":"")+n};return d.getDate()+"/"+(d.getMonth()+1)+" "+p(d.getHours())+":"+p(d.getMinutes())}
 
@@ -781,8 +781,7 @@ function whFail(){whs.busy=false;whs.fail++;var slow=whs.err==="pin"||whs.err===
 function whTake(r,want,batch){
   var q={};(r.done||[]).forEach(function(x){q[x]=1});
   (r.bad||[]).forEach(function(x){q[x[0]]=1;batch.forEach(function(o){if(o.q===x[0])wh.bad.push({op:o,err:x[1]})})});
-  whDrop(q);wh.bal=r.bal||{};if(r.names&&r.names.length)wh.names=r.names;wh.t=Date.now();whs.warn=r.warn||[];
-  if(wh.w&&!wh.names.some(function(n){return n[0]===wh.w}))wh.w=0;
+  whDrop(q);wh.bal=r.bal||{};wh.t=Date.now();whs.warn=r.warn||[];
   if(r.log&&want){if(want.c)whs.one={c:want.c,l:r.log};else whs.log=r.log;if(whs.want===want)whs.want=null}
   whSave();
 }
@@ -798,7 +797,7 @@ function whDemo(b){
   var B={},s=function(t){return Math.floor(t/1000)};
   L.forEach(function(m){if(m.off||m.t!=="set")return;var x=(B[m.c]=B[m.c]||{})[m.w];if(!x||m.at>=x[0])B[m.c][m.w]=[m.at,m.n,m.g]});
   L.forEach(function(m){if(m.off||m.t==="set")return;B[m.c]=B[m.c]||{};var x=B[m.c][m.w]=B[m.c][m.w]||[0,0,0],d=m.t==="out"?-1:1;if(!x[0])x[d<0?2:1]+=m.n;else if(s(m.at)>=s(x[0])){x[1]+=d*m.n;x[2]+=d*m.g}});
-  var q=b.log;return {ok:true,names:[[1,"المخزن الأول"],[2,"المخزن الثاني"]],bal:B,done:done,bad:[],warn:[],log:q?L.filter(function(m){return (!q.c||m.c===q.c)&&(!q.t||m.t==="in"||m.t==="set")}).sort(function(x,y){return y.at-x.at}).slice(0,q.lim):null};
+  var q=b.log;return {ok:true,bal:B,done:done,bad:[],warn:[],log:q?L.filter(function(m){return (!q.c||m.c===q.c)&&(!q.t||m.t==="in"||m.t==="set")}).sort(function(x,y){return y.at-x.at}).slice(0,q.lim):null};
 }
 
 /* the scanner's orders: an order takes rolls out (صادر), brings them back (مرتجع) or only counts (none) */
@@ -811,35 +810,50 @@ function whMv(s){return {id:s.x,t:s.xt,c:s.c,w:s.xw,n:1,g:Math.round(s.w*1000),a
 function whAdd(s,late){
   var o=curOrder();if(!wh.on||!o||s.x)return;
   if(!o.mv&&scans.length===1)o.mv="out";
-  var t=whType(o);if(!t||!wh.w)return;
-  s.x="w-"+wh.dev+"-"+Date.now().toString(36)+"-"+whRnd(8);s.xw=wh.w;s.xt=t;s.xa=late?Date.now():s.t;delete s.xv;
-  if(!whPush({op:"add",id:s.x,t:t,c:s.c,col:colorOf(s.c),n:1,g:Math.round(s.w*1000),w:wh.w,at:s.xa,b:s.b.charAt(0)==="m"?"":s.b,k:s.k,m:s.m}))delete s.x;
+  var t=whType(o);if(!t)return;var pl=whPlace(o);
+  s.x="w-"+wh.dev+"-"+Date.now().toString(36)+"-"+whRnd(8);s.xw=pl;s.xt=t;s.xa=late?Date.now():s.t;delete s.xv;
+  if(!whPush({op:"add",id:s.x,t:t,c:s.c,col:colorOf(s.c),n:1,g:Math.round(s.w*1000),w:pl,at:s.xa,b:s.b.charAt(0)==="m"?"":s.b,k:s.k,m:s.m}))delete s.x;
 }
 function whDel(l){l=l.filter(function(s){return s.x&&!s.xv});if(!l.length)return;if(whPush({op:"void",ids:l.map(function(s){return s.x}),mv:l.map(whMv)}))l.forEach(function(s){s.xv=1})}
 function whBack(l){l=l.filter(function(s){return s.x&&s.xv});if(!l.length)return;if(whPush({op:"back",ids:l.map(function(s){return s.x}),mv:l.map(whMv)}))l.forEach(function(s){delete s.xv})}
 function whCust(){var n=($("cust").value||"").trim(),l=whLive(curOrder()).filter(function(s){return s.k!==n});if(!n||!l.length)return;if(whPush({op:"edit",ids:l.map(function(s){return s.x}),k:n}))l.forEach(function(s){s.k=n});save()}
 function whLine(s){
   if(!wh.on)return "";
-  if(!s.x)return whType(curOrder())?"":'<div class="whl"><span>عدّ بس، ما انسحب من المخزن</span></div>';
+  if(!s.x)return whType(curOrder())?"":'<div class="whl"><span>عدّ بس، ما انسحب من الرصيد</span></div>';
   var x=whCell(whEff(),s.c,s.xw),t;
-  if(!x[0])t="هاللون لسا ما انجرد هون";else t="باقي "+x[1]+" توب · "+whKg(x[2])+" كغ";
-  return '<div class="whl"><span>'+(s.xt==="ret"?"↩ رجع على ":"📤 انسحب من ")+esc(whName(s.xw))+"<br>"+(x[0]&&x[1]<0?'<span class="warn">⚠ '+t+"، راجع رصيده</span>":t)+'</span><button type="button" data-whu="'+s.x+'">↩ إلغاء</button></div>';
+  if(!x[0])t="هاللون لسا ما انجرد ب"+whAt(s.xw);else t="باقي "+x[1]+" توب · "+whKg(x[2])+" كغ";
+  return '<div class="whl"><span>'+(s.xt==="ret"?"↩ رجع على ":"📤 انسحب من ")+esc(whAt(s.xw))+"<br>"+(x[0]&&x[1]<0?'<span class="warn">⚠ '+t+"، راجع رصيده</span>":t)+'</span><button type="button" data-whu="'+s.x+'">↩ إلغاء</button></div>';
 }
-$("last").addEventListener("click",function(e){var u=e.target.getAttribute("data-whu"),w=e.target.getAttribute("data-whk");
-  if(u){for(var i=scans.length-1;i>=0;i--)if(scans[i].x===u){whDel(scans.splice(i,1));save();render();$("last").innerHTML='<span class="hint">انلغى التوب، وما انحسب بالمخزن.</span>';break}}
-  if(w){wh.w=+w;whSave();whShow();var f=whs.then;whs.then=null;if(f)f()}});
-/* no warehouse chosen yet on this phone: ask, then record the same roll */
-function whPick(then){if(!whType(curOrder())||wh.w)return false;whs.then=then;beep("e");$("last").innerHTML='<div class="warn">من أي مخزن؟ اختار وبينسجّل التوب</div><div class="row" style="margin-top:8px">'+wh.names.map(function(n){return '<button type="button" class="p" style="flex:1" data-whk="'+n[0]+'">'+esc(n[1])+"</button>"}).join("")+"</div>";return true}
+$("last").addEventListener("click",function(e){var u=e.target.getAttribute("data-whu");
+  if(u){for(var i=scans.length-1;i>=0;i--)if(scans[i].x===u){whDel(scans.splice(i,1));save();render();$("last").innerHTML='<span class="hint">انلغى التوب، وما انحسب بالرصيد.</span>';break}}});
+/* the place of an order is its own 📦 مخزن / 🏪 محل button: what it shows is where the next roll comes out of (or goes back to) */
+function whPlace(o){return o&&o.loc===WHL[2]?2:1}
+function whPlaces(o){var n={};whLive(o).forEach(function(s){n[s.xw]=(n[s.xw]||0)+1});return n}
+function whMixed(){if(!wh.on)return null;var n=whPlaces(curOrder());return n[1]&&n[2]?n:null}
+function whTag(s){return whMixed()&&s.x?" <small>"+esc(WHL[s.xw]||"")+"</small>":""}
+/* the place line of the WhatsApp message: where the rolls really came from */
+function whLoc(){if(!wh.on)return loc;var n=whPlaces(curOrder()),a=Object.keys(n);return a.length?a.map(function(w){return WHL[w]}).join(" + "):loc}
+function whFlip(){
+  if(!wh.on)return false;
+  var o=curOrder(),to=whPlace(o)===1?2:1;if(!loc&&!whType(o))to=1;
+  var l=whLive(o).filter(function(s){return s.xw!==to}),go=function(move){
+    if(move&&!whPush({op:"edit",ids:l.map(function(s){return s.x}),w:to,mv:l.map(whMv)}))return;
+    if(move)l.forEach(function(s){s.xw=to});setLoc(WHL[to]);save();render();whShow(true)};
+  if(!l.length){go(false);return true}
+  var r=l[0].xt==="ret";
+  whAsk("بدك تقلب على "+whAt(to)+"؟","بهالطلبية "+l.length+" توب "+(r?"راجعين على ":"مسحوبين من ")+whAt(l[0].xw)+".",[["إي، التوبات الجاية بس",function(){go(false)},"p"],["إي، وانقل ال"+l.length+" توب كمان على "+whAt(to),function(){go(true)}],["خليها "+whName(l[0].xw),null]]);
+  return true;
+}
 /* a barcode from a Bluetooth scanner while another page is open only looks the colour up */
 function whOther(v){if(!wh.on||whPage==="out"||whPage==="ret")return false;if(v.length===13){v=String(parseInt(v.substr(1,6),10));if(whPage==="in"){$("wi_c").value=v;wiCode()}else{$("wb_q").value=v;wbDraw()}}return true}
 function whGone(o,go){
   var l=whLive(o);if(!l.length){go(false);return}
   var ret=l[0].xt==="ret";
-  whAsk("طلبية "+o.n+(o.name?" ("+o.name+")":""),l.length+(ret?" توب مسجّلين مرتجع بالمخزن.":" توب مسحوبين من المخزن."),[
-    ["امسحها من الشاشة بس، والمخزن بيضل متل ما هو",function(){go(false)},"p"],
-    [ret?"الغي المرتجع كله من المخزن":"الغيها ورجّع التوبات للمخزن",function(){whDel(l);go(true)},"del"],["خليها",function(){renderTabs()}]]);
+  whAsk("طلبية "+o.n+(o.name?" ("+o.name+")":""),l.length+(ret?" توب مسجّلين مرتجع.":" توب مسحوبين من الرصيد."),[
+    ["امسحها من الشاشة بس، والرصيد بيضل متل ما هو",function(){go(false)},"p"],
+    [ret?"الغي المرتجع كله من الرصيد":"الغيها ورجّع التوبات للرصيد",function(){whDel(l);go(true)},"del"],["خليها",function(){renderTabs()}]]);
 }
-function whClear(go){var n=0;orders.list.forEach(function(o){n+=whLive(o).length});if(!n){go();return}whAsk("مسح كل الطلبيات من الشاشة","المخزن بيضل متل ما هو: "+n+" توب مسجّلين ما بيرجعوا.",[["امسح من الشاشة",go,"p"],["خليها",null]])}
+function whClear(go){var n=0;orders.list.forEach(function(o){n+=whLive(o).length});if(!n){go();return}whAsk("مسح كل الطلبيات من الشاشة","الرصيد بيضل متل ما هو: "+n+" توب مسجّلين ما بيرجعوا.",[["امسح من الشاشة",go,"p"],["خليها",null]])}
 function whAsk(t,sub,btns){
   var b=$("whmb");b.innerHTML="<h3>"+esc(t)+"</h3>"+(sub?'<div class="hint" style="margin:0;font-size:15px">'+esc(sub)+"</div>":"");
   btns.forEach(function(x){var k=document.createElement("button");k.type="button";k.textContent=x[0];k.className=x[2]||"";k.onclick=function(){$("whm").hidden=true;if(x[1])x[1]()};b.appendChild(k)});
@@ -864,13 +878,18 @@ function whShow(keep){
   var sc=whPage==="out"||whPage==="ret";
   $("whnav").hidden=!on;$("whs").hidden=!on;$("p_scan").hidden=!sc;$("p_in").hidden=whPage!=="in";$("p_bal").hidden=whPage!=="bal";$("tabs").style.display=sc?"":"none";$("cchip").style.display=sc?"":"none";
   $("whnav").querySelectorAll("button").forEach(function(b){var k=b.getAttribute("data-p");b.style.display=k==="out"||wh.f[k]?"":"none";b.classList.toggle("on",k===whPage)});
-  $("whtype").hidden=!on;$("whmv").style.display=whPage==="ret"||!wh.f.out?"none":"";
+  $("whmv").style.display=whPage==="ret"||!wh.f.out?"none":"";
   if(o)$("whmv").value=whType(o)?"out":"none";
-  document.querySelectorAll("[data-whw]").forEach(function(d){d.style.display=d.parentNode.id==="whtype"&&!whType(o)?"none":"";d.innerHTML=wh.names.map(function(n){return '<button type="button" data-w="'+n[0]+'" class="'+(n[0]===wh.w?"on":"")+'">'+esc(n[1])+"</button>"}).join("")});
+  /* an order that moves stock always has a place; one with no place yet takes that of its rolls, or مخزن */
+  if(on&&o&&!o.loc&&whType(o)){var lv=whLive(o);setLoc(WHL[lv.length?lv[lv.length-1].xw:1]||WHL[1])}
+  var lk=$("lk");if(on||loc===WHL[2]){lk.innerHTML=(loc===WHL[2]?WHL[2]:WHL[1])+(on?" <small>⇄</small>":"");lk.className=loc?"whp"+whPlace(o):""}else if(lk.className.indexOf("whp")===0||lk.children.length||lk.textContent!==WHL[1]){lk.textContent=WHL[1];lk.className=loc===WHL[1]?"on":""}
+  whMix();
+  document.querySelectorAll("[data-whw]").forEach(function(d){d.innerHTML=wh.names.map(function(n){return '<button type="button" data-w="'+n[0]+'" class="whp'+n[0]+(n[0]===wh.w?" on":"")+'">'+WHL[n[0]]+"</button>"}).join("")});
   whUI();whDraw();
 }
 function whDraw(){whStat();if(whPage==="in"){wiInfo();wiLog()}if(whPage==="bal")wbDraw();if(!$("whm").hidden&&whs.c)whCode(whs.c,true);whBad()}
 function whStat(){
+  if(whPage==="out"||whPage==="ret")whMix();
   var n=0;whQ.forEach(function(x){n+=x.op.ids?x.op.ids.length:1});var E={net:"بانتظار النت",pin:"كلمة السر غلط",setpass:"كلمة السر مش محطوطة بالكود، أو أقصر من 6",locked:"محاولات غلط كتير، بيرجع بعد 5 دقايق",busy:"الجدول مشغول، عم جرّب"};
   var t=whs.err?'<b class="'+(whs.err==="net"||whs.err==="busy"?"warn":"bad")+'">'+(E[whs.err]||"في مشكلة بالجدول")+(n?" · "+n+" حركة محفوظة على الموبايل":"")+"</b>":n?"<b>⏳ عم يحفظ "+n+" حركة</b>":wh.t?"✓ كله محفوظ":"";
   if(wh.bad.length)t='<b class="bad">⚠ '+wh.bad.length+" حركة ما انقبلت، شوف إعدادات المخزن</b>";
@@ -879,15 +898,11 @@ function whStat(){
 }
 $("whnav").addEventListener("click",function(e){var b=e.target.closest("button");if(b)whGo(b.getAttribute("data-p"))});
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-whw] button");if(b)whSetW(+b.getAttribute("data-w"))});
-function whSetW(w){
-  if(wh.w===w)return;wh.w=w;whSave();whShow(true);
-  if(whPage!=="out"&&whPage!=="ret")return;
-  var l=whLive(curOrder()).filter(function(s){return s.xw!==w});if(!l.length)return;
-  whAsk("صار الاختيار "+whName(w),"بهالطلبية "+l.length+" توب مسجّلين على "+whName(l[0].xw)+".",[["بس التوبات الجاية من "+whName(w),null,"p"],["انقل كل الطلبية على "+whName(w),function(){if(whPush({op:"edit",ids:l.map(function(s){return s.x}),w:w,mv:l.map(whMv)})){l.forEach(function(s){s.xw=w});save()}}]]);
-}
+function whSetW(w){if(wh.w===w)return;wh.w=w;whSave();whShow(true)}
+function whMix(){var n=whMixed(),e=$("whmix");e.hidden=!n;$("whtype").hidden=!wh.on||(whPage==="ret"&&!n);if(n)e.textContent="⚠ هالطلبية من مكانين: "+n[1]+" توب من المخزن، و"+n[2]+" من المحل"}
 $("whmv").onchange=function(){var o=curOrder(),v=this.value;o.mv=v;save();whShow(true);
   var l=scans.filter(function(s){return !s.x});if(v!=="out"||!l.length)return;
-  whAsk("في "+l.length+" توب انعدّوا قبل","بدك ينسحبوا من المخزن كمان؟",[["إي، اسحبهم هلأ",function(){var go=function(){l.forEach(function(s){whAdd(s,true)});save();render()};if(!whPick(go))go()},"p"],["لأ، بس التوبات الجاية",null]])};
+  whAsk("في "+l.length+" توب انعدّوا قبل","بدك ينسحبوا كمان من "+whAt(whPlace(o))+"؟",[["إي، اسحبهم هلأ",function(){l.forEach(function(s){whAdd(s,true)});save();render();whShow(true)},"p"],["لأ، بس التوبات الجاية",null]])};
 
 /* all colours, with a search by code or name */
 function whNorm(s){return dg(s||"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g," ").trim().toLowerCase()}
@@ -895,14 +910,14 @@ function whCodes(b){var m={};codes.c.forEach(function(c){m[c]=1});Object.keys(co
 function whFind(l,q){q=whNorm(q);if(!q)return l;if(/^\d+$/.test(q))return l.filter(function(c){return String(c).indexOf(q)===0}).sort(function(x,y){return (String(y)===q)-(String(x)===q)||x-y});return l.filter(function(c){return whNorm(colorOf(c)).indexOf(q)>=0})}
 function whIn(b,c){return wh.names.some(function(n){return whCell(b,c,n[0])[0]})}
 function whCells(b,c){return '<div class="g">'+wh.names.map(function(n){var x=whCell(b,c,n[0]);
-  if(x[0])return '<span class="'+(x[1]<0?"neg":"")+'">'+esc(n[1])+"<b>"+x[1]+" توب</b>"+whKg(x[2])+" كغ</span>";
-  return '<span class="no">'+esc(n[1])+"<b>ما انجرد</b>"+(x[2]?"طلع منه "+x[2]:"")+(x[1]?(x[2]?" · ":"")+"دخل "+x[1]:"")+"</span>"}).join("")+"</div>"}
+  if(x[0])return '<span class="'+(x[1]<0?"neg":"")+'">'+WHL[n[0]]+"<b>"+x[1]+" توب</b>"+whKg(x[2])+" كغ</span>";
+  return '<span class="no">'+WHL[n[0]]+"<b>ما انجرد</b>"+(x[2]?"طلع منه "+x[2]:"")+(x[1]?(x[2]?" · ":"")+"دخل "+x[1]:"")+"</span>"}).join("")+"</div>"}
 function whHead(b,c){var n=0,k=0;wh.names.forEach(function(w){var x=whCell(b,c,w[0]);if(x[0]){n+=x[1];k++}});return '<div class="h"><span>'+c+(colorOf(c)?" · "+esc(colorOf(c)):"")+"</span>"+(k?'<i class="'+(n<0?"neg":"")+'">'+n+" توب</i>":"<small>لسا ما دخل</small>")+"</div>"}
 function wbDraw(){
   var b=whEff(),all=whCodes(b),inn=all.filter(function(c){return whIn(b,c)}),out=all.filter(function(c){return !whIn(b,c)}),q=$("wb_q").value;
   $("wb_f").innerHTML=[["all","كل الألوان",all],["in","داخلة",inn],["no","لسا ما دخلت",out]].map(function(x){return '<button type="button" data-f="'+x[0]+'" class="'+(whs.filt===x[0]?"on":"")+'">'+x[1]+" ("+x[2].length+")</button>"}).join("");
   var l=whFind(whs.filt==="in"?inn:whs.filt==="no"?out:inn.concat(out),q);
-  if(!q&&inn.length)$("wb_sum").innerHTML='<div class="whc"><div class="h"><span>مجموع الألوان الداخلة</span></div><div class="g">'+wh.names.map(function(n){var r=0,g=0;inn.forEach(function(c){var x=whCell(b,c,n[0]);if(x[0]){r+=x[1];g+=x[2]}});return "<span>"+esc(n[1])+"<b>"+r+" توب</b>"+whKg(g)+" كغ</span>"}).join("")+"</div></div>";else $("wb_sum").innerHTML="";
+  if(!q&&inn.length)$("wb_sum").innerHTML='<div class="whc"><div class="h"><span>مجموع الألوان الداخلة</span></div><div class="g">'+wh.names.map(function(n){var r=0,g=0;inn.forEach(function(c){var x=whCell(b,c,n[0]);if(x[0]){r+=x[1];g+=x[2]}});return "<span>"+WHL[n[0]]+"<b>"+r+" توب</b>"+whKg(g)+" كغ</span>"}).join("")+"</div></div>";else $("wb_sum").innerHTML="";
   $("wb_l").innerHTML=l.map(function(c){return '<button type="button" class="whc'+(whIn(b,c)?"":" no")+'" data-c="'+c+'">'+whHead(b,c)+(whIn(b,c)||q||b[c]?whCells(b,c):"")+"</button>"}).join("")||'<div class="hint">ما في لون بهالكود أو الاسم.</div>';
 }
 $("wb_q").addEventListener("input",function(){var v=dg(this.value).replace(/\s/g,"");if(/^\d{13}$/.test(v))this.value=String(parseInt(v.substr(1,6),10));wbDraw()});
@@ -941,7 +956,7 @@ function wiCode(){
 }
 function wiNum(id){var t=dg($(id).value).replace(/[٫,]/g,".").replace(/\s/g,"");return /^\d+(\.\d+)?$/.test(t)?+t:null}
 function wiInfo(){
-  var b=whEff(),c=wi.c,x=c&&wh.w?whCell(b,c,wh.w):[0,0,0],n=wiNum("wi_n"),g=wiNum("wi_g"),h="",nm=esc(whName(wh.w));
+  var b=whEff(),c=wi.c,x=c&&wh.w?whCell(b,c,wh.w):[0,0,0],n=wiNum("wi_n"),g=wiNum("wi_g"),h="",nm=esc(whAt(wh.w));
   if(c){h='<div class="whc'+(whIn(b,c)?"":" no")+'" style="margin:0">'+whHead(b,c)+whCells(b,c)+"</div>";
     if(codes.c.indexOf(c)<0&&!(c in codes.s))h+='<div class="hint warn">⚠ هالكود مش بقائمة الأكواد</div>';
     if(wh.w&&x[0])h+='<div class="hint warn">⚠ هاللون مسجّل من قبل ب'+nm+": "+x[1]+" توب · "+whKg(x[2])+" كغ</div>"}
@@ -954,18 +969,18 @@ function wiInfo(){
     d.innerHTML=big("زيد على الرصيد",ok?"بيصير "+(x[1]+n)+" توب · "+whKg(x[2]+G)+" كغ":"الرقم بينضاف على الموجود");
   }else{
     s.innerHTML=big("احفظ: هاد كل الموجود من هاللون",ok?"رصيده بيصير "+n+" توب · "+whKg(G)+" كغ، وكل سحب بينقص منه":"بيصير رصيده، وكل سحب بينقص منه");
-    d.innerHTML=big("وارد جديد بس","لسا في منه بالمخزن ما انعدّ، فبيضل «ما انجرد»");
+    d.innerHTML=big("وارد جديد بس","لسا في منه ب"+nm+" ما انعدّ، فبيضل «ما انجرد»");
   }
   s.className=x[0]?"sv":"sv p";d.className=x[0]?"sv p":"sv";s.style.order=x[0]?2:1;d.style.order=x[0]?1:2;
 }
 function wiSave(t){
-  var n=wiNum("wi_n"),g=wiNum("wi_g"),e=!wh.w?["","اختار المخزن أول"]:!wi.c?["wi_c","اكتب كود اللون، أو اختاره من القائمة"]:n===null||n%1?["wi_n","اكتب عدد التوبات"]:g===null?["wi_g","اكتب الوزن بالكيلو"]:t==="in"&&!n&&!g?["wi_n","العدد والوزن صفر"]:null;
+  var n=wiNum("wi_n"),g=wiNum("wi_g"),e=!wi.c?["wi_c","اكتب كود اللون، أو اختاره من القائمة"]:n===null||n%1?["wi_n","اكتب عدد التوبات"]:g===null?["wi_g","اكتب الوزن بالكيلو"]:t==="in"&&!n&&!g?["wi_n","العدد والوزن صفر"]:null;
   if(e){beep("e");$("wi_w").innerHTML='<div class="bad">'+e[1]+"</div>";if(e[0])$(e[0]).focus();return}
   var c=wi.c,m={op:"add",id:"w-"+wh.dev+"-"+Date.now().toString(36)+"-"+whRnd(8),t:t,c:c,col:colorOf(c),n:n,g:Math.round(g*1000),w:wh.w,at:Date.now(),note:$("wi_t").value.trim(),who:wh.who};
   if(!whPush(m))return;beep(true);
   ["wi_c","wi_n","wi_g","wi_t"].forEach(function(i){$(i).value=""});wi.c=0;$("wi_s").innerHTML="";whs.want={t:"in",lim:25};whDraw();$("wi_c").focus();
   var x=whCell(whEff(),c,m.w);
-  toast((t==="set"?"رصيد ":"وارد ")+c+" "+colorOf(c)+(x[0]?": صار "+x[1]+" توب ب":" انسجّل ب")+whName(m.w),function(){whPush({op:"void",ids:[m.id],mv:[m]});whs.want={t:"in",lim:25};whDraw()});
+  toast((t==="set"?"رصيد ":"وارد ")+c+" "+colorOf(c)+(x[0]?": صار "+x[1]+" توب ب":" انسجّل ب")+whAt(m.w),function(){whPush({op:"void",ids:[m.id],mv:[m]});whs.want={t:"in",lim:25};whDraw()});
 }
 $("wi_c").addEventListener("input",wiCode);["wi_n","wi_g"].forEach(function(i){$(i).addEventListener("input",wiInfo)});
 $("wi_c").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();var f=$("wi_s").querySelector("button");if(!wi.c&&f)f.click();else $("wi_n").focus()}});

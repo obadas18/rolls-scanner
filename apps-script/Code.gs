@@ -12,18 +12,18 @@ const MIN_PASS = 6;
 const MAX_FAILS = 50;            // بعد 50 محاولة غلط بيوقف 5 دقايق
 const CODES_TAB = 'الأكواد';      // منقراه بس، ما منغيّر فيه شي
 const BAL_TAB = 'الرصيد';
-const WH_TAB = 'المخازن';         // أسماء المخازن: غيّر الاسم من هون
+const PLACES = [[1, 'مخزن'], [2, 'محل']];   // المكانين، نفس الزر اللي بالسكنر. كل واحد إلو رصيدو
 const README_TAB = 'اقرأني';
 const VOID = 'ملغي';
 const T_SET = 'رصيد أول', T_IN = 'وارد';
 
 // الأعمدة بتنعرف من عنوانها، فإذا زدت عمود من عندك أو غيّرت الترتيب ما بيخرب شي
 const COL = { at: 'التاريخ', b: 'الباركود', c: 'الكود', col: 'اللون', n: 'عدد التوبات', kg: 'الوزن (كغ)', k: 'العميل',
-  note: 'ملاحظات', wn: 'محل / مخزن', t: 'النوع', who: 'سجّله', m: 'طريقة التسجيل', st: 'الحالة', w: 'رقم المخزن', id: 'رقم الحركة' };
+  note: 'ملاحظات', wn: 'محل / مخزن', t: 'النوع', who: 'سجّله', m: 'طريقة التسجيل', st: 'الحالة', id: 'رقم الحركة' };
 const TABS = {
-  in:  { name: 'وارد',  cols: ['at', 'c', 'col', 'n', 'kg', 'note', 'wn', 't', 'who', 'st', 'w', 'id'] },
-  out: { name: 'صادر',  cols: ['at', 'b', 'c', 'kg', 'k', 'wn', 'col', 'n', 'who', 'm', 'st', 'w', 'id'] },
-  ret: { name: 'مرتجع', cols: ['at', 'b', 'c', 'kg', 'k', 'wn', 'col', 'n', 'who', 'm', 'st', 'w', 'id'] }
+  in:  { name: 'وارد',  cols: ['at', 'c', 'col', 'n', 'kg', 'note', 'wn', 't', 'who', 'st', 'id'] },
+  out: { name: 'صادر',  cols: ['at', 'b', 'c', 'kg', 'k', 'wn', 'col', 'n', 'who', 'm', 'st', 'id'] },
+  ret: { name: 'مرتجع', cols: ['at', 'b', 'c', 'kg', 'k', 'wn', 'col', 'n', 'who', 'm', 'st', 'id'] }
 };
 const HOW = { cam: 'كاميرا', kb: 'سكنر بلوتوث', photo: 'صورة', man: 'يدوي' };
 
@@ -68,7 +68,7 @@ function handle_(body) {
     if (lock) commit_(db);
     const bal = balances_(db);
     if (lock || ops.length) writeBalance_(ss, db, bal);
-    return { ok: true, now: Date.now(), names: db.names, bal: bal, done: res.done, bad: res.bad, warn: db.warn,
+    return { ok: true, now: Date.now(), bal: bal, done: res.done, bad: res.bad, warn: db.warn,
       log: body.log ? log_(db, body.log) : null };
   } finally {
     if (lock) { SpreadsheetApp.flush(); lock.releaseLock(); }
@@ -100,15 +100,7 @@ function norm_(s) { return text_(s).replace(/[أإآ]/g, 'ا').replace(/ة/g, '�
 function safe_(v) { const s = text_(v).slice(0, 200); return /^[=+\-@']/.test(s) ? "'" + s : s; }   // حتى ما ينقرا نص كمعادلة
 
 function open_(ss) {
-  const db = { tabs: {}, warn: [], loose: 0, ids: {} };
-  let wt = ss.getSheetByName(WH_TAB);
-  if (!wt) {
-    wt = ss.insertSheet(WH_TAB, ss.getSheets().length); wt.setRightToLeft(true);
-    wt.getRange(1, 1, 3, 2).setValues([['رقم المخزن', 'اسم المخزن'], [1, 'المخزن الأول'], [2, 'المخزن الثاني']]);
-    wt.getRange(1, 1, 1, 2).setFontWeight('bold'); wt.setFrozenRows(1);
-  }
-  db.names = wt.getDataRange().getValues().slice(1).map(function (r) { return [num_(r[0]), text_(r[1])]; })
-    .filter(function (r) { return Number.isInteger(r[0]) && r[0] > 0 && r[1]; });
+  const db = { names: PLACES, tabs: {}, warn: [], loose: 0, ids: {} };
   Object.keys(TABS).forEach(function (t) {
     const def = TABS[t];
     let sh = ss.getSheetByName(def.name);
@@ -141,10 +133,8 @@ function open_(ss) {
 }
 
 function whOf_(db, tab, r) {
-  const byNum = num_(r[tab.at.w]);
-  if (byNum !== null) return db.names.some(function (n) { return n[0] === byNum; }) ? byNum : null;
-  const s = norm_(r[tab.at.wn]);
-  for (let i = 0; i < db.names.length; i++) if (norm_(db.names[i][1]) === s || String(db.names[i][0]) === digits_(s)) return db.names[i][0];
+  const s = norm_(text_(r[tab.at.wn]).replace(/[^\u0600-\u06FF0-9 ]/g, '')).trim().replace(/^ال/, '');   // "📦 مخزن" و"المخزن" متل "مخزن"
+  for (let i = 0; i < db.names.length; i++) if (db.names[i][1] === s) return db.names[i][0];
   return null;
 }
 
@@ -181,7 +171,7 @@ function stamp_(db) {
         else if (m.t !== 'set') at = new Date(at.getTime() + 86399000);                  // الوارد القديم: آخر النهار
       }
       const id = 'x-' + Utilities.getUuid();
-      r[a.id] = id; r[a.at] = at; r[a.w] = m.w;
+      r[a.id] = id; r[a.at] = at; r[a.wn] = name_(db, m.w);
       if (t === 'in' && !text_(r[a.t])) r[a.t] = T_IN;
       if (t !== 'in' && !text_(r[a.n])) r[a.n] = 1;
       db.ids[id] = [t, i]; tab.dirty[i] = true;
@@ -202,10 +192,10 @@ function apply_(db, ops, skew) {
     else if (op.op === 'void' || op.op === 'back') err = each_(db, op.ids, function (tab, r) { r[tab.at.st] = op.op === 'void' ? VOID : ''; });
     else if (op.op === 'edit') {
       const nm = op.w ? name_(db, op.w) : '';
-      if (op.w && !nm) err = 'المخزن مش معروف';
+      if (op.w && !nm) err = 'المكان مش معروف';
       else err = each_(db, op.ids, function (tab, r) {
         if (op.k !== undefined && tab.at.k !== undefined) r[tab.at.k] = safe_(op.k);
-        if (op.w) { r[tab.at.w] = Number(op.w); r[tab.at.wn] = nm; }
+        if (op.w) r[tab.at.wn] = nm;
       });
     } else err = 'نوع الحركة مش معروف';
     if (err) bad.push([q, err]); else done.push(q);
@@ -225,14 +215,14 @@ function add_(db, op, skew) {
   if (!Number.isInteger(c) || c <= 0 || c > 999999) return 'الكود غلط';
   if (!Number.isInteger(n) || n < 0 || n > 1000000 || !Number.isInteger(g) || g < 0 || g > 1e10) return 'العدد أو الوزن غلط';
   if (op.t !== 'set' && !n && !g) return 'العدد والوزن صفر';
-  if (!nm) return 'المخزن مش معروف';
+  if (!nm) return 'المكان مش معروف';
   let at = Number(op.at) + skew;
   if (!isFinite(at) || at > Date.now()) at = Date.now();
   const tab = db.tabs[t], a = tab.at, r = [];
   for (let i = 0; i < tab.w; i++) r.push('');
   const put = function (k, v) { if (a[k] !== undefined && a[k] >= 0) r[a[k]] = v; };
   put('at', new Date(at)); put('c', c); put('col', safe_(op.col)); put('n', n); put('kg', g / 1000); put('note', safe_(op.note));
-  put('wn', nm); put('w', Number(op.w)); put('t', op.t === 'set' ? T_SET : T_IN); put('who', safe_(op.who)); put('k', safe_(op.k));
+  put('wn', nm); put('t', op.t === 'set' ? T_SET : T_IN); put('who', safe_(op.who)); put('k', safe_(op.k));
   put('b', /^\d{13}$/.test(String(op.b || '')) ? String(op.b) : ''); put('m', HOW[op.m] || ''); put('id', id);
   tab.rows.push(r);
   db.ids[id] = [t, tab.rows.length - 1];
@@ -255,7 +245,7 @@ function commit_(db) {
     Object.keys(tab.dirty).map(Number).filter(function (i) { return i < tab.old; }).forEach(function (i) {
       const r = tab.rows[i];                                         // بس أعمدتنا، حتى ما نلمس عمود إلك
       TABS[t].cols.forEach(function (k) {
-        if (['st', 'w', 'wn', 'k', 'id', 'at', 't', 'n'].indexOf(k) >= 0) sh.getRange(i + 2, tab.at[k] + 1).setValue(r[tab.at[k]]);
+        if (['st', 'wn', 'k', 'id', 'at', 't', 'n'].indexOf(k) >= 0) sh.getRange(i + 2, tab.at[k] + 1).setValue(r[tab.at[k]]);
       });
     });
     const add = tab.rows.slice(tab.old);
@@ -268,9 +258,9 @@ function commit_(db) {
 }
 
 /* ================= الرصيد =================
- * لكل كود بكل مخزن: آخر "رصيد أول" هو البداية، وكل شي بعدو بيزيد أو بينقص.
+ * لكل كود بكل مكان (مخزن أو محل): آخر "رصيد أول" هو البداية، وكل شي بعدو بيزيد أو بينقص.
  * الحركات اللي قبلو بتضل مسجّلة بس ما بتنحسب، لأنها داخلة بالعدّ.
- * bal[كود][مخزن] = [وقت الرصيد الأول، توبات، غرام]، أو [0، توبات دخلت، توبات طلعت] إذا لسا ما انجرد
+ * bal[كود][مكان] = [وقت الرصيد الأول، توبات، غرام]، أو [0، توبات دخلت، توبات طلعت] إذا لسا ما انجرد
  */
 function moves_(db) {
   const list = [];
@@ -358,12 +348,12 @@ function writeReadme_(ss) {
     'وارد: كل بضاعة دخلت بالإجمالي. النوع "رصيد أول" يعني عدّيت اللون وهاد كل الموجود، والنوع "وارد" يعني زيادة على الموجود.',
     'صادر ومرتجع: كل توب بسطر.',
     'الرصيد: بينحسب لحالو من التبويبات التلاتة. لا تكتب فيه، لأنو بينمسح وبينكتب من جديد.',
-    'المخازن: من هون بتغيّر اسم المخزن. غيّر الاسم بس، واترك الرقم متل ما هو.',
+    'خانة "محل / مخزن": من وين طلع التوب أو وين دخل. بتقبل كلمتين بس: مخزن أو محل، وكل واحد إلو رصيدو.',
     'الأكواد: قائمة الألوان، متل ما هي.', '',
     'اللون اللي ما إلو "رصيد أول" بيضل مكتوب جنبو "ما انجرد". إذا انسحب منو شي قبل ما تعدّو، بيتسجّل بس ما بينقص من شي.',
     'بس تدخّل رصيدو الأول، كل حركة بعد هالوقت بتزيد أو بتنقص منو.',
     'الحركة الغلط ما منمسحها، منكتب بخانة الحالة "ملغي" وما بتنحسب.',
-    'فيك تكتب سطر وارد بإيدك: التاريخ والكود وعدد التوبات والوزن واسم المخزن. الباقي بيتعبّى لحالو.', '',
+    'فيك تكتب سطر وارد بإيدك: التاريخ والكود وعدد التوبات والوزن ومخزن أو محل. الباقي بيتعبّى لحالو.', '',
     'مهم: لا تنشر هاد الجدول كلو على الويب. المنشور تبويب الأكواد وبس.'];
   sh.getRange(1, 1, t.length, 1).setValues(t.map(function (x) { return [x]; })).setWrap(true);
   sh.setColumnWidth(1, 640);
