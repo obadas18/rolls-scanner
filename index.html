@@ -841,7 +841,7 @@ function whFlip(){
     if(move)l.forEach(function(s){s.xw=to});setLoc(WHL[to]);save();render();whShow(true)};
   if(!l.length){go(false);return true}
   var r=l[0].xt==="ret";
-  whAsk("بدك تقلب على "+whAt(to)+"؟","بهالطلبية "+l.length+" توب "+(r?"راجعين على ":"مسحوبين من ")+whAt(l[0].xw)+".",[["إي، التوبات الجاية بس",function(){go(false)},"p"],["إي، وانقل ال"+l.length+" توب كمان على "+whAt(to),function(){go(true)}],["خليها "+whName(l[0].xw),null]]);
+  whAsk("بدك تقلب على "+whAt(to)+"؟","بهالطلبية "+l.length+" توب "+(r?"راجعين على ":"مسحوبين من ")+whAt(l[0].xw)+".",[["إي، التوبات الجاية بس",function(){go(false)},"p"],["إي، وانقل كمان اللي قبل على "+whAt(to),function(){go(true)}],["خليها "+whName(l[0].xw),null]]);
   return true;
 }
 /* a barcode from a Bluetooth scanner while another page is open only looks the colour up */
