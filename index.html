@@ -454,7 +454,7 @@ sc.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault()
 sc.addEventListener("input",function(){var v=dg(sc.value).replace(/\D/g,"");if(v.length>=13){sc.value="";process(v,false,"kb")}});
 var kbuf="",kt=0;
 document.addEventListener("keydown",function(e){var a=document.activeElement;if(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"))return;var now=Date.now();if(now-kt>120)kbuf="";kt=now;if(e.key==="Enter"){if(kbuf.length>=8){e.preventDefault();var v=kbuf;kbuf="";setShut();process(v,false,"kb")}return}var d=dg(e.key||"");if(/^\d$/.test(d))kbuf+=d});
-document.addEventListener("click",function(e){var t=e.target;if(!t.isConnected)return;if(t.closest&&t.closest("#cw,#cam,#kb,#pic,#tor,#th,#gear,#pc,#setb,#manp,.cust,.tabs,#clr,#toasts,#whtype,#whm,#whnav,.whpg,a"))return;if(t.tagName!=="INPUT"&&t.tagName!=="SELECT")sc.focus({preventScroll:true})});
+document.addEventListener("click",function(e){var t=e.target;if(!t.isConnected||pc.el)return;/* the calculator opened under the finger: this tap was for its box */if(t.closest&&t.closest("#cw,#cam,#kb,#pic,#tor,#th,#gear,#pc,#setb,#manp,.cust,.tabs,#clr,#toasts,#whtype,#whm,#whnav,.whpg,a"))return;if(t.tagName!=="INPUT"&&t.tagName!=="SELECT")sc.focus({preventScroll:true})});
 /* settings sheet: the gear opens it; ✕, a tap outside, a pull down or the phone's back closes it */
 var SET={hist:false,skip:false};
 function setOpen(id){
@@ -1316,12 +1316,14 @@ function pcCount(id,v){
   if(id==="mq"){pc.auto=false;return}if(id!=="mw"||cfg.manq===false||($("mq").value!==""&&!pc.auto))return;
   var n=v.split("+").filter(Boolean).length;pc.auto=n>1;$("mq").value=n>1?n:"";
 }
-function pcOpen(el){var o=pcOf(el);if(!o)return;if(pc.el&&pc.el!==el)pcLeave();pc.el=el;pc.o=o;el.classList.add("pcon");$("pc").hidden=false;document.body.style.paddingBottom=$("pc").offsetHeight+"px";pcDraw();pcSee()}
+function pcOpen(el){var o=pcOf(el);if(!o)return;if(pc.el&&pc.el!==el)pcLeave();pc.el=el;pc.o=o;el.classList.add("pcon");$("pc").hidden=false;document.body.style.paddingBottom=$("pc").offsetHeight+"px";pcDraw();pcSee();pcKb();setTimeout(function(){if(pc.el)pcKb()},120)}
+/* the phone's own keyboard may still be up from the box before */
+function pcKb(){try{if(NS){if(NS.kbHide)NS.kbHide()}else if(navigator.virtualKeyboard)navigator.virtualKeyboard.hide()}catch(e){}}
 /* leaving a box: a plus or a point left hanging goes */
 function pcLeave(){var el=pc.el,o=pc.o,v;if(!el)return;pc.el=pc.o=null;el.classList.remove("pcon");if(!el.isConnected)return;v=o.get();if(/[+.]$/.test(v)){o.set(v.replace(/[+.]+$/,""));el.value=pcShow(o.get())}}
-function pcShut(){var el=pc.el,a=el&&document.activeElement===el;pcLeave();$("pc").hidden=true;document.body.style.paddingBottom="";if(!a)return;el.blur();
-  /* a Bluetooth scanner types into the scan box: it gets its place back */
-  if(!cam.on&&!$("p_scan").hidden&&$("setb").hidden)sc.focus({preventScroll:true})}
+function pcShut(){var el=pc.el,a=el&&document.activeElement===el;pcLeave();$("pc").hidden=true;document.body.style.paddingBottom="";if(a){el.blur();pcBack()}}
+/* a Bluetooth scanner types into the scan box: it gets its place back */
+function pcBack(){if(!cam.on&&!$("p_scan").hidden&&$("setb").hidden)sc.focus({preventScroll:true})}
 function pcSane(){if(pc.el&&(!pc.el.isConnected||pc.el.closest("[hidden]")))pcShut()}
 /* the row he is filling stays in sight: under the page's header, above the calculator. Again when the phone's keyboard has gone and the page is tall again */
 function pcSee(){if(!pc.el)return;var b=(pc.el.closest(".wfr,#manp")||pc.el).getBoundingClientRect(),e=pc.el.getBoundingClientRect(),h=document.querySelector(".top").getBoundingClientRect().bottom+30,y=window.innerHeight-$("pc").offsetHeight-12,d=Math.max(e.bottom,Math.min(b.bottom,e.bottom+60))-y;
@@ -1349,7 +1351,7 @@ function pcKey(k){
 /* a real keyboard still works in these boxes */
 document.addEventListener("keydown",function(e){if(!pc.el||e.target!==pc.el||e.ctrlKey||e.metaKey||e.altKey)return;var x=e.key||"",k=x==="Backspace"?"b":x==="Delete"?"c":x===","||x==="٫"?".":x.length===1?dg(x):"";if(k==="b"&&x!=="Backspace"||k==="c"&&x!=="Delete")return;if(/^[\dbc.+]$/.test(k)){e.preventDefault();pcKey(k)}});
 document.addEventListener("focusin",function(e){pcOpen(e.target)});
-document.addEventListener("focusout",function(){setTimeout(function(){if(pc.el&&document.activeElement!==pc.el&&!document.hidden)pcShut()},0)});
+document.addEventListener("focusout",function(){setTimeout(function(){if(pc.el&&document.activeElement!==pc.el&&!document.hidden){pcShut();if(document.activeElement===document.body)pcBack()}},0)});
 /* a press on the calculator must not take the box's focus away. Digits, plus and ⌫ answer the moment they are touched; holding ⌫ empties the box */
 (function(){var h=0,on=null,k=$("pc"),key=function(e){var b=e.target.closest("#pc_k button");return b&&b.id!=="pc_go"&&!b.disabled?b:null};
   function up(){clearTimeout(h);if(on)on.classList.remove("dn");on=null}
