@@ -404,7 +404,7 @@ function setOpen(id){
 }
 function setHide(){$("setb").hidden=true;$("sets").style.transform="";document.documentElement.classList.remove("seton");var a=document.activeElement;if(a&&a.blur)a.blur();if(!cam.on&&!$("p_scan").hidden)sc.focus({preventScroll:true})}
 function setShut(){if($("setb").hidden)return;setHide();if(SET.hist){SET.hist=false;SET.skip=true;try{history.back()}catch(e){SET.skip=false}}}
-$("gear").onclick=function(){setOpen(WH_URL&&!wh.on?"whp":"")};$("setx").onclick=setShut;
+$("gear").onclick=function(){setOpen(WH_URL&&(!wh.on||wh.ask)?"whp":"")};$("setx").onclick=setShut;
 $("setb").addEventListener("click",function(e){if(e.target===this)setShut()});
 (function(){var y=null,x=0,d=0,b=$("sets");
   b.addEventListener("touchstart",function(e){d=0;y=null;if(e.touches.length!==1||e.target.closest("input,select"))return;if(e.target.closest(".seth")||$("setc").scrollTop<=0){y=e.touches[0].clientY;x=e.touches[0].clientX}},{passive:true});
@@ -766,11 +766,11 @@ swipe($("tabs"),".tab:not(.add)","y",function(r){
 var WH_URL="https://script.google.com/macros/s/AKfycbzT_R6b6lxueJKPTNvv4zkWI0B42-67B6GHYLynij75BEWzzcVy_jNPgFH7wNjNse6TEg/exec";/* the script's address, once it is deployed; the password is typed on each phone and never kept here */
 var WH_KEY="rolls_wh",WH_BAL="rolls_wh_bal",WH_DEMO="rolls_wh_demo";
 var wh=(function(){var d={},b={},o;try{d=JSON.parse(localStorage.getItem(WH_KEY)||"{}")||{};b=JSON.parse(localStorage.getItem(WH_BAL)||"{}")||{}}catch(e){}
-  var f=d.f||{};o={on:!!d.on,url:d.url||"",pin:d.pin||"",who:d.who||"",w:+d.w||0,dev:d.dev||whRnd(5),bad:d.bad||[],names:[[1,"مخزن"],[2,"محل"]],f:{out:f.out!==false,ret:f.ret!==false,in:f.in!==false,bal:f.bal!==false},low:{on:!d.low||d.low.on!==false,kg:d.low&&+d.low.kg>0&&(d.low.v===2||[200,100].indexOf(+d.low.kg)<0)?+d.low.kg:70,v:2}};
+  var f=d.f||{};o={on:!!d.on,url:d.url||"",pin:d.pin||"",who:d.who||"",w:+d.w||0,dev:d.dev||whRnd(5),key:d.key||whRnd(24),ask:d.ask||null,bad:d.bad||[],names:[[1,"مخزن"],[2,"محل"]],f:{out:f.out!==false,ret:f.ret!==false,in:f.in!==false,bal:f.bal!==false},low:{on:!d.low||d.low.on!==false,kg:d.low&&+d.low.kg>0&&(d.low.v===2||[200,100].indexOf(+d.low.kg)<0)?+d.low.kg:70,v:2}};
   o.bal=b.bal||{};if(o.w!==2)o.w=1;o.t=+b.t||0;return o})();
 var whPage="out",whs={busy:false,again:false,timer:0,fail:0,err:"",want:null,log:[],one:null,seq:0,filt:"all",c:0};
 function whRnd(n){var a=new Uint8Array(n),s="";try{crypto.getRandomValues(a)}catch(e){for(var i=0;i<n;i++)a[i]=Math.random()*256}for(var j=0;j<n;j++)s+=(a[j]%36).toString(36);return s}
-function whSave(){try{localStorage.setItem(WH_KEY,JSON.stringify({on:wh.on,url:wh.url,pin:wh.pin,who:wh.who,w:wh.w,dev:wh.dev,bad:wh.bad,f:wh.f,low:wh.low}));localStorage.setItem(WH_BAL,JSON.stringify({bal:wh.bal,t:wh.t}))}catch(e){}}
+function whSave(){try{localStorage.setItem(WH_KEY,JSON.stringify({on:wh.on,url:wh.url,pin:wh.pin,who:wh.who,w:wh.w,dev:wh.dev,key:wh.key,ask:wh.ask,bad:wh.bad,f:wh.f,low:wh.low}));localStorage.setItem(WH_BAL,JSON.stringify({bal:wh.bal,t:wh.t}))}catch(e){}}
 function whUrl(){return wh.url==="demo"?"demo":wh.url||WH_URL}
 function whName(w){for(var i=0;i<wh.names.length;i++)if(wh.names[i][0]===+w)return wh.names[i][1];return "مخزن"}
 var WHL={1:"📦 مخزن",2:"🏪 محل"};/* the same words the order has always kept in its place (loc) */
@@ -814,21 +814,24 @@ function whPost(body,to){
   return Promise.race([fetch(u,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined}).then(function(r){return r.json()}),
     new Promise(function(_,no){tm=setTimeout(function(){no(new Error("timeout"));if(ctl)ctl.abort()},45000)})]).then(function(r){clearTimeout(tm);return r},function(e){clearTimeout(tm);throw e});
 }
-function whBody(ops){return {pin:wh.pin,who:wh.who,dev:wh.dev,now:Date.now(),ops:ops,log:whs.want}}
+/* the model, so that he can tell two phones apart in his list */
+var whPh=(function(){var u=navigator.userAgent||"",m=/iPhone|iPad/.exec(u)||/Android [^;)]*; ([^;)]+?)(?: Build|\)|;)/.exec(u)||/Windows|Macintosh|Linux/.exec(u);m=m?m[1]||m[0]:"";return m==="K"?"Android":m})();
+try{navigator.userAgentData.getHighEntropyValues(["model"]).then(function(x){if(x.model)whPh=x.model},function(){})}catch(e){}
+function whBody(ops){return {pin:wh.pin,who:wh.who,dev:wh.dev,key:wh.key,ph:whPh,now:Date.now(),ops:ops,log:whs.want}}
 function whSync(){
   if(whs.busy){whs.again=true;return}
-  if(!whUrl()||!(wh.pin||whUrl()==="demo")||!(wh.on||whQ.length))return;
+  if(!whUrl()||!(wh.pin||whUrl()==="demo")||!(wh.on||whQ.length||whs.chk))return;
   if(navigator.onLine===false&&whUrl()!=="demo"){whs.err="net";whStat();whLater(20000);return}
   whs.busy=true;whs.again=false;clearTimeout(whs.timer);
   var want=whs.want,batch=whQ.slice(0,100).map(function(x){return x.op});whStat();
   whPost(whBody(batch)).then(function(r){
     if(!r||typeof r!=="object")throw 0;
-    if(!r.ok){whs.err=r.error||"server";whFail();return}
+    whs.chk=false;if(!r.ok){whs.err=r.error||"server";if(whs.err==="stop"){whStop();return}whFail();return}
     whTake(r,want,batch);whs.fail=0;whs.err="";whs.busy=false;whDraw();
     if(whQ.length||whs.again)whLater(whQ.length?100:300);
   }).catch(function(){whs.err="net";whFail()});
 }
-function whFail(){whs.busy=false;whs.fail++;var slow=whs.err==="pin"||whs.err==="setpass"||whs.err==="locked";whLater((slow?300:Math.min(60,5*Math.pow(2,whs.fail-1)))*1000*(.8+Math.random()*.4));whStat()}
+function whFail(){whs.busy=false;whs.fail++;var slow=["pin","setpass","locked","who","old"].indexOf(whs.err)>=0;whLater((slow?300:whs.err==="wait"?20:Math.min(60,5*Math.pow(2,whs.fail-1)))*1000*(.8+Math.random()*.4));whStat()}
 function whTake(r,want,batch){
   var q={};(r.done||[]).forEach(function(x){q[x]=1});
   (r.bad||[]).forEach(function(x){q[x[0]]=1;batch.forEach(function(o){if(o.q===x[0])wh.bad.push({op:o,err:x[1]})})});
@@ -947,13 +950,13 @@ function whShow(keep){
 function whDraw(){whStat();whTint();if(whPage==="in"){wiInfo();wiLog()}if(whPage==="bal")wbDraw();if(!$("whm").hidden&&whs.c)whCode(whs.c,true);whBad()}
 function whStat(){
   if(whPage==="out"||whPage==="ret")whMix();
-  var n=0;whQ.forEach(function(x){n+=x.op.ids?x.op.ids.length:1});var E={net:"بانتظار النت",pin:"كلمة السر غلط",setpass:"كلمة السر مش محطوطة بالكود، أو أقصر من 6",locked:"محاولات غلط كتير، بيرجع بعد 5 دقايق",busy:"الجدول مشغول، عم جرّب"};
-  var t=whs.err?'<b class="'+(whs.err==="net"||whs.err==="busy"?"warn":"bad")+'">'+(E[whs.err]||"في مشكلة بالجدول")+(n?" · "+n+" حركة محفوظة على الموبايل":"")+"</b>":n?"<b>⏳ عم يحفظ "+n+" حركة</b>":wh.t?"✓ كله محفوظ":"";
+  var n=0;whQ.forEach(function(x){n+=x.op.ids?x.op.ids.length:1});var E={net:"بانتظار النت",pin:"كلمة السر غلط",setpass:"كلمة السر مش محطوطة بالكود، أو أقصر من 6",locked:"محاولات غلط كتير، بيرجع بعد 5 دقايق",busy:"الجدول مشغول، عم جرّب",wait:"⏳ ناطر موافقة صاحب الجدول",who:"اكتب اسمك بالإعدادات، تحت «المخزن»",old:"نسخة قديمة، سكّر الصفحة وافتحها"};
+  var t=whs.err?'<b class="'+(["net","busy","wait"].indexOf(whs.err)>=0?"warn":"bad")+'">'+(E[whs.err]||"في مشكلة بالجدول")+(n?" · "+n+" حركة محفوظة على الموبايل":"")+"</b>":n?"<b>⏳ عم يحفظ "+n+" حركة</b>":wh.t?"✓ كله محفوظ":"";
   if(wh.bad.length)t='<b class="bad">⚠ '+wh.bad.length+" حركة ما انقبلت، اكبس هون لتشوفها</b>";
   if(whUrl()==="demo")t='<b class="warn">تجربة على هالموبايل بس، بدون الجدول</b>';
   $("whs").innerHTML="<span>"+t+"</span><span>"+(wh.t?"آخر تحديث "+whTime(wh.t):"")+"</span>";
 }
-$("whs").onclick=function(){if(wh.bad.length||["pin","setpass","locked"].indexOf(whs.err)>=0)setOpen("whp")};
+$("whs").onclick=function(){if(wh.bad.length||["pin","setpass","locked","who","wait"].indexOf(whs.err)>=0)setOpen("whp")};
 $("whnav").addEventListener("click",function(e){var b=e.target.closest("button");if(b)whGo(b.getAttribute("data-p"))});
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-whw] button");if(b)whSetW(+b.getAttribute("data-w"))});
 function whSetW(w){if(wh.w===w)return;wh.w=w;whSave();whShow(true)}
@@ -1072,25 +1075,44 @@ $("wi_set").onclick=function(){wiSave("set")};$("wi_add").onclick=function(){wiS
 function wiLog(){$("wi_log").innerHTML=whRows(whs.log,function(o){return o.t==="set"||o.t==="in"})||'<tr><td class="hint">لسا ما دخل شي</td></tr>'}
 
 /* settings */
-function whUI(){$("wh_on").checked=wh.on;$("wh_url").parentNode.style.display=WH_URL?"none":"";if(document.activeElement!==$("wh_url"))$("wh_url").value=wh.url==="demo"?"":wh.url;$("wh_pin").value=wh.pin;$("wh_who").value=wh.who;["out","ret","in","bal"].forEach(function(k){$("wh_f_"+k).checked=wh.f[k]});$("wh_low").checked=wh.low.on;$("wh_lowr").style.display=wh.low.on?"":"none";if(document.activeElement!==$("wh_lowkg"))$("wh_lowkg").value=wh.low.kg;$("whp_b").textContent=!wh.on?"(مقفول)":whUrl()==="demo"?"(تجربة)":"(شغّال)"}
+function whUI(){$("wh_on").checked=wh.on;$("wh_url").parentNode.style.display=WH_URL?"none":"";if(document.activeElement!==$("wh_url"))$("wh_url").value=wh.url==="demo"?"":wh.url;if(document.activeElement!==$("wh_pin"))$("wh_pin").value=wh.ask?wh.ask.p:wh.pin;if(document.activeElement!==$("wh_who"))$("wh_who").value=wh.ask?wh.ask.n:wh.who;["out","ret","in","bal"].forEach(function(k){$("wh_f_"+k).checked=wh.f[k]});$("wh_low").checked=wh.low.on;$("wh_lowr").style.display=wh.low.on?"":"none";if(document.activeElement!==$("wh_lowkg"))$("wh_lowkg").value=wh.low.kg;$("whp_b").textContent=wh.ask?"(ناطر موافقة)":!wh.on?"(مقفول)":whUrl()==="demo"?"(تجربة)":"(شغّال)"}
 function whBad(){$("wh_bad").innerHTML=(whs.warn&&whs.warn.length?'<div class="hint warn">أسطر بالجدول مش مفهومة وما انحسبت: '+esc(whs.warn.slice(0,10).join("، "))+"</div>":"")+(wh.bad.length?'<div class="hint bad">حركات ما انقبلت:</div>'+wh.bad.slice(-10).map(function(x){return '<div class="hint">'+esc((x.op.c?x.op.c+" · "+x.op.n+" توب · ":"")+x.err)+"</div>"}).join("")+'<div class="row"><button type="button" id="wh_re">جرّبهم تاني</button><button type="button" id="wh_rm">شيلهم</button></div>':"")}
 $("wh_bad").addEventListener("click",function(e){if(e.target.id==="wh_re"){var l=wh.bad;wh.bad=[];whSave();l.forEach(function(x){whPush(x.op)});whDraw()}if(e.target.id==="wh_rm"){wh.bad=[];whSave();whDraw()}});
 /* leaving the try-out: nothing recorded in it may reach the real sheet */
-function whEndDemo(){if(wh.url!=="demo")return;var q={};whQ.forEach(function(x){q[x.op.q]=1});whDrop(q);wh.bad=[];wh.bal={};wh.t=0;wh.url="";whs.log=[];whs.one=null;toasts.filter(function(x){return !x.o}).forEach(toastEnd);orders.list.concat(toasts.map(function(x){return x.o})).forEach(function(o){(o.s||[]).forEach(function(s){delete s.x;delete s.xw;delete s.xt;delete s.xa;delete s.xv});if(o.s&&o.s.length&&o.mv==="out")o.mv="none"});try{localStorage.removeItem(WH_DEMO)}catch(e){}save()}
+function whEndDemo(){if(wh.url==="demo")whClean()}
+function whClean(){var q={};whQ.forEach(function(x){q[x.op.q]=1});whDrop(q);wh.bad=[];wh.bal={};wh.t=0;wh.url="";whs.log=[];whs.one=null;toasts.filter(function(x){return !x.o}).forEach(toastEnd);orders.list.concat(toasts.map(function(x){return x.o})).forEach(function(o){(o.s||[]).forEach(function(s){delete s.x;delete s.xw;delete s.xt;delete s.xa;delete s.xv});if(o.s&&o.s.length&&o.mv==="out")o.mv="none"});try{localStorage.removeItem(WH_DEMO)}catch(e){}save()}
 $("wh_go").onclick=function(){
-  var u=$("wh_url").value.trim()||WH_URL,p=$("wh_pin").value.trim(),st=$("wh_st"),btn=this;
+  var u=$("wh_url").value.trim()||WH_URL,p=$("wh_pin").value.trim(),n=$("wh_who").value.trim(),st=$("wh_st");
   if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)){st.innerHTML='<span class="bad">الرابط لازم يبلّش بـ script.google.com وينتهي بـ exec</span>';return}
   if(!p){st.innerHTML='<span class="bad">اكتب كلمة السر</span>';return}
+  if(!n){st.innerHTML='<span class="bad">اكتب اسمك، لأن الموافقة عالاسم</span>';return}
   if(whs.busy){st.textContent="لحظة وجرّب تاني";return}
-  st.textContent="عم يربط...";btn.disabled=true;
-  /* nothing changes on this phone until the sheet says yes: a wrong password or no network leaves the try-out as it was */
-  var b=whBody([]);b.pin=p;b.who=$("wh_who").value.trim();whs.busy=true;
-  whPost(b,u).then(function(r){
-    whs.busy=false;btn.disabled=false;
-    if(!r||!r.ok){var E={pin:"كلمة السر غلط",setpass:"كلمة السر لسا ما انحطت بالكود، أو أقصر من 6 أحرف",locked:"محاولات غلط كتير، جرّب بعد 5 دقايق"};st.innerHTML='<span class="bad">'+(E[r&&r.error]||"الجدول رد بخطأ، جرّب تاني"+(r&&r.msg?": "+esc(r.msg):""))+"</span>";return}
-    whEndDemo();wh.url=u===WH_URL?"":u;wh.pin=p;wh.who=b.who;whTake(r,null,[]);whs.err="";whs.fail=0;wh.on=true;whSave();whOnNow();st.innerHTML="<b>✓ انربط وشغّال</b>";
-  },function(){whs.busy=false;btn.disabled=false;st.innerHTML='<span class="bad">ما وصل للجدول. تأكد من النت، ومن إنو النشر لـ Anyone.</span>'});
+  st.textContent="عم يربط...";whJoin(u,p,n,false);
 };
+/* nothing changes on this phone until the sheet says yes: a wrong password, no network or an owner who hasn't allowed it yet leaves the try-out as it was.
+   While it waits to be allowed the phone asks again by itself (quiet), so nobody has to type anything twice */
+function whJoin(u,p,n,quiet){
+  var b=whBody([]),btn=$("wh_go"),st=$("wh_st"),say=function(c,t){st.innerHTML='<span class="'+c+'">'+t+"</span>"},end=function(){whs.busy=false;btn.disabled=false;if(whs.again)whLater(300)};
+  b.pin=p;b.who=n;b.log=null;whs.busy=true;btn.disabled=!quiet;
+  whPost(b,u).then(function(r){
+    var e=r&&r.ok?"":r&&r.error||"server",E={pin:"كلمة السر غلط",setpass:"كلمة السر لسا ما انحطت بالكود، أو أقصر من 6 أحرف",locked:"محاولات غلط كتير، جرّب بعد 5 دقايق",old:"نسخة قديمة، سكّر الصفحة وافتحها",who:"اكتب اسمك"};
+    if(e==="stop"){end();whStop();return}
+    if(e==="wait"&&quiet){end();return}
+    if(e==="wait"){if(wh.pin&&whUrl()!=="demo"){wh.pin=p;wh.who=n;wh.on=true;whs.err="wait";whLater(20000)}else wh.ask={u:u,p:p,n:n};whSave();end();whShow(true);whUI();whAskSay();return}
+    if(e){end();if(quiet&&(e==="busy"||e==="server"||e==="locked"))return;if(wh.ask){wh.ask=null;whSave();whUI()}say("bad",E[e]||"الجدول رد بخطأ، جرّب تاني"+(r&&r.msg?": "+esc(r.msg):""));return}
+    whEndDemo();wh.ask=null;wh.url=u===WH_URL?"":u;wh.pin=p;wh.who=n;whTake(r,null,[]);whs.err="";whs.fail=0;wh.on=true;whSave();end();whOnNow();render();st.innerHTML="<b>✓ انربط وشغّال</b>";
+    if(quiet)whAsk("✓ المخزن اشتغل على هالموبايل","انقبل اسمك: "+n+".",[["تمام",null,"p"]]);
+  },function(){end();if(!quiet)say("bad","ما وصل للجدول. تأكد من النت، ومن إنو النشر لـ Anyone.")}).catch(function(){end()});
+}
+function whAskSay(){$("wh_st").innerHTML='<b class="warn">⏳ ناطر موافقة صاحب الجدول.</b> بس يوافق بيشتغل لحاله، خلي الصفحة مفتوحة.'}
+function whAskAgain(){if(wh.ask&&!whs.busy&&!document.hidden&&navigator.onLine!==false)whJoin(wh.ask.u,wh.ask.p,wh.ask.n,true)}
+/* the owner stopped this phone: the balance, the movements still waiting here, the password and the name go; the plain scanner stays */
+function whStop(){
+  whClean();wh.ask=null;wh.pin="";wh.who="";wh.on=false;whs.err="";whs.fail=0;whs.busy=whs.again=whs.chk=false;whs.warn=[];whs.want=null;whs.c=0;clearTimeout(whs.timer);whSave();
+  $("wi_log").innerHTML=$("wb_l").innerHTML=$("wb_sum").innerHTML="";$("last").innerHTML='<span class="hint">جاهز للمسح. أول توب بيظهر هنا.</span>';
+  whShow();renderTabs();render();whUI();whBad();$("wh_st").innerHTML='<span class="bad">هالموبايل موقوف عن المخزن.</span>';
+  whAsk("انوقف المخزن على هالموبايل","الرصيد والحركات انمسحوا من عليه. السكنر العادي لسا شغّال.",[["تمام",null,"p"]]);
+}
 function whOnNow(){var o=curOrder();if(o&&!o.mv&&!(o.s&&o.s.length)){o.mv="out";save()}whShow();renderTabs();whSync()}
 $("wh_demo").onclick=function(){if(wh.pin&&wh.url!=="demo"&&whUrl()){$("wh_st").textContent="المخزن مربوط، ما في داعي للتجربة";return}wh.url="demo";wh.who=$("wh_who").value.trim();wh.on=true;whSave();$("wh_st").textContent="شغّال تجربة على هالموبايل بس.";whOnNow()};
 $("wh_on").onchange=function(){if(this.checked&&!(whUrl()&&(wh.pin||whUrl()==="demo"))){this.checked=false;$("wh_st").innerHTML='<span class="bad">اربطه أول، أو جرّبه بدون ربط</span>';return}if(!this.checked&&wh.url==="demo")whEndDemo();wh.on=this.checked;whSave();if(wh.on)whOnNow();else{whShow();renderTabs()}};
@@ -1098,7 +1120,8 @@ $("wh_on").onchange=function(){if(this.checked&&!(whUrl()&&(wh.pin||whUrl()==="d
 $("wh_low").onchange=function(){wh.low.on=this.checked;whSave();whUI();whDraw()};
 $("wh_lowkg").onchange=function(){var v=wiNum("wh_lowkg");if(v>0){wh.low.kg=v;whSave()}this.value=wh.low.kg;whDraw()};
 $("wh_who").onchange=function(){wh.who=this.value.trim();whSave()};
-function whInit(){whSave();whShow();renderTabs();if(whQ.length||wh.on)whLater(800);window.addEventListener("online",function(){whs.fail=0;whLater(200)});document.addEventListener("visibilitychange",function(){if(!document.hidden&&(wh.on||whQ.length))whLater(200)});setInterval(function(){if(wh.on&&!document.hidden&&!whs.fail)whSync()},60000)}
+function whInit(){whSave();whShow();renderTabs();var chk=function(){if(!wh.on&&wh.pin&&whUrl()!=="demo")whs.chk=true;return wh.on||whQ.length||whs.chk};/* switched off here, but still asks once whether it was stopped */
+  if(chk())whLater(800);if(wh.ask){whUI();whAskSay();setTimeout(whAskAgain,1200)}setInterval(whAskAgain,15000);window.addEventListener("online",function(){whs.fail=0;whLater(200)});document.addEventListener("visibilitychange",function(){if(!document.hidden){if(chk())whLater(200);setTimeout(whAskAgain,300)}});setInterval(function(){if(wh.on&&!document.hidden&&!whs.fail)whSync()},60000)}
 
 load();ordLoad();showOrder();
 if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)$("last").innerHTML='<div class="warn">'+esc(noCamText())+'</div>';

@@ -14,6 +14,8 @@ const CODES_TAB = 'الأكواد';      // منقراه بس، ما منغيّ�
 const BAL_TAB = 'الرصيد';
 const PLACES = [[1, 'مخزن'], [2, 'محل']];   // المكانين، نفس الزر اللي بالسكنر. كل واحد إلو رصيدو
 const README_TAB = 'اقرأني';
+const DEV_TAB = 'الموبايلات';     // مين مسموح إلو يشتغل. إنت بتغيّر عمود الحالة، والكود ما بيشيل ولا سطر
+const ST_WAIT = 'ناطر موافقة', ST_OK = 'مسموح', ST_STOP = 'موقوف';
 const VOID = 'ملغي';
 const T_SET = 'رصيد أول', T_IN = 'وارد';
 
@@ -25,9 +27,10 @@ const TABS = {
   out: { name: 'صادر',  cols: ['at', 'b', 'c', 'kg', 'k', 'wn', 'col', 'n', 'who', 'm', 'st', 'id'] },
   ret: { name: 'مرتجع', cols: ['at', 'b', 'c', 'kg', 'k', 'wn', 'col', 'n', 'who', 'm', 'st', 'id'] }
 };
+const DCOL = { who: 'الاسم', st: 'الحالة', ph: 'الموبايل', note: 'ملاحظة', first: 'أول مرة', last: 'آخر مرة', id: 'رمز الموبايل' };
 const HOW = { cam: 'كاميرا', kb: 'سكنر بلوتوث', photo: 'صورة', man: 'يدوي' };
 
-function doGet() { return out_({ ok: true, app: 'jotex-warehouse', v: 1, ready: PASSWORD.length >= MIN_PASS }); }
+function doGet() { return out_({ ok: true, app: 'jotex-warehouse', v: 2, ready: PASSWORD.length >= MIN_PASS }); }
 
 function doPost(e) {
   let body = null;
@@ -42,11 +45,104 @@ function doPost(e) {
     Utilities.sleep(1000);
     return out_({ ok: false, error: 'pin' });
   }
-  try { return out_(handle_(body)); }
+  try {
+    const no = gate_(SpreadsheetApp.getActive(), body);             // كلمة السر صح، بس الموبايل لازم يكون مسموح كمان
+    return out_(no ? { ok: false, error: no } : handle_(body));
+  }
   catch (err) { return out_({ ok: false, error: 'server', msg: String(err && err.message || err).slice(0, 200) }); }
 }
 
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+/* ================= الموبايلات =================
+ * كل موبايل إلو سطر: موبايل جديد أو اسم تغيّر = "ناطر موافقة"، وما بياخد ولا رقم لحد ما تكتب "مسموح".
+ * "موقوف" بيوقّف هالموبايل لحالو وبيمسح المخزن من عليه أول ما يفتح ومعو نت. أي كلمة تانية بالحالة = ناطر.
+ * بترجّع '' إذا مسموح، أو سبب الرفض. */
+function gate_(ss, body) {
+  const key = String(body.key || ''), who = text_(body.who).slice(0, 60);
+  if (!/^[a-z0-9]{16,40}$/.test(key)) return 'old';                 // نسخة قديمة من السكنر
+  if (!who) return 'who';
+  const props = PropertiesService.getDocumentProperties(), pk = 'dev:' + key;
+  let d = devs_(ss, key);
+  const known = function () { const n = props.getProperty(pk); return n === null || n === norm_(who); };
+  const answer = function () { return d.st === ST_OK ? '' : d.st === ST_STOP ? 'stop' : 'wait'; };
+  if (d.rows.length && (d.st === ST_STOP || known())) {
+    if (d.fresh) return answer();
+    const quick = LockService.getScriptLock();                      // بس لنكتب "آخر مرة"، وإذا مشغول مش مشكلة
+    if (quick.tryLock(200)) {
+      try {
+        d = devs_(ss, key);
+        d.rows.forEach(function (i) { d.sh.getRange(i + 1, d.at.last + 1).setValue(new Date()); });
+        if (d.st === ST_OK && props.getProperty(pk) === null) props.setProperty(pk, norm_(who));
+        SpreadsheetApp.flush();
+      } finally { quick.releaseLock(); }
+    }
+    return d.rows.length ? answer() : 'wait';
+  }
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(25000)) return 'busy';
+  try {
+    d = devs_(ss, key, true);
+    const now = new Date(), put = function (i, k, v) { d.sh.getRange(i + 1, d.at[k] + 1).setValue(v); };
+    if (d.st === ST_STOP) return 'stop';
+    if (d.rows.length) {
+      if (known()) return answer();
+      d.rows.forEach(function (i) {                                 // نفس الموبايل، اسم تاني
+        const was = text_(d.data[i][d.at.who]);
+        put(i, 'st', ST_WAIT); put(i, 'who', safe_(who)); put(i, 'note', safe_('غيّر اسمه، كان: ' + was)); put(i, 'last', now);
+      });
+    } else {
+      if (d.waiting >= 100) return 'wait';                          // حتى ما ينعبّى الجدول بطلبات
+      const r = d.head.map(function () { return ''; }), i = d.data.length;
+      r[d.at.who] = safe_(who); r[d.at.st] = ST_WAIT; r[d.at.ph] = safe_(text_(body.ph).slice(0, 40)); r[d.at.first] = now; r[d.at.last] = now; r[d.at.id] = key;
+      if (d.sh.getMaxRows() < i + 1) d.sh.insertRowsAfter(d.sh.getMaxRows(), 50);
+      d.sh.getRange(i + 1, 1, 1, r.length).setValues([r]);
+      d.sh.getRange(i + 1, d.at.st + 1).setDataValidation(pick_());
+    }
+    props.setProperty(pk, norm_(who));
+    SpreadsheetApp.flush();
+    return 'wait';
+  } finally { lock.releaseLock(); }
+}
+
+function pick_() { return SpreadsheetApp.newDataValidation().requireValueInList([ST_OK, ST_WAIT, ST_STOP], true).setAllowInvalid(true).build(); }
+
+/* تبويب الموبايلات متل ما هو هلأ، وأسطر هالموبايل. make = اعمله إذا مش موجود */
+function devs_(ss, key, make) {
+  const keys = Object.keys(DCOL), none = { rows: [], st: '', fresh: false, waiting: 0 };
+  let sh = ss.getSheetByName(DEV_TAB);
+  if (!sh) {
+    if (!make) return none;
+    sh = ss.insertSheet(DEV_TAB, ss.getSheets().length); sh.setRightToLeft(true); sh.setFrozenRows(1);
+  }
+  const data = sh.getDataRange().getValues(), head = data[0].map(text_), at = {};
+  while (head.length && !head[head.length - 1]) head.pop();
+  const miss = keys.filter(function (k) { return head.indexOf(DCOL[k]) < 0; });
+  if (miss.length) {
+    if (!make) return none;
+    if (sh.getMaxColumns() < head.length + miss.length) sh.insertColumnsAfter(sh.getMaxColumns(), head.length + miss.length - sh.getMaxColumns());
+    sh.getRange(1, head.length + 1, 1, miss.length).setValues([miss.map(function (k) { return DCOL[k]; })]).setFontWeight('bold');
+    miss.forEach(function (k) {
+      head.push(DCOL[k]);
+      if (k === 'first' || k === 'last') sh.getRange(2, head.length, sh.getMaxRows() - 1, 1).setNumberFormat('yyyy-mm-dd hh:mm');
+      if (k === 'id' || k === 'ph') sh.getRange(2, head.length, sh.getMaxRows() - 1, 1).setNumberFormat('@');
+      if (k === 'st') sh.setColumnWidth(head.length, 130);
+    });
+  }
+  keys.forEach(function (k) { at[k] = head.indexOf(DCOL[k]); });
+  const out = { sh: sh, at: at, head: head, data: data, rows: [], st: '', fresh: true, waiting: 0 }, seen = {};
+  const word = function (v) { const x = norm_(v); return x === norm_(ST_OK) ? ST_OK : x === norm_(ST_STOP) ? ST_STOP : ST_WAIT; };
+  data.forEach(function (r, i) {
+    if (!i) return;
+    const st = word(r[at.st]);
+    if (text_(r[at.id]) !== key) { if (st === ST_WAIT && text_(r[at.id])) out.waiting++; return; }
+    out.rows.push(i); seen[st] = true;
+    const l = r[at.last];
+    if (!(l instanceof Date) || Date.now() - l.getTime() > 600000) out.fresh = false;
+  });
+  out.st = seen[ST_STOP] ? ST_STOP : seen[ST_WAIT] ? ST_WAIT : seen[ST_OK] ? ST_OK : '';   // سطرين لنفس الموبايل: الأشد
+  return out;
+}
 
 function handle_(body) {
   const ops = Array.isArray(body.ops) ? body.ops.slice(0, 200) : [];
@@ -358,7 +454,8 @@ function writeReadme_(ss) {
     'صادر ومرتجع: كل توب بسطر.',
     'الرصيد: بينحسب لحالو من التبويبات التلاتة. لا تكتب فيه، لأنو بينمسح وبينكتب من جديد.',
     'خانة "محل / مخزن": من وين طلع التوب أو وين دخل. بتقبل كلمتين بس: مخزن أو محل، وكل واحد إلو رصيدو.',
-    'الأكواد: قائمة الألوان، متل ما هي.', '',
+    'الأكواد: قائمة الألوان، متل ما هي.',
+    'الموبايلات: كل موبايل بسطر. بتكتب بالحالة "مسموح" ليشتغل، أو "موقوف" ليوقف وينمسح المخزن من عليه أول ما يفتح ومعه نت. لا تمسح السطر، غيّر الحالة.', '',
     'اللون اللي ما إلو "رصيد أول": الوارد والمرتجع بينحسبوا رصيدو. وإذا انسحب منو أكتر من اللي دخل بيضل "ما انجرد"، والسحب بيتسجّل بس ما بينقص من شي.',
     'بس تدخّل رصيدو الأول، كل حركة بعد هالوقت بتزيد أو بتنقص منو.',
     'الحركة الغلط ما منمسحها، منكتب بخانة الحالة "ملغي" وما بتنحسب.',
