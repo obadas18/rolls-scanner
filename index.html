@@ -66,10 +66,10 @@
 }
 </style>
 <style>
-:root{--bg:#eef2f7;--card:#fff;--tx:#0f1b2d;--mut:#5d6b7e;--ac:#1565c0;--acx:#fff;--er:#c62828;--wn:#b45309;--ok:#1fa855;--bd:#dbe2ec;--hl:#e7f0fb;--ink2:#3f4248;
+:root{--bg:#eef2f7;--card:#fff;--tx:#0f1b2d;--mut:#5d6b7e;--ac:#1565c0;--acx:#fff;--er:#c62828;--wn:#b45309;--ok:#1fa855;--bd:#dbe2ec;--hl:#e7f0fb;--ink2:#3f4248;--lo:#eab308;--lot:#a16207;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--card:#131c2e;--tx:#e6edf7;--mut:#93a2b8;--ac:#4da3ff;--acx:#06172e;--er:#f87171;--wn:#fbbf24;--ok:#22c55e;--bd:#24314a;--hl:#16263f;--ink2:#c9d1dc}}
-:root[data-theme="dark"]{--bg:#0b1220;--card:#131c2e;--tx:#e6edf7;--mut:#93a2b8;--ac:#4da3ff;--acx:#06172e;--er:#f87171;--wn:#fbbf24;--ok:#22c55e;--bd:#24314a;--hl:#16263f;--ink2:#c9d1dc}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--card:#131c2e;--tx:#e6edf7;--mut:#93a2b8;--ac:#4da3ff;--acx:#06172e;--er:#f87171;--wn:#fbbf24;--ok:#22c55e;--bd:#24314a;--hl:#16263f;--ink2:#c9d1dc;--lo:#facc15;--lot:#facc15}}
+:root[data-theme="dark"]{--bg:#0b1220;--card:#131c2e;--tx:#e6edf7;--mut:#93a2b8;--ac:#4da3ff;--acx:#06172e;--er:#f87171;--wn:#fbbf24;--ok:#22c55e;--bd:#24314a;--hl:#16263f;--ink2:#c9d1dc;--lo:#facc15;--lot:#facc15}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--tx);font-family:Tajawal,system-ui,sans-serif;font-size:16px;padding:0 12px 40px;max-width:640px;margin:auto}
@@ -177,10 +177,10 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
 .whc .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:6px}
 .whc .g span{background:var(--hl);border-radius:8px;padding:6px 8px;font-size:12px;color:var(--mut)}.whc .g b{display:block;font-size:16px;color:var(--tx)}
 .whc.no{border-style:dashed;background:transparent}.whc.no .h{color:var(--mut)}.whc .g span.no b{color:var(--mut);font-weight:700;font-size:14px}
-.whc .h i{white-space:nowrap}.whc .h i small{font-weight:700;font-size:14px}.whc em{font-style:normal}.whc .warn{color:var(--wn)}
-.whsum{border-color:var(--ac)}.whsum .tot{font-size:17px;color:var(--mut);margin-top:2px}.whsum .tot b{font-size:28px;color:var(--ac)}.whsum .tot i{font-style:normal;font-weight:800;color:var(--tx);margin-inline-start:10px}
-.whsum .g span{border-inline-start:4px solid #7c3aed}.whsum .g span.s2{border-color:var(--ac)}.whsum .n b:not(.warn){color:var(--tx)}.whsum .n{font-size:13px;color:var(--mut);margin-top:8px;line-height:1.6}
-.whc .neg,.whc .neg b,.whc .neg i,.whc i.neg{color:var(--er)!important}.whc.minus{border:2px solid var(--er)}.whc .g span.neg{background:color-mix(in srgb,var(--er) 14%,var(--card));border-color:var(--er);box-shadow:inset 0 0 0 1px var(--er)}
+.whc .h i{white-space:nowrap}.whc .h i small{font-weight:700;font-size:14px}.whc em{font-style:normal}.whc .g span.pos b,.whc .g span.pos em{color:var(--ac)}.whc .g small{display:block;color:var(--mut)}.whc .warn,.whc .g span.pos em.warn{color:var(--wn)}
+.whsum{border-color:var(--ac)}.whsum .tot{font-size:17px;color:var(--mut);margin-top:2px}.whsum .tot b{font-size:28px;color:var(--ac)}.whsum .tot i{font-style:normal;font-weight:800;color:var(--ac);margin-inline-start:10px}
+.whsum .g span{border-inline-start:4px solid #7c3aed}.whsum .g span.s2{border-color:var(--ac)}.whsum .n{font-size:13px;color:var(--mut);margin-top:8px;line-height:1.6}
+.whc .neg,.whc .neg b,.whc .neg i,.whc i.neg{color:var(--er)!important}.whc.minus{border:2px solid var(--er)}.whc.low .h,.whc.low .h i{color:var(--lot)}.whc .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--lo);margin-inline-start:7px;vertical-align:middle}.whc.no.minus{border-style:dashed}.whc .g span.neg{background:color-mix(in srgb,var(--er) 14%,var(--card));border-color:var(--er);box-shadow:inset 0 0 0 1px var(--er)}
 .whc.bare{border:0;padding:0;margin:0;background:none}.whc.bare .h{font-size:20px}
 .whf{display:flex;gap:6px;overflow-x:auto;margin:8px 0}.whf button{flex:none;border-radius:999px;font-size:14px;min-height:40px;padding:6px 12px}
 .whin{display:grid;gap:10px}.whin .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.whin label{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:700}.whin input{font-size:20px;font-weight:700}
@@ -283,6 +283,8 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
     <div class="row"><label class="chk"><input type="checkbox" id="wh_f_ret"> صفحة المرتجع</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="wh_f_in"> صفحة الوارد</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="wh_f_bal"> صفحة الرصيد</label></div>
+    <div class="row"><label class="chk"><input type="checkbox" id="wh_low"> تنبيه أصفر للون اللي صار قليل</label></div>
+    <label id="wh_lowr">بيصفرّ إذا نزل تحت (كغ)<input id="wh_lowkg" inputmode="decimal" enterkeyhint="done" autocomplete="off"></label>
     <div id="wh_bad"></div>
   </div>
 </details>
@@ -722,11 +724,11 @@ swipe($("tabs"),".tab:not(.add)","y",function(r){
 var WH_URL="";/* the script's address, once it is deployed; the password is typed on each phone and never kept here */
 var WH_KEY="rolls_wh",WH_BAL="rolls_wh_bal",WH_DEMO="rolls_wh_demo";
 var wh=(function(){var d={},b={},o;try{d=JSON.parse(localStorage.getItem(WH_KEY)||"{}")||{};b=JSON.parse(localStorage.getItem(WH_BAL)||"{}")||{}}catch(e){}
-  var f=d.f||{};o={on:!!d.on,url:d.url||"",pin:d.pin||"",who:d.who||"",w:+d.w||0,dev:d.dev||whRnd(5),bad:d.bad||[],names:[[1,"مخزن"],[2,"محل"]],f:{out:f.out!==false,ret:f.ret!==false,in:f.in!==false,bal:f.bal!==false}};
+  var f=d.f||{};o={on:!!d.on,url:d.url||"",pin:d.pin||"",who:d.who||"",w:+d.w||0,dev:d.dev||whRnd(5),bad:d.bad||[],names:[[1,"مخزن"],[2,"محل"]],f:{out:f.out!==false,ret:f.ret!==false,in:f.in!==false,bal:f.bal!==false},low:{on:!d.low||d.low.on!==false,kg:d.low&&+d.low.kg>0?+d.low.kg:200}};
   o.bal=b.bal||{};if(o.w!==2)o.w=1;o.t=+b.t||0;return o})();
 var whPage="out",whs={busy:false,again:false,timer:0,fail:0,err:"",want:null,log:[],one:null,seq:0,filt:"all",c:0};
 function whRnd(n){var a=new Uint8Array(n),s="";try{crypto.getRandomValues(a)}catch(e){for(var i=0;i<n;i++)a[i]=Math.random()*256}for(var j=0;j<n;j++)s+=(a[j]%36).toString(36);return s}
-function whSave(){try{localStorage.setItem(WH_KEY,JSON.stringify({on:wh.on,url:wh.url,pin:wh.pin,who:wh.who,w:wh.w,dev:wh.dev,bad:wh.bad,f:wh.f}));localStorage.setItem(WH_BAL,JSON.stringify({bal:wh.bal,t:wh.t}))}catch(e){}}
+function whSave(){try{localStorage.setItem(WH_KEY,JSON.stringify({on:wh.on,url:wh.url,pin:wh.pin,who:wh.who,w:wh.w,dev:wh.dev,bad:wh.bad,f:wh.f,low:wh.low}));localStorage.setItem(WH_BAL,JSON.stringify({bal:wh.bal,t:wh.t}))}catch(e){}}
 function whUrl(){return wh.url==="demo"?"demo":wh.url||WH_URL}
 function whName(w){for(var i=0;i<wh.names.length;i++)if(wh.names[i][0]===+w)return wh.names[i][1];return "مخزن"}
 var WHL={1:"📦 مخزن",2:"🏪 محل"};/* the same words the order has always kept in its place (loc) */
@@ -916,32 +918,38 @@ function whNorm(s){return dg(s||"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه"
 function whCodes(b){var m={};codes.c.forEach(function(c){m[c]=1});Object.keys(codes.s).forEach(function(c){m[c]=1});Object.keys(b).forEach(function(c){m[c]=1});return Object.keys(m).map(Number).sort(function(x,y){return x-y})}
 function whFind(l,q){q=whNorm(q);if(!q)return l;if(/^\d+$/.test(q))return l.filter(function(c){return String(c).indexOf(q)===0}).sort(function(x,y){return (String(y)===q)-(String(x)===q)||x-y});return l.filter(function(c){return whNorm(colorOf(c)).indexOf(q)>=0})}
 function whIn(b,c){return wh.names.some(function(n){return whCell(b,c,n[0])[0]})}
-function whG(n,g){return n>0&&!g?'<em class="warn">⚠ بدون وزن</em>':whKg(g||0)+" كغ"}
-function whNG(n,g){return n+" توب"+(g?" · "+whKg(g)+" كغ":"")}
-function whCells(b,c){return '<div class="g">'+wh.names.map(function(n){var x=whCell(b,c,n[0]);
-  if(x[0]){var m=whNeg(x[1],x[2]);return '<span class="'+(m?"neg":"")+'">'+WHL[n[0]]+(m?" ⚠":"")+"<b>"+whN(x[1])+" توب</b>"+whG(x[1],x[2])+"</span>"}
-  return '<span class="no">'+WHL[n[0]]+"<b>ما انجرد</b>"+[x[2]?"طلع منه "+whNG(x[2],x[4]):"",x[1]?"دخل "+whNG(x[1],x[3]):""].filter(Boolean).join("<br>")+"</span>"}).join("")+"</div>"}
-function whHead(b,c){var n=0,g=0,k=0;wh.names.forEach(function(w){var x=whCell(b,c,w[0]);if(x[0]){n+=x[1];g+=x[2];k++}});return '<div class="h"><span>'+c+(colorOf(c)?" · "+esc(colorOf(c)):"")+"</span>"+(k?'<i class="'+(whNeg(n,g)?"neg":"")+'">'+whN(n)+" توب"+(g?" <small>· "+whKg(g)+" كغ</small>":"")+"</i>":"<small>لسا ما دخل</small>")+"</div>"}
+/* what a place shows: its stock [rolls, grams], or before its stock is entered the net of what moved (a minus when rolls only left). null = nothing at all */
+function whVal(x){return x[0]?[x[1],x[2]]:x[1]||x[2]?[x[1]-x[2],(x[3]||0)-(x[4]||0)]:null}
+function whG(n,g,part){return g||part&&n?(g?whKg(g)+" كغ":""):n>0?'<em class="warn">⚠ بدون وزن</em>':"0 كغ"}
+function whCells(b,c){return '<div class="g">'+wh.names.map(function(n){var x=whCell(b,c,n[0]),v=whVal(x);
+  if(!v)return '<span class="no">'+WHL[n[0]]+"<b>ما انجرد</b></span>";
+  return '<span class="'+(whNeg(v[0],v[1])?"neg":"pos")+'">'+WHL[n[0]]+"<b>"+whN(v[0])+" توب</b><em>"+whG(v[0],v[1],!x[0])+"</em>"+(x[0]?"":"<small>رصيده ما دخل</small>")+"</span>"}).join("")+"</div>"}
+function whHead(b,c){var n=0,g=0,k=0,inn=whIn(b,c);wh.names.forEach(function(w){var x=whCell(b,c,w[0]),v=whVal(x);if(v&&(x[0]||!inn)){n+=v[0];g+=v[1];k++}});return '<div class="h"><span>'+c+(colorOf(c)?" · "+esc(colorOf(c)):"")+(whLow(b,c)?'<span class="dot" role="img" aria-label="تحت '+wh.low.kg+' كغ"></span>':"")+"</span>"+(k?'<i class="'+(whNeg(n,g)?"neg":"")+'">'+whN(n)+" توب"+(g?" <small>· "+whKg(g)+" كغ</small>":"")+"</i>":"<small>لسا ما دخل</small>")+"</div>"}
 /* the total of what is in stock: only colours whose stock was entered can count, so it says how many those are and what moved outside them */
 function whSum(b,l,q){
-  var P={},N=0,G=0,k=0,no=0,o=[0,0,0,0,0];wh.names.forEach(function(n){P[n[0]]=[0,0,0]});
+  var P={},N=0,G=0,k=0,no=0,o=0;wh.names.forEach(function(n){P[n[0]]=[0,0,0]});
   l.forEach(function(c){if(whIn(b,c))k++;wh.names.forEach(function(n){var x=whCell(b,c,n[0]),p=P[n[0]];
-    if(x[0]){p[0]++;p[1]+=x[1];p[2]+=x[2];N+=x[1];G+=x[2];if(x[1]>0&&!x[2])no++}else for(var i=1;i<5;i++)o[i]+=x[i]||0})});
-  var t=[o[2]?"طلع "+whNG(o[2],o[4]):"",o[1]?"دخل "+whNG(o[1],o[3]):""].filter(Boolean).join("، و");
+    if(x[0]){p[0]++;p[1]+=x[1];p[2]+=x[2];N+=x[1];G+=x[2];if(x[1]>0&&!x[2])no++}else if(whVal(x))o++})});
   return '<div class="whc whsum"><div class="h"><span>'+(q?"مجموع «"+esc(q.trim())+"»":"مجموع الموجود")+"</span>"+(k?"":"<small>لسا ما دخل رصيد</small>")+"</div>"
     +(k?'<div class="tot'+(whNeg(N,G)?" neg":"")+'"><b>'+whKg(G)+"</b> كغ <i>"+whN(N)+" توب</i></div>":"")
-    +'<div class="g">'+wh.names.map(function(n){var p=P[n[0]];return '<span class="s'+n[0]+(p[0]?"":" no")+(whNeg(p[1],p[2])?" neg":"")+'">'+WHL[n[0]]+(p[0]?"<b>"+whKg(p[2])+" كغ</b>"+whN(p[1])+" توب":"<b>ما انجرد</b>")+"</span>"}).join("")+"</div>"
+    +'<div class="g">'+wh.names.map(function(n){var p=P[n[0]];return '<span class="s'+n[0]+(!p[0]?" no":whNeg(p[1],p[2])?" neg":" pos")+'">'+WHL[n[0]]+(p[0]?"<b>"+whKg(p[2])+" كغ</b><em>"+whN(p[1])+" توب</em>":"<b>ما انجرد</b>")+"</span>"}).join("")+"</div>"
     +'<div class="n">'+(k?"محسوب من "+(k===1?"لون واحد داخل":k===2?"لونين داخلين":k<11?k+" ألوان داخلة":k+" لون داخل")+"، من أصل "+l.length+".":"المجموع بيظهر أول ما تدخّل رصيد أول لون من 📥 وارد.")
-    +(t?"<br>برّا المجموع، لأن رصيدها لسا ما دخل: <b>"+t+"</b>":"")+(no?'<br><b class="warn">⚠ أرصدة مسجّلة بدون وزن: '+no+"، ووزنها مش محسوب.</b>":"")+"</div></div>";
+    +(k&&o?" اللي مكتوب عليه «رصيده ما دخل» مش محسوب بالمجموع.":"")+(no?'<br><b class="warn">⚠ أرصدة مسجّلة بدون وزن: '+no+"، ووزنها مش محسوب.</b>":"")+"</div></div>";
 }
-function whMinus(b,c){return wh.names.some(function(n){var x=whCell(b,c,n[0]);return x[0]&&whNeg(x[1],x[2])})}
-function whCls(b,c){return "whc"+(whIn(b,c)?"":" no")+(whMinus(b,c)?" minus":"")}
+function whMoved(b,c){return wh.names.some(function(n){return whVal(whCell(b,c,n[0]))})}
+function whMinus(b,c){return wh.names.some(function(n){var v=whVal(whCell(b,c,n[0]));return v&&whNeg(v[0],v[1])})}
+/* running low: what was entered of the colour, in both places together, is under the limit in the settings. A minus is red instead */
+function whLow(b,c){
+  if(!wh.low.on||!whIn(b,c)||whMinus(b,c))return false;var g=0,no=false;
+  wh.names.forEach(function(n){var x=whCell(b,c,n[0]);if(x[0]){g+=x[2];if(x[1]>0&&!x[2])no=true}});return !no&&g<wh.low.kg*1000;
+}
+function whCls(b,c){return "whc"+(whIn(b,c)?"":" no")+(whMinus(b,c)?" minus":whLow(b,c)?" low":"")}
 function wbDraw(){
   var b=whEff(),all=whCodes(b),inn=all.filter(function(c){return whIn(b,c)}),out=all.filter(function(c){return !whIn(b,c)}),q=$("wb_q").value;
   $("wb_f").innerHTML=[["all","كل الألوان",all],["in","داخلة",inn],["no","لسا ما دخلت",out]].map(function(x){return '<button type="button" data-f="'+x[0]+'" class="'+(whs.filt===x[0]?"on":"")+'">'+x[1]+" ("+x[2].length+")</button>"}).join("");
   var l=whFind(whs.filt==="in"?inn:whs.filt==="no"?out:inn.concat(out),q);
   $("wb_sum").innerHTML=!q?whSum(b,all):/\d/.test(dg(q))||l.length<2?"":whSum(b,l,q);
-  $("wb_l").innerHTML=l.map(function(c){return '<button type="button" class="'+whCls(b,c)+'" data-c="'+c+'">'+whHead(b,c)+(whIn(b,c)||q||b[c]?whCells(b,c):"")+"</button>"}).join("")||'<div class="hint">ما في لون بهالكود أو الاسم.</div>';
+  $("wb_l").innerHTML=l.map(function(c){return '<button type="button" class="'+whCls(b,c)+'" data-c="'+c+'">'+whHead(b,c)+(whIn(b,c)||q||whMoved(b,c)?whCells(b,c):"")+"</button>"}).join("")||'<div class="hint">ما في لون بهالكود أو الاسم.</div>';
 }
 $("wb_q").addEventListener("input",function(){var v=dg(this.value).replace(/\s/g,"");if(/^\d{13}$/.test(v))this.value=String(parseInt(v.substr(1,6),10));wbDraw()});
 $("wb_f").addEventListener("click",function(e){var b=e.target.closest("button");if(b){whs.filt=b.getAttribute("data-f");wbDraw()}});
@@ -960,7 +968,7 @@ function whCode(c,again){
   whs.c=c;whs.esc=function(){whs.c=0};
   if(!again){whs.one=null;whs.want={c:c,lim:30};whSync()}
   var b=whEff(),h=whRows(whs.one&&whs.one.c===c?whs.one.l:[],function(o){return o.c===c});
-  $("whmb").innerHTML='<div class="whc bare">'+whHead(b,c)+whCells(b,c)+"</div>"
+  $("whmb").innerHTML='<div class="whc bare'+(whLow(b,c)?" low":"")+'">'+whHead(b,c)+whCells(b,c)+"</div>"
     +(wh.f.in?'<button type="button" class="p" id="whm_in">📥 دخّل رصيده أو زيد وارد</button>':"")
     +'<div class="wrap whlog"><table><tbody>'+(h||'<tr><td class="hint">'+(whs.one?"ما في حركات بعد":"عم يجيب الحركات...")+"</td></tr>")+'</tbody></table></div><button type="button" id="whm_x">إغلاق</button>';
   $("whm_x").onclick=function(){whs.c=0;$("whm").hidden=true};
@@ -1013,7 +1021,7 @@ $("wi_set").onclick=function(){wiSave("set")};$("wi_add").onclick=function(){wiS
 function wiLog(){$("wi_log").innerHTML=whRows(whs.log,function(o){return o.t==="set"||o.t==="in"})||'<tr><td class="hint">لسا ما دخل شي</td></tr>'}
 
 /* settings */
-function whUI(){$("wh_on").checked=wh.on;$("wh_url").parentNode.style.display=WH_URL?"none":"";if(document.activeElement!==$("wh_url"))$("wh_url").value=wh.url==="demo"?"":wh.url;$("wh_pin").value=wh.pin;$("wh_who").value=wh.who;["out","ret","in","bal"].forEach(function(k){$("wh_f_"+k).checked=wh.f[k]});$("whp_b").textContent=!wh.on?"(مقفول)":whUrl()==="demo"?"(تجربة)":"(شغّال)"}
+function whUI(){$("wh_on").checked=wh.on;$("wh_url").parentNode.style.display=WH_URL?"none":"";if(document.activeElement!==$("wh_url"))$("wh_url").value=wh.url==="demo"?"":wh.url;$("wh_pin").value=wh.pin;$("wh_who").value=wh.who;["out","ret","in","bal"].forEach(function(k){$("wh_f_"+k).checked=wh.f[k]});$("wh_low").checked=wh.low.on;$("wh_lowr").style.display=wh.low.on?"":"none";if(document.activeElement!==$("wh_lowkg"))$("wh_lowkg").value=wh.low.kg;$("whp_b").textContent=!wh.on?"(مقفول)":whUrl()==="demo"?"(تجربة)":"(شغّال)"}
 function whBad(){$("wh_bad").innerHTML=(whs.warn&&whs.warn.length?'<div class="hint warn">أسطر بالجدول مش مفهومة وما انحسبت: '+esc(whs.warn.slice(0,10).join("، "))+"</div>":"")+(wh.bad.length?'<div class="hint bad">حركات ما انقبلت:</div>'+wh.bad.slice(-10).map(function(x){return '<div class="hint">'+esc((x.op.c?x.op.c+" · "+x.op.n+" توب · ":"")+x.err)+"</div>"}).join("")+'<div class="row"><button type="button" id="wh_re">جرّبهم تاني</button><button type="button" id="wh_rm">شيلهم</button></div>':"")}
 $("wh_bad").addEventListener("click",function(e){if(e.target.id==="wh_re"){var l=wh.bad;wh.bad=[];whSave();l.forEach(function(x){whPush(x.op)});whDraw()}if(e.target.id==="wh_rm"){wh.bad=[];whSave();whDraw()}});
 /* leaving the try-out: nothing recorded in it may reach the real sheet */
@@ -1036,6 +1044,8 @@ function whOnNow(){var o=curOrder();if(o&&!o.mv&&!(o.s&&o.s.length)){o.mv="out";
 $("wh_demo").onclick=function(){if(wh.pin&&wh.url!=="demo"&&whUrl()){$("wh_st").textContent="المخزن مربوط، ما في داعي للتجربة";return}wh.url="demo";wh.who=$("wh_who").value.trim();wh.on=true;whSave();$("wh_st").textContent="شغّال تجربة على هالموبايل بس.";whOnNow()};
 $("wh_on").onchange=function(){if(this.checked&&!(whUrl()&&(wh.pin||whUrl()==="demo"))){this.checked=false;$("wh_st").innerHTML='<span class="bad">اربطه أول، أو جرّبه بدون ربط</span>';return}if(!this.checked&&wh.url==="demo")whEndDemo();wh.on=this.checked;whSave();if(wh.on)whOnNow();else{whShow();renderTabs()}};
 ["out","ret","in","bal"].forEach(function(k){$("wh_f_"+k).onchange=function(){wh.f[k]=this.checked;whSave();whShow();renderTabs()}});
+$("wh_low").onchange=function(){wh.low.on=this.checked;whSave();whUI();whDraw()};
+$("wh_lowkg").onchange=function(){var v=wiNum("wh_lowkg");if(v>0){wh.low.kg=v;whSave()}this.value=wh.low.kg;whDraw()};
 $("wh_who").onchange=function(){wh.who=this.value.trim();whSave()};
 function whInit(){whSave();whShow();renderTabs();if(whQ.length||wh.on)whLater(800);window.addEventListener("online",function(){whs.fail=0;whLater(200)});document.addEventListener("visibilitychange",function(){if(!document.hidden&&(wh.on||whQ.length))whLater(200)});setInterval(function(){if(wh.on&&!document.hidden&&!whs.fail)whSync()},60000)}
 
