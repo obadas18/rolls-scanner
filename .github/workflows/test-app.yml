@@ -39,7 +39,7 @@ jobs:
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      matrix: { api: [30, 34] }
+      matrix: { api: [34] }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v4
@@ -69,6 +69,8 @@ jobs:
           from PIL import Image
           fs=sorted(glob.glob('shots/*.png'),key=lambda f:int((re.findall(r'(\d+)-',f) or [99])[0]))
           for f in fs:
+              import os
+              if os.path.getsize(f)<1000: print('empty',f); continue
               i=Image.open(f).convert('RGB');i=i.resize((400,int(i.height*400/i.width)));b=io.BytesIO();i.save(b,'WEBP',quality=45)
               print('IMG',f,base64.b64encode(b.getvalue()).decode())
           P

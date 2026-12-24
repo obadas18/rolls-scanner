@@ -16,6 +16,7 @@ const bc=(c,g)=>{let v='9'+String(c).padStart(6,'0')+String(g).padStart(5,'0'),s
  console.log(adb('install','old.apk').trim());sh('am start -W -n '+A);await sleep(4000);await link();console.log(await js('navigator.userAgent'));
  await js(`$("cust").value="زبون قديم";$("cust").dispatchEvent(new Event("input"));process("${bc(3650,23050)}",false,"cam");process("${bc(356,20000)}",false,"cam");newOrder();$("cust").value="تاني";$("cust").dispatchEvent(new Event("input"));process("${bc(74,21000)}",false,"cam");save();1`);
  const was=await js('JSON.stringify(orders.list.map(function(o){return [o.n,o.name,o.loc,o.s.map(function(s){return [s.b,s.c,s.w]})]}))');console.log(was);ok(/زبون قديم/.test(was),'orders recorded in the old version');ok(true,'old page wide: '+await js('document.documentElement.scrollWidth+"/"+innerWidth'));await sleep(3000);shot('1-old');
+ if(process.env.CAM!=='0'){sh('pm grant '+P+' android.permission.CAMERA');await js('camStart();1');await sleep(12000);console.log('old cam',await js('innerHeight+" "+scrollY+" "+$("cam").getBoundingClientRect().top'));shot('1b-oldcam');await js('camStop(true);1');await sleep(1500)}
  // update over it
  const up=adb('install','-r','new.apk').trim();ok(/Success/.test(up),'installs over the old one',up);console.log(sh('dumpsys package '+P+' | grep -E "versionCode|versionName"').trim());
  adb('logcat','-c');sh('am start -W -n '+A);await sleep(4000);await link();
@@ -30,7 +31,7 @@ const bc=(c,g)=>{let v='9'+String(c).padStart(6,'0')+String(g).padStart(5,'0'),s
  await js('$("wh_demo").onclick();whGo("bal");1');await sleep(2500);shot('4-balance');sh('input keyevent 4');await sleep(1000);ok(await js('whPage==="out"')&&top(),'back goes from the balance to صادر');
  await js('whGo("in");1');await sleep(600);await js('$("wl_go").click();1');await sleep(2500);const t=await js('$("wl").textContent');ok(/ما في بصمة/.test(t),'no fingerprint enrolled: says so, stays shut',t.slice(0,60));shot('5-lock-none');
  // the phone's camera
- if(process.env.CAM!=='0'){ sh('pm grant '+P+' android.permission.CAMERA');await js('whGo("out");camStart();1');await sleep(6000);ok(await js('cam.on&&cam.native'),'native camera starts');shot('6-camera');sh('input keyevent 4');await sleep(1500);ok(await js('!cam.on')&&top(),'back closes the camera');}else await js('whGo("out");1');
+ if(process.env.CAM!=='0'){ sh('pm grant '+P+' android.permission.CAMERA');await js('whGo("out");camStart();1');await sleep(6000);ok(await js('cam.on&&cam.native'),'native camera starts');shot('6-camera');console.log('new cam',await js('innerHeight+" "+scrollY+" "+$("cam").getBoundingClientRect().top'));await sleep(8000);shot('6-camera2');sh('input keyevent 4');await sleep(1500);ok(await js('!cam.on')&&top(),'back closes the camera');}else await js('whGo("out");1');
  // enrol a fingerprint
  sh('locksettings set-pin 1234');sh('am start -a android.settings.FINGERPRINT_ENROLL');await sleep(3000);let done=false,last='';
  for(let i=0;i<60&&!done;i++){const x=ui();const tx=[...x.matchAll(/ text="([^"]+)"/g)].map(m=>m[1]).join('|');if(tx!==last){console.log('  enrol:',tx.slice(0,160));last=tx}
@@ -43,8 +44,8 @@ const bc=(c,g)=>{let v='9'+String(c).padStart(6,'0')+String(g).padStart(5,'0'),s
   await js('whGo("in");1');await sleep(500);await js('$("wl_go").click();1');await sleep(2500);shot('8-prompt');ok(/ناطر/.test(await js('$("wl").textContent')),'prompt up, page waits');
   sh('input keyevent 4');await sleep(1500);ok(/ما فتح/.test(await js('$("wl").textContent')),'refused prompt stays shut',(await js('$("wl").textContent')).slice(0,60));
   await js('$("wl_go").click();1');await sleep(2500);adb('emu','finger','touch','9');await sleep(1200);adb('emu','finger','remove');ok(await js('$("ws").hidden'),'another finger does not open it');await sleep(800);
-  adb('emu','finger','touch','1');await sleep(2000);adb('emu','finger','remove');ok(await js('!$("ws").hidden'),'the right finger opens it');shot('9-open');
-  sh('input keyevent 3');await sleep(2000);sh('am start -n '+A);await sleep(2000);ok(await js('$("ws").hidden&&!$("wl").hidden'),'leaving the app locks it again');shot('10-relock');
+  adb('emu','finger','touch','1');await sleep(2000);adb('emu','finger','remove');ok(await js('!$("ws").hidden'),'the right finger opens it');await sleep(1500);shot('9-open');
+  sh('input keyevent 3');await sleep(2000);sh('am start -n '+A);await sleep(2000);ok(await js('$("ws").hidden&&!$("wl").hidden'),'leaving the app locks it again');await sleep(2000);shot('10-relock');
  }else ok(false,'could not enrol a fingerprint on this emulator');
  // a permit in try-out mode, date box, and the wipe's own reload
  await js('wp.open=true;whShow(true);wsGo("new");1');await sleep(2500);shot('11-permit');
