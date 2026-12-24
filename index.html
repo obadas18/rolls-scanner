@@ -982,7 +982,7 @@ function whGone(o,go){
     ["حذف عادي",function(){go(false)},"p"],
     [ret?"حذف وإلغاء المرتجع":"حذف وإرجاع للرصيد",function(){whDel(l);go(true)},"del"],["تراجع",function(){renderTabs()}]]);
 }
-function whClear(go){var n=0,r=0;orders.list.forEach(function(o){n+=whLive(o).length;r+=sNs(whLive(o))});if(!n){go();return}whAsk("مسح كل الطلبيات من الشاشة","الرصيد بيضل متل ما هو: "+r+" توب مسجّلين ما بيرجعوا.",[["حذف كل الطلبيات",go,"p"],["تراجع",null]])}
+function whClear(go){var n=0,r=0;orders.list.forEach(function(o){n+=whLive(o).length;r+=sNs(whLive(o))});if(!n){go();return}whAsk("مسح كل الطلبيات من الشاشة","الرصيد بيضل متل ما هو: "+r+" توب مسجّلين ما بيرجعوا.",[["حذف الكل",go,"p"],["تراجع",null]])}
 function whAsk(t,sub,btns){
   var b=$("whmb");b.innerHTML="<h3>"+esc(t)+"</h3>"+(sub?'<div class="hint" style="margin:0;font-size:15px">'+esc(sub)+"</div>":"");
   btns.forEach(function(x){var k=document.createElement("button");k.type="button";k.textContent=x[0];k.className=x[2]||"";k.onclick=function(){$("whm").hidden=true;if(x[1])x[1]()};b.appendChild(k)});
@@ -1323,8 +1323,10 @@ function pcShut(){var el=pc.el,a=el&&document.activeElement===el;pcLeave();$("pc
   /* a Bluetooth scanner types into the scan box: it gets its place back */
   if(!cam.on&&!$("p_scan").hidden&&$("setb").hidden)sc.focus({preventScroll:true})}
 function pcSane(){if(pc.el&&(!pc.el.isConnected||pc.el.closest("[hidden]")))pcShut()}
-/* the row he is filling stays in sight above the calculator */
-function pcSee(){var b=(pc.el.closest(".wfr,#manp")||pc.el).getBoundingClientRect(),e=pc.el.getBoundingClientRect(),y=$("pc").offsetTop,d=Math.max(e.bottom,Math.min(b.bottom,e.bottom+60))+12-y;if(d>0)window.scrollBy(0,d)}
+/* the row he is filling stays in sight: under the page's header, above the calculator. Again when the phone's keyboard has gone and the page is tall again */
+function pcSee(){if(!pc.el)return;var b=(pc.el.closest(".wfr,#manp")||pc.el).getBoundingClientRect(),e=pc.el.getBoundingClientRect(),h=document.querySelector(".top").getBoundingClientRect().bottom+30,y=window.innerHeight-$("pc").offsetHeight-12,d=Math.max(e.bottom,Math.min(b.bottom,e.bottom+60))-y;
+  if(d<0)d=0;d=Math.min(d,e.top-h);if(d)window.scrollBy(0,d)}
+window.addEventListener("resize",function(){if(pc.el)pcSee()});
 function pcVal(){return dg(pc.o.get()).replace(/[٫,]/g,".").replace(/\s/g,"")}
 function pcDraw(){
   var o=pc.o,v=pcVal(),x=wsNum(v),l=v.split("+").filter(Boolean),c=o.c();

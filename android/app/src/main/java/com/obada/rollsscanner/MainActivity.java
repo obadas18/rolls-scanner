@@ -25,6 +25,7 @@ import android.view.MotionEvent;
 import android.view.ScaleGestureDetector;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.InputMethodManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
@@ -369,6 +370,15 @@ public class MainActivity extends FragmentActivity {
         @JavascriptInterface
         public void bio(String title) {
             runOnUiThread(() -> askBio(title));
+        }
+
+        /** The page's own calculator is open: the phone's keyboard goes. */
+        @JavascriptInterface
+        public void kbHide() {
+            runOnUiThread(() -> {
+                InputMethodManager m = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+                if (m != null) m.hideSoftInputFromWindow(web.getWindowToken(), 0);
+            });
         }
 
         @JavascriptInterface
