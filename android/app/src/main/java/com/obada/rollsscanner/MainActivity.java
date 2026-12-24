@@ -381,6 +381,20 @@ public class MainActivity extends FragmentActivity {
             });
         }
 
+        /** The page's own calculator has the screen: this window takes no keyboard until it is let back in. */
+        @JavascriptInterface
+        public void kbOff(boolean off) {
+            runOnUiThread(() -> {
+                InputMethodManager m = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+                if (off) {
+                    if (m != null) m.hideSoftInputFromWindow(web.getWindowToken(), 0);
+                    getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
+                } else {
+                    getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
+                }
+            });
+        }
+
         @JavascriptInterface
         public void flash() {
             runOnUiThread(() -> overlay.flash());

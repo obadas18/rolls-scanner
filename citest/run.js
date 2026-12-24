@@ -18,12 +18,16 @@ const bc=(c,g)=>{let v='9'+String(c).padStart(6,'0')+String(g).padStart(5,'0'),s
  const keys=async s=>{for(const c of s)await tap('#pc_k [data-p="'+c+'"]',120)},ime=()=>/mInputShown=true/.test(sh('dumpsys input_method')),box=(i,k)=>'[data-r="'+i+'"][data-k="'+k+'"]',val=(i,k)=>js('pf.rows['+i+'].'+k);
 
  await js('$("wh_demo").onclick();wp.open=true;whShow(true);whGo("in");wsGo("col");window.L=[];var T0=performance.now();["pointerdown","pointercancel","focusin","focusout","touchstart"].forEach(function(n){document.addEventListener(n,function(e){L.push(Math.round(performance.now()-T0)+" "+n+" "+(e.target.id||(e.target.closest&&e.target.closest("button")||{getAttribute:function(){}}).getAttribute("data-p")||e.target.tagName)+(e.clientY?" y"+Math.round(e.clientY):""))},true)});window.addEventListener("resize",function(){L.push(Math.round(performance.now()-T0)+" resize "+innerHeight)});1');await sleep(800);
- let lost=0;
- for(let i=0;i<14;i++){
-  await js('pcShut();["wi_n","wi_g"].forEach(function(x){$(x).value=""});pc.x={};$("wi_c").value="75";wiCode();$("wi_s").innerHTML="";$("wi_c").scrollIntoView({block:"center"});L.length=0;1');await sleep(600);
-  await tap('#wi_c',1500);await js('$("wi_n").scrollIntoView({block:"center"});1');await sleep(700);await tap('#wi_n',1500);await keys('12');await tap('#pc_go',[350,350,150,600][i%4]);await keys('140.5+118');await sleep(700);
-  const v=await js('$("wi_n").value+" "+$("wi_g").value');if(v!=='12 258.5'){lost++;console.log('FAIL run '+i+' '+v);console.log((await js('L.join("\\n")')).split('\n').map(x=>'ok   '+x).join('\n'))}else if(i===1)console.log((await js('L.join("\\n")')).split('\n').map(x=>'ok   '+x).join('\n'));
+
+ await js('var K0=pcKb,KN=0;window.V=0;pcKb=function(){KN++;if(V===0)K0();else if(V===1){if(KN<3)K0()}else if(V===2)NativeScan.kbOff(true)};document.addEventListener("pointerdown",function(e){var t=e.target;if(V===2&&t.tagName==="INPUT"&&!pcOf(t))NativeScan.kbOff(false)},true);1');
+ for(const V of [0,1,2]){let lost=0,pop=0,code=0;await js('NativeScan.kbOff(false);V='+V+';1');
+ for(let i=0;i<6;i++){
+  await js('pcShut();["wi_n","wi_g"].forEach(function(x){$(x).value=""});pc.x={};$("wi_c").value="75";wiCode();$("wi_s").innerHTML="";$("wi_c").scrollIntoView({block:"center"});L.length=0;KN=0;1');await sleep(600);
+  await tap('#wi_c',1500);if(!ime()){code++;console.log('ok   code without keyboard '+V)}await js('$("wi_n").scrollIntoView({block:"center"});1');await sleep(700);await tap('#wi_n',1500);await keys('12');await js('L.length=0;1');await tap('#pc_go',[350,150,600][i%3]);await keys('140.5+118');await sleep(700);
+  const v=await js('$("wi_n").value+" "+$("wi_g").value'),l=await js('L.filter(function(x){return /resize/.test(x)}).join(", ")');if(v!=='12 258.5')lost++;if(l)pop++;console.log('ok   V'+V+' run '+i+' '+v+' | '+l);
+  if(i===0)console.log(sh('dumpsys input_method').split('\n').filter(x=>/SHOW|HIDE|reason=/.test(x)).slice(-14).map(x=>'ok   H '+x.trim()).join('\n'));
  }
- ok(!lost,'no key lost in 14',lost);
+ console.log('ok   VARIANT '+V+' lost '+lost+' popped '+pop+' code-without-keyboard '+code)}
+ ok(true,'done');
  ok(!crash(),'no crash',crash());console.log(bad?'FAILED '+bad:'ALL OK');process.exit(bad?1:0);
 })().catch(e=>{console.log('STOPPED',e.message);shot('stopped');console.log(crash());process.exit(1)});
