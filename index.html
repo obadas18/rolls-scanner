@@ -421,7 +421,7 @@ function copy(t,m){
 $("cs").onclick=function(){copy(groups().map(function(x){return [x.c,colorOf(x.c),x.n,x.w.toFixed(3)].join("\t")}).join("\n"),"اننسخ الملخص، الصقه بالإكسل")};
 $("ca").onclick=function(){var q=seqs();copy(scans.map(function(s,i){return [s.b,s.c,colorOf(s.c),s.w.toFixed(3),q[i]].join("\t")}).join("\n"),"اننسخت كل المسحات")};
 var loc="";try{loc=localStorage.getItem("rolls_loc")||""}catch(e){}
-function waBuild(){var cn=($("cust").value||"").trim(),g=groups(),c=0,w=0,t=(whRet()?"*مرتجع*\n":"")+(whLoc()?whLoc()+"\n":"")+(cn?"*"+cn+"*\n":"");g.forEach(function(x){c+=x.n;w+=x.w;t+="• كود "+x.c+(colorOf(x.c)?" ("+colorOf(x.c)+")":"")+": "+x.n+" توب — "+x.w.toFixed(3)+" كغ\n"});return g.length>1?t+"\n*الإجمالي:* "+c+" توب — "+w.toFixed(3)+" كغ":t.replace(/\n$/,"")}
+function waBuild(){var cn=($("cust").value||"").trim(),g=groups(),c=0,w=0,t=(whRet()?"*مرتجع*\n":"")+(whLoc()?whLoc()+"\n":"")+(cn?"*"+cn+"*\n":"");g.forEach(function(x){c+=x.n;w+=x.w;t+="• "+x.c+(colorOf(x.c)?" ("+colorOf(x.c)+")":"")+": "+x.n+" توب — "+x.w.toFixed(3)+" كغ\n"});return g.length>1?t+"\n*الإجمالي:* "+c+" توب — "+w.toFixed(3)+" كغ":t.replace(/\n$/,"")}
 function setGo(){$("go").href="https://wa.me/?text="+encodeURIComponent(waBuild())}
 $("wa").onclick=function(){copy(waBuild(),"اننسخ، الصقه بالواتساب")};
 $("go").addEventListener("click",function(){setGo();try{copy(waBuild(),"اننسخت الرسالة. إذا ما انفتح الواتساب، افتحه والصق.")}catch(e){}});
