@@ -180,7 +180,7 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
 .whc .h i{white-space:nowrap}.whc em{font-style:normal}.whc .g span.pos b{color:var(--ac)}.whc .g small{display:block;color:var(--mut)}.whc .warn,.whc .g span.pos em.warn{color:var(--wn)}
 .whsum{border-color:var(--ac)}.whsum .tot{font-size:23px;font-weight:800;color:var(--ac);margin-top:2px;line-height:1.35}
 .whsum .g span{border-inline-start:4px solid #7c3aed}.whsum .g span.s2{border-color:var(--ac)}.whsum .n{font-size:13px;color:var(--mut);margin-top:8px;line-height:1.6}
-.whc .neg,.whc .neg b,.whc .neg i,.whc i.neg{color:var(--er)!important}.whc.low .h,.whc.low .h i,.whc.low .g span.pos b{color:var(--lot)}.whc .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--lo);margin-inline-start:7px;vertical-align:middle}/* balance page: محل on the right, مخزن on the left */#p_bal .whc .g>span:last-child,#whmb .whc .g>span:last-child{order:-1}.whc .g span.neg{background:color-mix(in srgb,var(--er) 14%,var(--card));border-color:var(--er);box-shadow:inset 0 0 0 1px var(--er)}
+.whc .neg,.whc .neg b,.whc .neg i,.whc i.neg{color:var(--er)!important}.whc.low .h,.whc.low .h i{color:var(--lot)}.whc .g span.few b{color:var(--lot)}.whc .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--lo);margin-inline-start:7px;vertical-align:middle}/* balance page: محل on the right, مخزن on the left */#p_bal .whc .g>span:last-child,#whmb .whc .g>span:last-child{order:-1}.whc .g span.neg{background:color-mix(in srgb,var(--er) 14%,var(--card));border-color:var(--er);box-shadow:inset 0 0 0 1px var(--er)}
 .whc.bare{border:0;padding:0;margin:0;background:none}.whc.bare .h{font-size:20px}
 .whf{display:flex;gap:6px;overflow-x:auto;margin:8px 0}.whf button{flex:none;border-radius:999px;font-size:14px;min-height:40px;padding:6px 12px}
 .whin{display:grid;gap:10px}.whin .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.whin label{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:700}.whin input{font-size:20px;font-weight:700}
@@ -724,7 +724,7 @@ swipe($("tabs"),".tab:not(.add)","y",function(r){
 var WH_URL="";/* the script's address, once it is deployed; the password is typed on each phone and never kept here */
 var WH_KEY="rolls_wh",WH_BAL="rolls_wh_bal",WH_DEMO="rolls_wh_demo";
 var wh=(function(){var d={},b={},o;try{d=JSON.parse(localStorage.getItem(WH_KEY)||"{}")||{};b=JSON.parse(localStorage.getItem(WH_BAL)||"{}")||{}}catch(e){}
-  var f=d.f||{};o={on:!!d.on,url:d.url||"",pin:d.pin||"",who:d.who||"",w:+d.w||0,dev:d.dev||whRnd(5),bad:d.bad||[],names:[[1,"مخزن"],[2,"محل"]],f:{out:f.out!==false,ret:f.ret!==false,in:f.in!==false,bal:f.bal!==false},low:{on:!d.low||d.low.on!==false,kg:d.low&&+d.low.kg>0?+d.low.kg:200}};
+  var f=d.f||{};o={on:!!d.on,url:d.url||"",pin:d.pin||"",who:d.who||"",w:+d.w||0,dev:d.dev||whRnd(5),bad:d.bad||[],names:[[1,"مخزن"],[2,"محل"]],f:{out:f.out!==false,ret:f.ret!==false,in:f.in!==false,bal:f.bal!==false},low:{on:!d.low||d.low.on!==false,kg:d.low&&+d.low.kg>0&&(d.low.v||+d.low.kg!==200)?+d.low.kg:100,v:1}};
   o.bal=b.bal||{};if(o.w!==2)o.w=1;o.t=+b.t||0;return o})();
 var whPage="out",whs={busy:false,again:false,timer:0,fail:0,err:"",want:null,log:[],one:null,seq:0,filt:"all",c:0};
 function whRnd(n){var a=new Uint8Array(n),s="";try{crypto.getRandomValues(a)}catch(e){for(var i=0;i<n;i++)a[i]=Math.random()*256}for(var j=0;j<n;j++)s+=(a[j]%36).toString(36);return s}
@@ -829,9 +829,9 @@ function whCust(){var n=($("cust").value||"").trim(),l=whLive(curOrder()).filter
 function whLine(s){
   if(!wh.on)return "";
   if(!s.x)return whType(curOrder())?"":'<div class="whl"><span>عدّ بس، ما انسحب من الرصيد</span></div>';
-  var x=whCell(whEff(),s.c,s.xw),t;
-  if(!x[0])t="هاللون لسا ما انجرد ب"+whAt(s.xw);else t="باقي "+whN(x[1])+" توب · "+whKg(x[2])+" كغ";
-  return '<div class="whl"><span>'+(s.xt==="ret"?"↩ رجع على ":"📤 انسحب من ")+esc(whAt(s.xw))+"<br>"+(x[0]&&whNeg(x[1],x[2])?'<span class="warn">⚠ '+t+"، راجع رصيده</span>":t)+'</span><button type="button" data-whu="'+s.x+'">↩ إلغاء</button></div>';
+  var x=whCell(whEff(),s.c,s.xw),t,has=whHas(x),v=whVal(x);
+  if(!has)t="هاللون لسا ما انجرد ب"+whAt(s.xw);else t="باقي "+whN(v[0])+" توب · "+whKg(v[1])+" كغ";
+  return '<div class="whl"><span>'+(s.xt==="ret"?"↩ رجع على ":"📤 انسحب من ")+esc(whAt(s.xw))+"<br>"+(has&&whNeg(v[0],v[1])?'<span class="warn">⚠ '+t+"، راجع رصيده</span>":t)+'</span><button type="button" data-whu="'+s.x+'">↩ إلغاء</button></div>';
 }
 $("last").addEventListener("click",function(e){var u=e.target.getAttribute("data-whu");
   if(u){for(var i=scans.length-1;i>=0;i--)if(scans[i].x===u){whDel(scans.splice(i,1));save();render();$("last").innerHTML='<span class="hint">انلغى التوب، وما انحسب بالرصيد.</span>';break}}});
@@ -917,21 +917,25 @@ $("whmv").onchange=function(){var o=curOrder(),v=this.value;o.mv=v;save();whShow
 function whNorm(s){return dg(s||"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g," ").trim().toLowerCase()}
 function whCodes(b){var m={};codes.c.forEach(function(c){m[c]=1});Object.keys(codes.s).forEach(function(c){m[c]=1});Object.keys(b).forEach(function(c){m[c]=1});return Object.keys(m).map(Number).sort(function(x,y){return x-y})}
 function whFind(l,q){q=whNorm(q);if(!q)return l;if(/^\d+$/.test(q))return l.filter(function(c){return String(c).indexOf(q)===0}).sort(function(x,y){return (String(y)===q)-(String(x)===q)||x-y});return l.filter(function(c){return whNorm(colorOf(c)).indexOf(q)>=0})}
-function whIn(b,c){return wh.names.some(function(n){return whCell(b,c,n[0])[0]})}
+function whIn(b,c){return wh.names.some(function(n){return whHas(whCell(b,c,n[0]))})}
 /* what a place shows: its stock [rolls, grams], or before its stock is entered the net of what moved (a minus when rolls only left). null = nothing at all */
 function whVal(x){return x[0]?[x[1],x[2]]:x[1]||x[2]?[x[1]-x[2],(x[3]||0)-(x[4]||0)]:null}
+/* does the place have a balance: its stock was entered, or what came in (وارد or مرتجع) covers what left. Only a place that rolls just left has none */
+function whHas(x){var v=whVal(x);return !!v&&(!!x[0]||!whNeg(v[0],v[1]))}
 function whG(n,g,part){return g||part&&n?(g?whKg(g)+" كغ":""):n>0?'<em class="warn">⚠ بدون وزن</em>':"0 كغ"}
 /* weight first and the count under it, in the same type: the weight matters more */
 function whTwo(kg,n){return (kg?"<b>"+kg+"</b>":"")+"<b>"+whN(n)+" توب</b>"}
 function whCells(b,c){return '<div class="g">'+wh.names.map(function(n){var x=whCell(b,c,n[0]),v=whVal(x);
   if(!v)return '<span class="no">'+WHL[n[0]]+"<b>ما انجرد</b></span>";
-  return '<span class="'+(whNeg(v[0],v[1])?"neg":"pos")+'">'+WHL[n[0]]+whTwo(whG(v[0],v[1],!x[0]),v[0])+(x[0]?"":"<small>رصيده ما دخل</small>")+"</span>"}).join("")+"</div>"}
-function whHead(b,c){var n=0,g=0,k=0,inn=whIn(b,c);wh.names.forEach(function(w){var x=whCell(b,c,w[0]),v=whVal(x);if(v&&(x[0]||!inn)){n+=v[0];g+=v[1];k++}});return '<div class="h"><span>'+c+(colorOf(c)?" · "+esc(colorOf(c)):"")+(whLow(b,c)?'<span class="dot" role="img" aria-label="تحت '+wh.low.kg+' كغ"></span>':"")+"</span>"+(k?'<i class="'+(whNeg(n,g)?"neg":"")+'">'+(g||!n?whKg(g)+" كغ · ":"")+whN(n)+" توب</i>":"<small>لسا ما دخل</small>")+"</div>"}
+  return '<span class="'+(whNeg(v[0],v[1])?"neg":whFew(v[0],v[1])?"pos few":"pos")+'">'+WHL[n[0]]+whTwo(whG(v[0],v[1],!x[0]),v[0])+(whHas(x)?"":"<small>رصيده ما دخل</small>")+"</span>"}).join("")+"</div>"}
+/* a colour's own total: its entered places, or while none is entered the net of what moved */
+function whTot(b,c){var t={n:0,g:0,k:0,no:false},inn=whIn(b,c);wh.names.forEach(function(w){var x=whCell(b,c,w[0]),v=whVal(x);if(v&&(whHas(x)||!inn)){t.n+=v[0];t.g+=v[1];t.k++;if(v[0]>0&&!v[1])t.no=true}});return t}
+function whHead(b,c){var t=whTot(b,c);return '<div class="h"><span>'+c+(colorOf(c)?" · "+esc(colorOf(c)):"")+(whLow(b,c)?'<span class="dot" role="img" aria-label="تحت '+wh.low.kg+' كغ"></span>':"")+"</span>"+(t.k?'<i class="'+(whNeg(t.n,t.g)?"neg":"")+'">'+(t.g||!t.n?whKg(t.g)+" كغ · ":"")+whN(t.n)+" توب</i>":"<small>لسا ما دخل</small>")+"</div>"}
 /* the total of what is in stock: only colours whose stock was entered can count, so it says how many those are and what moved outside them */
 function whSum(b,l,q){
   var P={},N=0,G=0,k=0,no=0,o=0;wh.names.forEach(function(n){P[n[0]]=[0,0,0]});
-  l.forEach(function(c){if(whIn(b,c))k++;wh.names.forEach(function(n){var x=whCell(b,c,n[0]),p=P[n[0]];
-    if(x[0]){p[0]++;p[1]+=x[1];p[2]+=x[2];N+=x[1];G+=x[2];if(x[1]>0&&!x[2])no++}else if(whVal(x))o++})});
+  l.forEach(function(c){if(whIn(b,c))k++;wh.names.forEach(function(n){var x=whCell(b,c,n[0]),p=P[n[0]],v=whVal(x);
+    if(whHas(x)){p[0]++;p[1]+=v[0];p[2]+=v[1];N+=v[0];G+=v[1];if(v[0]>0&&!v[1])no++}else if(v)o++})});
   return '<div class="whc whsum"><div class="h"><span>'+(q?"مجموع «"+esc(q.trim())+"»":"مجموع الموجود")+"</span>"+(k?"":"<small>لسا ما دخل رصيد</small>")+"</div>"
     +(k?'<div class="tot'+(whNeg(N,G)?" neg":"")+'">'+whKg(G)+" كغ · "+whN(N)+" توب</div>":"")
     +'<div class="g">'+wh.names.map(function(n){var p=P[n[0]];return '<span class="s'+n[0]+(!p[0]?" no":whNeg(p[1],p[2])?" neg":" pos")+'">'+WHL[n[0]]+(p[0]?whTwo(whKg(p[2])+" كغ",p[1]):"<b>ما انجرد</b>")+"</span>"}).join("")+"</div>"
@@ -939,13 +943,10 @@ function whSum(b,l,q){
     +(k&&o?" اللي مكتوب عليه «رصيده ما دخل» مش محسوب بالمجموع.":"")+(no?'<br><b class="warn">⚠ أرصدة مسجّلة بدون وزن: '+no+"، ووزنها مش محسوب.</b>":"")+"</div></div>";
 }
 function whMoved(b,c){return wh.names.some(function(n){return whVal(whCell(b,c,n[0]))})}
-function whMinus(b,c){return wh.names.some(function(n){var v=whVal(whCell(b,c,n[0]));return v&&whNeg(v[0],v[1])})}
-/* running low: what was entered of the colour, in both places together, is under the limit in the settings. A minus is red instead */
-function whLow(b,c){
-  if(!wh.low.on||!whIn(b,c)||whMinus(b,c))return false;var g=0,no=false;
-  wh.names.forEach(function(n){var x=whCell(b,c,n[0]);if(x[0]){g+=x[2];if(x[1]>0&&!x[2])no=true}});return !no&&g<wh.low.kg*1000;
-}
-function whCls(b,c){return "whc"+(whIn(b,c)?"":" no")+(whMinus(b,c)?" minus":whLow(b,c)?" low":"")}
+/* running low: a shown weight that is under the limit in the settings and not a minus. Each place goes by its own weight, the name by the colour's total */
+function whFew(n,g){return wh.low.on&&!whNeg(n,g)&&!(n>0&&!g)&&g<wh.low.kg*1000}
+function whLow(b,c){var t=whTot(b,c);return t.k>0&&!t.no&&whFew(t.n,t.g)}
+function whCls(b,c){return "whc"+(whIn(b,c)?"":" no")+(whLow(b,c)?" low":"")}
 function wbDraw(){
   var b=whEff(),all=whCodes(b),inn=all.filter(function(c){return whIn(b,c)}),out=all.filter(function(c){return !whIn(b,c)}),q=$("wb_q").value;
   $("wb_f").innerHTML=[["all","كل الألوان",all],["in","داخلة",inn],["no","لسا ما دخلت",out]].map(function(x){return '<button type="button" data-f="'+x[0]+'" class="'+(whs.filt===x[0]?"on":"")+'">'+x[1]+" ("+x[2].length+")</button>"}).join("");
@@ -989,22 +990,22 @@ function wiCode(){
 }
 function wiNum(id){var t=dg($(id).value).replace(/[٫,]/g,".").replace(/\s/g,"");return /^\d+(\.\d+)?$/.test(t)?+t:null}
 function wiInfo(){
-  var b=whEff(),c=wi.c,x=c&&wh.w?whCell(b,c,wh.w):[0,0,0],n=wiNum("wi_n"),g=wiNum("wi_g"),h="",nm=esc(whAt(wh.w));
+  var b=whEff(),c=wi.c,x=c&&wh.w?whCell(b,c,wh.w):[0,0,0],n=wiNum("wi_n"),g=wiNum("wi_g"),h="",nm=esc(whAt(wh.w)),v=whVal(x)||[0,0],has=whHas(x);
   if(c){h='<div class="'+whCls(b,c)+'" style="margin:0">'+whHead(b,c)+whCells(b,c)+"</div>";
     if(codes.c.indexOf(c)<0&&!(c in codes.s))h+='<div class="hint warn">⚠ هالكود مش بقائمة الأكواد</div>';
-    if(wh.w&&x[0])h+='<div class="hint warn">⚠ هاللون مسجّل من قبل ب'+nm+": "+whN(x[1])+" توب · "+whKg(x[2])+" كغ</div>"}
+    if(wh.w&&has)h+='<div class="hint warn">⚠ هاللون مسجّل من قبل ب'+nm+": "+whN(v[0])+" توب · "+whKg(v[1])+" كغ</div>"}
   $("wi_i").innerHTML=h;
   var ok=n!==null&&g!==null,G=ok?Math.round(g*1000):0,a=ok&&n>0?g/n:0,s=$("wi_set"),d=$("wi_add");
   $("wi_w").innerHTML=ok&&n>0&&!g?'<div class="hint warn">⚠ الوزن صفر، تأكد منه</div>':a&&(a<5||a>60)?'<div class="hint warn">⚠ معدّل التوب '+a.toFixed(1)+" كغ، تأكد من الأرقام</div>":"";
   var big=function(t,sub){return t+"<small>"+sub+"</small>"};
-  if(x[0]){
-    s.innerHTML=big("هاد كل الموجود، بدّل الرصيد",ok?"بيصير "+n+" توب · "+whKg(G)+" كغ، بدل "+x[1]+" توب":"الرقم الجديد بيحل محل القديم");
-    d.innerHTML=big("زيد على الرصيد",ok?"بيصير "+(x[1]+n)+" توب · "+whKg(x[2]+G)+" كغ":"الرقم بينضاف على الموجود");
+  if(has){
+    s.innerHTML=big("هاد كل الموجود، بدّل الرصيد",ok?"بيصير "+n+" توب · "+whKg(G)+" كغ، بدل "+whN(v[0])+" توب":"الرقم الجديد بيحل محل القديم");
+    d.innerHTML=big("زيد على الرصيد",ok?"بيصير "+whN(v[0]+n)+" توب · "+whKg(v[1]+G)+" كغ":"الرقم بينضاف على الموجود");
   }else{
     s.innerHTML=big("احفظ: هاد كل الموجود من هاللون",ok?"رصيده بيصير "+n+" توب · "+whKg(G)+" كغ، وكل سحب بينقص منه":"بيصير رصيده، وكل سحب بينقص منه");
-    d.innerHTML=big("وارد جديد بس","لسا في منه ب"+nm+" ما انعدّ، فبيضل «ما انجرد»");
+    d.innerHTML=big("وارد جديد بس",ok?"بيصير "+whN(v[0]+n)+" توب · "+whKg(v[1]+G)+" كغ":"بينضاف على اللي تسجّل من قبل");
   }
-  s.className=x[0]?"sv":"sv p";d.className=x[0]?"sv p":"sv";s.style.order=x[0]?2:1;d.style.order=x[0]?1:2;
+  s.className=has?"sv":"sv p";d.className=has?"sv p":"sv";s.style.order=has?2:1;d.style.order=has?1:2;
 }
 function wiSave(t){
   var n=wiNum("wi_n"),g=wiNum("wi_g"),e=!wi.c?["wi_c","اكتب كود اللون، أو اختاره من القائمة"]:n===null||n%1?["wi_n","اكتب عدد التوبات"]:g===null?["wi_g","اكتب الوزن بالكيلو"]:t==="in"&&!n&&!g?["wi_n","العدد والوزن صفر"]:null;
@@ -1013,7 +1014,7 @@ function wiSave(t){
   if(!whPush(m))return;beep(true);
   ["wi_c","wi_n","wi_g","wi_t"].forEach(function(i){$(i).value=""});wi.c=0;$("wi_s").innerHTML="";whs.want={t:"in",lim:25};whDraw();$("wi_c").focus();
   var x=whCell(whEff(),c,m.w);
-  toast((t==="set"?"رصيد ":"وارد ")+c+" "+colorOf(c)+(x[0]?": صار "+x[1]+" توب ب":" انسجّل ب")+whAt(m.w),function(){whPush({op:"void",ids:[m.id],mv:[m]});whs.want={t:"in",lim:25};whDraw()});
+  toast((t==="set"?"رصيد ":"وارد ")+c+" "+colorOf(c)+(whHas(x)?": صار "+whN(whVal(x)[0])+" توب ب":" انسجّل ب")+whAt(m.w),function(){whPush({op:"void",ids:[m.id],mv:[m]});whs.want={t:"in",lim:25};whDraw()});
 }
 $("wi_c").addEventListener("input",wiCode);["wi_n","wi_g"].forEach(function(i){$(i).addEventListener("input",wiInfo)});
 $("wi_c").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();var f=$("wi_s").querySelector("button");if(!wi.c&&f)f.click();else $("wi_n").focus()}});
