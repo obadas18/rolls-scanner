@@ -195,6 +195,28 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
 .whin{display:grid;gap:10px}.whin .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.whin label{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:700}.whin input{font-size:20px;font-weight:700}
 .whin .sv{white-space:normal;padding:12px;line-height:1.35}/* replaces the whole balance: a warning yellow, dark text in both looks */.whin .sv.over{background:#fbbf24;border-color:#fbbf24;color:#1f1400}.whin .sv small{display:block;font-weight:400;font-size:13px;opacity:.9}
 .whlog td{font-size:14px}.whlog .off td{text-decoration:line-through;color:var(--mut)}.whlog small{color:var(--mut);display:block}
+/* وارد: permits. Four tabs under the last button, behind the phone's fingerprint */
+.wsub{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;background:var(--hl);border-radius:13px;padding:4px;margin:2px 0 10px}.wsub[hidden]{display:none}.wsub button{border:0;background:none;color:var(--mut);font-size:14px;padding:9px 2px;min-height:40px;border-radius:10px}.wsub button.on{background:var(--card);color:var(--ac)}
+.wlock{text-align:center;padding:38px 18px 30px}.wlock .e{width:96px;height:96px;border-radius:50%;background:var(--hl);margin:0 auto 14px;font-size:44px;line-height:96px}.wlock b{display:block;font-size:20px;font-weight:800}.wlock p{color:var(--mut);font-size:14px;line-height:1.6;margin:6px 0 14px}.wlock button{width:100%;font-size:17px;padding:14px;margin-top:8px}
+#ws_new label{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:700}#ws_new input,#ws_new select{font-size:18px;font-weight:700;padding:9px 10px;color:var(--tx)}
+.wf2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 8px}
+.wfr{border-top:1px solid var(--bd);padding:12px 0}.wfr:first-child{border:0;padding-top:0}.wfr .h{display:flex;align-items:center;gap:8px;margin-bottom:8px}.wfr .h input{width:112px;flex:none}.wfr .h b{font-size:17px;font-weight:800;flex:1}.wfr .h b small{display:block;font-weight:400;font-size:12px;color:var(--mut)}.wfr .h button{min-height:38px;padding:4px 10px;border:0;background:none;color:var(--mut)}
+.wf4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#ws_new .wf4 label{font-size:12px}#ws_new .wf4 input{text-align:center;padding:9px 2px;font-size:17px}
+.wsw{color:var(--wn);font-size:14px;font-weight:700;margin-top:7px;line-height:1.5}
+.wtot{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);text-align:center;background:var(--hl);border-radius:14px;padding:12px 6px;margin:10px 0}.wtot b{display:block;font-size:22px;font-weight:800;color:var(--ac);line-height:1.25}.wtot span{font-size:12px;color:var(--mut)}
+#wf_go,#wf_del,#wf_no{width:100%;margin-top:8px}#wf_go{font-size:18px;padding:14px;white-space:normal}#wf_del{color:var(--er)}#wf_m .bad{margin-top:8px}
+.wday{display:flex;justify-content:space-between;align-items:baseline;margin:16px 4px 8px;font-weight:800}.wday span{font-weight:400;font-size:13px;color:var(--mut)}
+.wp{background:var(--card);border:1px solid var(--bd);border-radius:14px;margin-bottom:8px;overflow:hidden}.wp>button{display:block;width:100%;border:0;background:none;text-align:start;padding:12px;color:var(--tx);font-weight:400;white-space:normal}
+.wp .h,.wp .s{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.wp .h b{font-size:16px;font-weight:800}.wp .h i{font-style:normal;font-weight:800;font-size:17px;color:var(--ac);white-space:nowrap}.wp .s{font-size:13px;color:var(--mut);margin-top:4px}
+.wtag{display:inline-block;border-radius:99px;padding:1px 9px;font-weight:700;font-size:12px;background:var(--hl);color:var(--ac)}.wtag.p1{background:#7c3aed26;color:#6d28d9}:root[data-theme="dark"] .wtag.p1{color:#c4b5fd}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wtag.p1{color:#c4b5fd}}
+.wpb{padding:0 12px 12px;animation:wsin .2s ease-out}@keyframes wsin{from{opacity:0;transform:translateY(-6px)}}.wpb table{width:100%}.wpb td,.wpb th{font-size:14px;padding:7px 2px}.wpb .ok{color:var(--ok);font-weight:700;font-size:13px;margin:8px 0}
+.wch{display:flex;gap:7px;overflow-x:auto;margin:10px 0 0}.wch button{flex:none;border-radius:999px;font-size:14px;min-height:40px;padding:6px 14px}.wch button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.whero{border-radius:18px;padding:16px;background:linear-gradient(135deg,#dbeafe,#ede9fe);color:#12336b}.whero .n{font-size:42px;font-weight:800;line-height:1.15}.whero .n small{font-size:18px}.whero .l{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:#3f4a63}.whero .l button{min-height:36px;padding:2px 14px;font-size:18px;background:rgba(255,255,255,.7);border:0;color:#12336b}.whero .l button:disabled{opacity:.3}
+.whero .t{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;text-align:center}.whero .t div{background:rgba(255,255,255,.7);border-radius:12px;padding:8px 2px;font-size:12px;color:#3f4a63}.whero .t b{display:block;font-size:20px;font-weight:800;color:#12336b}
+.wbars{display:flex;align-items:flex-end;gap:7px;height:158px;overflow-x:auto;padding-top:4px}.wbars div{flex:1 0 34px;text-align:center;font-size:11px;color:var(--mut)}.wbars b{font-size:11px;color:var(--tx)}.wbars i{display:block;border-radius:7px 7px 3px 3px;background:linear-gradient(#4f9bf0,#1565c0);margin:3px 0 5px;transform-origin:bottom;animation:wup .6s cubic-bezier(.2,.8,.2,1) backwards}@keyframes wup{from{transform:scaleY(0)}}
+.whb{display:flex;align-items:center;gap:8px;margin:9px 0;font-size:14px}.whb span{width:104px;flex:none;font-weight:700}.whb p{flex:1;margin:0;background:var(--bg);border-radius:99px;height:14px;overflow:hidden}.whb i{display:block;height:14px;border-radius:99px;background:linear-gradient(to left,#1565c0,#6aa9f0);transform-origin:right;animation:wgo .7s cubic-bezier(.2,.8,.2,1) backwards}@keyframes wgo{from{transform:scaleX(0)}}.whb b{flex:none;width:76px;text-align:left;font-size:13px;font-weight:800}
+.wcmd{background:#0f172a;color:#e2e8f0;border-radius:14px;padding:14px;font:14px/1.7 Tajawal,system-ui,sans-serif;white-space:pre-wrap;margin:0;user-select:text;-webkit-user-select:text}
+@media(prefers-reduced-motion:reduce){.wbars i,.whb i,.wpb{animation:none}}
 #whm{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:15;display:flex;align-items:flex-end;justify-content:center}#whm[hidden]{display:none}
 #whmb{background:var(--card);border-radius:18px 18px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom,0px));width:100%;max-width:640px;max-height:88vh;overflow:auto;display:grid;gap:10px}
 #whmb h3{margin:0;font-size:18px}#whmb .h i{font-style:normal;color:var(--ac)}#whmb>button{white-space:normal}
@@ -206,13 +228,25 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
   <div class="brand"><b>شركة الغوطة</b><span>JO TEX Scan</span></div>
   <div class="chip empty" id="cchip">بدون عميل</div>
   <div class="tbtn"><button id="th" title="ليلي / نهاري">☀️</button><button id="gear" type="button" title="الإعدادات" aria-label="الإعدادات">⚙️</button></div>
-  <nav class="whnav" id="whnav" hidden><button type="button" data-p="out">📤 صادر</button><button type="button" data-p="ret" class="ret">↩ مرتجع</button><button type="button" data-p="in">📥 وارد</button><button type="button" data-p="bal">📊 الرصيد</button></nav>
+  <nav class="whnav" id="whnav" hidden><button type="button" data-p="out">📤 صادر</button><button type="button" data-p="ret" class="ret">↩ مرتجع</button><button type="button" data-p="bal">📊 الرصيد</button><button type="button" data-p="in">📥 وارد</button></nav>
   <div class="whs" id="whs" hidden></div>
   <nav class="tabs" id="tabs"></nav>
 </header>
 
 <section class="whpg" id="p_in" hidden>
-  <h2>📥 وارد بالإجمالي</h2>
+  <div class="card wlock" id="wl" hidden></div>
+  <div id="ws" hidden>
+  <nav class="wsub" id="wsub"><button type="button" data-s="new">إذن جديد</button><button type="button" data-s="list">الاستلامات</button><button type="button" data-s="dash">اللوحة</button><button type="button" data-s="col">رصيد لون</button></nav>
+  <div id="ws_new" hidden></div>
+  <div id="ws_list" hidden>
+    <div id="wp_t"></div>
+    <input id="wp_q" autocomplete="off" enterkeyhint="search" placeholder="🔎 ابحث برقم الإذن أو اللون" style="font-size:17px">
+    <div class="wch" id="wp_c"></div>
+    <div id="wp_l"></div>
+  </div>
+  <div id="ws_dash" hidden></div>
+  <div id="ws_col">
+  <h2 id="ws_colh">📥 وارد بالإجمالي</h2>
   <div class="card whin">
     <div class="whw" data-whw></div>
     <label>كود اللون أو اسمه<input id="wi_c" autocomplete="off" enterkeyhint="next" placeholder="مثلاً 3650 أو كشمير"></label>
@@ -226,6 +260,8 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
   </div>
   <h2>آخر اللي دخل</h2>
   <div class="card wrap whlog"><table><tbody id="wi_log"></tbody></table></div>
+  </div>
+  </div>
 </section>
 
 <section class="whpg" id="p_bal" hidden>
@@ -312,8 +348,9 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
     <div class="hint" id="wh_st"></div>
     <div class="row"><label class="chk"><input type="checkbox" id="wh_f_out"> صادر: كل توب بينسحب فوراً</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="wh_f_ret"> صفحة المرتجع</label></div>
-    <div class="row"><label class="chk"><input type="checkbox" id="wh_f_in"> صفحة الوارد</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="wh_f_bal"> صفحة الرصيد</label></div>
+    <div class="row" id="wh_f_inr"><label class="chk"><input type="checkbox" id="wh_f_in"> صفحة الوارد</label></div>
+    <div class="row" id="wh_bior"><label class="chk"><input type="checkbox" id="wh_bio"> الوارد بيفتح بالبصمة</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="wh_low"> تنبيه أصفر للون اللي صار قليل</label></div>
     <label id="wh_lowr">بيصفرّ إذا نزل تحت (كغ)<input id="wh_lowkg" inputmode="decimal" enterkeyhint="done" autocomplete="off"></label>
     <div id="wh_bad"></div>
@@ -413,10 +450,10 @@ $("setb").addEventListener("click",function(e){if(e.target===this)setShut()});
   b.addEventListener("touchend",end);b.addEventListener("touchcancel",end)})();
 $("kb").onclick=function(){sc.inputMode=sc.inputMode==="none"?"numeric":"none";sc.blur();sc.focus()};
 
-function copy(t,m){
-  var done=function(){$("msg").textContent=m};
+function copy(t,m,cb){
+  var done=function(){$("msg").textContent=m;if(cb)cb(true)};
   try{navigator.clipboard.writeText(t).then(done,fb)}catch(e){fb()}
-  function fb(){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");done()}catch(e){$("msg").textContent="تعذّر النسخ"}a.remove()}
+  function fb(){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");done()}catch(e){$("msg").textContent="تعذّر النسخ";if(cb)cb(false)}a.remove()}
 }
 $("cs").onclick=function(){copy(groups().map(function(x){return [x.c,colorOf(x.c),x.n,x.w.toFixed(3)].join("\t")}).join("\n"),"اننسخ الملخص، الصقه بالإكسل")};
 $("ca").onclick=function(){var q=seqs();copy(scans.map(function(s,i){return [s.b,s.c,colorOf(s.c),s.w.toFixed(3),q[i]].join("\t")}).join("\n"),"اننسخت كل المسحات")};
@@ -766,11 +803,11 @@ swipe($("tabs"),".tab:not(.add)","y",function(r){
 var WH_URL="https://script.google.com/macros/s/AKfycbzT_R6b6lxueJKPTNvv4zkWI0B42-67B6GHYLynij75BEWzzcVy_jNPgFH7wNjNse6TEg/exec";/* the script's address, once it is deployed; the password is typed on each phone and never kept here */
 var WH_KEY="rolls_wh",WH_BAL="rolls_wh_bal",WH_DEMO="rolls_wh_demo";
 var wh=(function(){var d={},b={},o;try{d=JSON.parse(localStorage.getItem(WH_KEY)||"{}")||{};b=JSON.parse(localStorage.getItem(WH_BAL)||"{}")||{}}catch(e){}
-  var f=d.f||{};o={on:!!d.on,url:d.url||"",pin:d.pin||"",who:d.who||"",w:+d.w||0,dev:d.dev||whRnd(5),key:d.key||whRnd(24),ask:d.ask||null,bad:d.bad||[],names:[[1,"مخزن"],[2,"محل"]],f:{out:f.out!==false,ret:f.ret!==false,in:f.in!==false,bal:f.bal!==false},low:{on:!d.low||d.low.on!==false,kg:d.low&&+d.low.kg>0&&(d.low.v===2||[200,100].indexOf(+d.low.kg)<0)?+d.low.kg:70,v:2}};
+  var f=d.f||{};o={on:!!d.on,url:d.url||"",pin:d.pin||"",who:d.who||"",w:+d.w||0,dev:d.dev||whRnd(5),key:d.key||whRnd(24),ask:d.ask||null,can:typeof d.can==="number"?d.can:null,bio:d.bio!==false,bad:d.bad||[],names:[[1,"مخزن"],[2,"محل"]],f:{out:f.out!==false,ret:f.ret!==false,in:f.in!==false,bal:f.bal!==false},low:{on:!d.low||d.low.on!==false,kg:d.low&&+d.low.kg>0&&(d.low.v===2||[200,100].indexOf(+d.low.kg)<0)?+d.low.kg:70,v:2}};
   o.bal=b.bal||{};if(o.w!==2)o.w=1;o.t=+b.t||0;return o})();
 var whPage="out",whs={busy:false,again:false,timer:0,fail:0,err:"",want:null,log:[],one:null,seq:0,filt:"all",c:0};
 function whRnd(n){var a=new Uint8Array(n),s="";try{crypto.getRandomValues(a)}catch(e){for(var i=0;i<n;i++)a[i]=Math.random()*256}for(var j=0;j<n;j++)s+=(a[j]%36).toString(36);return s}
-function whSave(){try{localStorage.setItem(WH_KEY,JSON.stringify({on:wh.on,url:wh.url,pin:wh.pin,who:wh.who,w:wh.w,dev:wh.dev,key:wh.key,ask:wh.ask,bad:wh.bad,f:wh.f,low:wh.low}));localStorage.setItem(WH_BAL,JSON.stringify({bal:wh.bal,t:wh.t}))}catch(e){}}
+function whSave(){try{localStorage.setItem(WH_KEY,JSON.stringify({on:wh.on,url:wh.url,pin:wh.pin,who:wh.who,w:wh.w,dev:wh.dev,key:wh.key,ask:wh.ask,can:wh.can,bio:wh.bio,bad:wh.bad,f:wh.f,low:wh.low}));localStorage.setItem(WH_BAL,JSON.stringify({bal:wh.bal,t:wh.t}))}catch(e){}}
 function whUrl(){return wh.url==="demo"?"demo":wh.url||WH_URL}
 function whName(w){for(var i=0;i<wh.names.length;i++)if(wh.names[i][0]===+w)return wh.names[i][1];return "مخزن"}
 var WHL={1:"📦 مخزن",2:"🏪 محل"};/* the same words the order has always kept in its place (loc) */
@@ -817,7 +854,7 @@ function whPost(body,to){
 /* the model, so that he can tell two phones apart in his list */
 var whPh=(function(){var u=navigator.userAgent||"",m=/iPhone|iPad/.exec(u)||/Android [^;)]*; ([^;)]+?)(?: Build|\)|;)/.exec(u)||/Windows|Macintosh|Linux/.exec(u);m=m?m[1]||m[0]:"";return m==="K"?"Android":m})();
 try{navigator.userAgentData.getHighEntropyValues(["model"]).then(function(x){if(x.model)whPh=x.model},function(){})}catch(e){}
-function whBody(ops){return {pin:wh.pin,who:wh.who,dev:wh.dev,key:wh.key,ph:whPh,now:Date.now(),ops:ops,log:whs.want}}
+function whBody(ops){return {pin:wh.pin,who:wh.who,dev:wh.dev,key:wh.key,ph:whPh,now:Date.now(),ops:ops,log:whs.want,prm:whPage==="in"&&wsCan()&&!wsLocked()?wp.sig:undefined}}
 function whSync(){
   if(whs.busy){whs.again=true;return}
   if(!whUrl()||!(wh.pin||whUrl()==="demo")||!(wh.on||whQ.length||whs.chk))return;
@@ -837,7 +874,7 @@ function whTake(r,want,batch){
   (r.bad||[]).forEach(function(x){q[x[0]]=1;batch.forEach(function(o){if(o.q===x[0])wh.bad.push({op:o,err:x[1]})})});
   whDrop(q);wh.bal=r.bal||{};wh.t=Date.now();whs.warn=r.warn||[];
   if(r.log&&want){if(want.c)whs.one={c:want.c,l:r.log};else whs.log=r.log;if(whs.want===want)whs.want=null}
-  whSave();
+  wsTake(r,q,batch);whSave();
 }
 
 /* trying it without the sheet: a small copy of the script's rules, kept on this phone only */
@@ -845,13 +882,13 @@ function whDemo(b){
   var L=[];try{L=JSON.parse(localStorage.getItem(WH_DEMO)||"[]")}catch(e){}
   function by(i){for(var k=0;k<L.length;k++)if(L[k].id===i)return L[k];return null}
   var done=b.ops.map(function(o){
-    if(o.op==="add"){if(!by(o.id))L.push({id:o.id,t:o.t,at:o.at,c:o.c,w:o.w,n:o.n,g:o.g,k:o.k||"",who:o.who||"",note:o.note||"",off:0})}
+    if(o.op==="add"){if(!by(o.id))L.push({id:o.id,t:o.t,at:o.at,c:o.c,w:o.w,n:o.n,g:o.g,k:o.k||"",who:o.who||"",note:o.note||"",off:0,col:o.col,dy:o.dy,pn:o.pn,ms:o.ms,raw:o.raw,pap:o.pap})}
     else o.ids.forEach(function(i){var m=by(i);if(!m)return;if(o.op==="void")m.off=1;else if(o.op==="back")m.off=0;else{if(o.w)m.w=o.w;if(o.k!==undefined)m.k=o.k}});return o.q});
   try{localStorage.setItem(WH_DEMO,JSON.stringify(L))}catch(e){}
   var B={},s=function(t){return Math.floor(t/1000)};
   L.forEach(function(m){if(m.off||m.t!=="set")return;var x=(B[m.c]=B[m.c]||{})[m.w];if(!x||m.at>=x[0])B[m.c][m.w]=[m.at,m.n,m.g]});
   L.forEach(function(m){if(m.off||m.t==="set")return;B[m.c]=B[m.c]||{};var x=B[m.c][m.w]=B[m.c][m.w]||[0,0,0],d=m.t==="out"?-1:1;if(!x[0]){var i=d<0?2:1;x[i]+=m.n;x[i+2]=(x[i+2]||0)+m.g}else if(s(m.at)>=s(x[0])){x[1]+=d*m.n;x[2]+=d*m.g}});
-  var q=b.log;return {ok:true,bal:B,done:done,bad:[],warn:[],log:q?L.filter(function(m){return (!q.c||m.c===q.c)&&(!q.t||m.t==="in"||m.t==="set")}).sort(function(x,y){return y.at-x.at}).slice(0,q.lim):null};
+  var q=b.log;return {ok:true,can:2,prm:b.prm?{s:"-",l:L.filter(function(m){return !m.off&&m.t==="in"&&m.pn!==undefined})}:null,bal:B,done:done,bad:[],warn:[],log:q?L.filter(function(m){return (!q.c||m.c===q.c)&&(!q.t||m.t==="in"||m.t==="set")}).sort(function(x,y){return y.at-x.at}).slice(0,q.lim):null};
 }
 
 /* the scanner's orders: an order takes rolls out (صادر), brings them back (مرتجع) or only counts (none) */
@@ -905,7 +942,7 @@ function whFlip(){
   return true;
 }
 /* a barcode from a Bluetooth scanner while another page is open only looks the colour up */
-function whOther(v){if(!wh.on||whPage==="out"||whPage==="ret")return false;if(v.length===13){v=String(parseInt(v.substr(1,6),10));if(whPage==="in"){$("wi_c").value=v;wiCode()}else{$("wb_q").value=v;wbDraw()}}return true}
+function whOther(v){if(!wh.on||whPage==="out"||whPage==="ret")return false;if(v.length===13){v=String(parseInt(v.substr(1,6),10));if(whPage==="in")wsScan(v);else{$("wb_q").value=v;wbDraw()}}return true}
 function whGone(o,go){
   var l=whLive(o);if(!l.length){go(false);return}
   var ret=l[0].xt==="ret";
@@ -934,10 +971,10 @@ function whShow(keep){
   var on=wh.on,o=curOrder();
   if(!on)whPage="out";
   else if(!keep&&(whPage==="out"||whPage==="ret")){var p=o&&o.mv==="ret"&&wh.f.ret?"ret":"out";if(p!==whPage){whPage=p;renderTabs()}}
-  if(whPage==="in"&&!wh.f.in||whPage==="bal"&&!wh.f.bal)whPage="out";
+  if(whPage==="in"&&(!wh.f.in||wsCan()===0)||whPage==="bal"&&!wh.f.bal)whPage="out";
   var sc=whPage==="out"||whPage==="ret";
   $("whnav").hidden=!on;$("whs").hidden=!on;$("p_scan").hidden=!sc;$("p_in").hidden=whPage!=="in";$("p_bal").hidden=whPage!=="bal";$("tabs").style.display=sc?"":"none";$("cchip").style.display=sc?"":"none";
-  $("whnav").querySelectorAll("button").forEach(function(b){var k=b.getAttribute("data-p");b.style.display=k==="out"||wh.f[k]?"":"none";b.classList.toggle("on",k===whPage)});
+  $("whnav").querySelectorAll("button").forEach(function(b){var k=b.getAttribute("data-p");b.style.display=k==="out"||wh.f[k]&&(k!=="in"||wsCan()!==0)?"":"none";b.classList.toggle("on",k===whPage)});
   $("whmv").style.display=whPage==="ret"||!wh.f.out?"none":"";
   if(o)$("whmv").value=whType(o)?"out":"none";
   /* an order that moves stock always has a place; one with no place yet takes that of its rolls, or مخزن */
@@ -947,7 +984,7 @@ function whShow(keep){
   document.querySelectorAll("[data-whw]").forEach(function(d){d.innerHTML=wh.names.map(function(n){return '<button type="button" data-w="'+n[0]+'" class="whp'+n[0]+(n[0]===wh.w?" on":"")+'">'+WHL[n[0]]+"</button>"}).join("")});
   whUI();whDraw();
 }
-function whDraw(){whStat();whTint();if(whPage==="in"){wiInfo();wiLog()}if(whPage==="bal")wbDraw();if(!$("whm").hidden&&whs.c)whCode(whs.c,true);whBad()}
+function whDraw(){whStat();whTint();if(whPage==="in"){wiInfo();wiLog();wsDraw()}if(whPage==="bal")wbDraw();if(!$("whm").hidden&&whs.c)whCode(whs.c,true);whBad()}
 function whStat(){
   if(whPage==="out"||whPage==="ret")whMix();
   var n=0;whQ.forEach(function(x){n+=x.op.ids?x.op.ids.length:1});var E={net:"بانتظار النت",pin:"كلمة السر غلط",setpass:"كلمة السر مش محطوطة بالكود، أو أقصر من 6",locked:"محاولات غلط كتير، بيرجع بعد 5 دقايق",busy:"الجدول مشغول، عم جرّب",wait:"⏳ ناطر موافقة صاحب الجدول",who:"اكتب اسمك بالإعدادات، تحت «المخزن»",old:"نسخة قديمة، سكّر الصفحة وافتحها"};
@@ -1010,7 +1047,7 @@ $("wb_q").addEventListener("input",function(){var v=dg(this.value).replace(/\s/g
 $("wb_f").addEventListener("click",function(e){var b=e.target.closest("button");if(b){whs.filt=b.getAttribute("data-f");wbDraw()}});
 $("wb_l").addEventListener("click",function(e){var b=e.target.closest("button[data-c]");if(b)whCode(+b.getAttribute("data-c"))});
 var WHT={set:"رصيد أول",in:"وارد",out:"صادر",ret:"مرتجع"};
-function whRow(m,wait){return '<tr class="'+(m.off?"off":"")+'"><td>'+(m.t==="out"?"سحب ":m.t==="set"?"":"زيادة ")+whKg(m.g)+" كغ<br>"+whN(m.n)+" توب</td><td><b>"+m.c+"</b> "+esc(colorOf(m.c))+"<small>"+WHT[m.t]+" · "+esc(whName(m.w))+(m.k?" · "+esc(m.k):"")+(m.note?" · "+esc(m.note):"")+"</small></td><td><small>"+(wait?"⏳ ":"")+whTime(m.at)+(m.who?"<br>"+esc(m.who):"")+'</small></td><td><button type="button" class="x" data-id="'+esc(m.id)+'" style="color:'+(m.off?"var(--ac)":"var(--er)")+'">'+(m.off?"رجّعها":"إلغاء")+"</button></td></tr>"}
+function whRow(m,wait){return '<tr class="'+(m.off?"off":"")+'"><td>'+(m.t==="out"?"سحب ":m.t==="set"?"":"زيادة ")+whKg(m.g)+" كغ<br>"+whN(m.n)+" توب</td><td><b>"+m.c+"</b> "+esc(colorOf(m.c))+"<small>"+WHT[m.t]+" · "+esc(whName(m.w))+(m.k?" · "+esc(m.k):"")+(m.note?" · "+esc(m.note):"")+"</small></td><td><small>"+(wait?"⏳ ":"")+whTime(m.at)+(m.who?"<br>"+esc(m.who):"")+'</small></td><td>'+((m.t==="in"||m.t==="set")&&!wsRec()?"":'<button type="button" class="x" data-id="'+esc(m.id)+'" style="color:'+(m.off?"var(--ac)":"var(--er)")+'">'+(m.off?"رجّعها":"إلغاء")+"</button>")+"</td></tr>"}
 /* the sheet's list of movements plus the ones still waiting here */
 function whRows(l,ok){
   var off={},w=[],h={};whQ.forEach(function(x){var o=x.op;if(o.op==="add"&&ok(o)){w.unshift(o);h[o.id]=1}else if(o.op==="void"||o.op==="back")o.ids.forEach(function(i){off[i]=o.op==="void"?1:0})});
@@ -1024,10 +1061,10 @@ function whCode(c,again){
   if(!again){whs.one=null;whs.want={c:c,lim:30};whSync()}
   var b=whEff(),h=whRows(whs.one&&whs.one.c===c?whs.one.l:[],function(o){return o.c===c});
   $("whmb").innerHTML='<div class="whc bare'+(whLow(b,c)?" low":"")+'">'+whHead(b,c)+whCells(b,c)+"</div>"
-    +(wh.f.in?'<button type="button" class="p" id="whm_in">📥 دخّل رصيده أو زيد وارد</button>':"")
+    +(wh.f.in&&wsRec()?'<button type="button" class="p" id="whm_in">📥 دخّل رصيده أو زيد وارد</button>':"")
     +'<div class="wrap whlog"><table><tbody>'+(h||'<tr><td class="hint">'+(whs.one?"ما في حركات بعد":"عم يجيب الحركات...")+"</td></tr>")+'</tbody></table></div><button type="button" id="whm_x">إغلاق</button>';
   $("whm_x").onclick=function(){whs.c=0;$("whm").hidden=true};
-  if($("whm_in"))$("whm_in").onclick=function(){whs.c=0;$("whm").hidden=true;$("wi_c").value=c;whGo("in");wiCode();$("wi_n").focus()};
+  if($("whm_in"))$("whm_in").onclick=function(){whs.c=0;$("whm").hidden=true;$("wi_c").value=c;wp.tab="col";whGo("in");wiCode();if(!wsLocked())$("wi_n").focus()};
   $("whm").hidden=false;
 }
 
@@ -1074,8 +1111,268 @@ $("wi_s").addEventListener("click",function(e){var b=e.target.closest("button");
 $("wi_set").onclick=function(){wiSave("set")};$("wi_add").onclick=function(){wiSave("in")};
 function wiLog(){$("wi_log").innerHTML=whRows(whs.log,function(o){return o.t==="set"||o.t==="in"})||'<tr><td class="hint">لسا ما دخل شي</td></tr>'}
 
+/* ===== وارد: the dyehouse permits. Each colour of a permit is one وارد movement (same queue, same undo) that also carries the permit's own fields, so the balance needs nothing new.
+   Who sees it is decided by the sheet (column الوارد in الموبايلات) and enforced by the script; the fingerprint only keeps the page shut on a phone that is already allowed ===== */
+var PRM_KEY="rolls_wh_prm",PF_KEY="rolls_wh_pf",BIO_KEY="rolls_wh_bio",DYE=["الاقتصادية","دلتا"];
+var wp=(function(){var o={gone:{},tab:"",open:false,auth:false,q:"",dy:"",id:"",mon:0,cap:40,l:[],sig:"-",dash:"",none:false};try{var d=JSON.parse(localStorage.getItem(PRM_KEY)||"{}");if(d&&d.l){o.l=d.l;o.sig=d.s||"-"}}catch(e){}return o})();
+/* null = the script he has now knows nothing of permits, 0 hidden, 1 looks only, 2 records */
+function wsCan(){return whUrl()==="demo"?2:typeof wh.can==="number"?wh.can:null}
+function wsRec(){var c=wsCan();return c===null||c===2}
+function wsLocked(){return !!wsCan()&&wh.bio&&!wp.open}
+function wsDay(t){var d=new Date(t),p=function(n){return (n<10?"0":"")+n};return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}
+function wsKg(g){return String(Math.round(g)/1000)}/* for the copied text: no thousands mark, nothing rounded */
+var WDN=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"],WMN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+function wsSum(l,k){return l.reduce(function(a,x){return a+(x[k]||0)},0)}
+
+/* a number, or a plain sum like 250+250. null = empty, NaN = not understood */
+function wsNum(s){
+  s=dg(s||"").replace(/[٫,]/g,".").replace(/\s/g,"");if(!s)return null;
+  if(!/^\d+(\.\d+)?(\+\d+(\.\d+)?)*$/.test(s))return NaN;
+  return s.split("+").reduce(function(a,x){return a+ +x},0);
+}
+
+/* every permit: the sheet's list plus what is still waiting on this phone */
+function prmAll(){
+  var m={},off={},g={},out=[];
+  wp.l.forEach(function(r){m[r.id]=r});
+  whQ.forEach(function(x){var o=x.op;
+    if(o.op==="add"&&o.pn!==undefined){var r={};for(var k in o)r[k]=o[k];r.wait=1;m[o.id]=r}
+    else if(o.op==="void"||o.op==="back")o.ids.forEach(function(i){off[i]=o.op==="void"})});
+  for(var i in wp.gone)if(!(i in off))off[i]=wp.gone[i];
+  Object.keys(m).forEach(function(i){if(off[i])return;var r=m[i],u=/^(w-p[a-z0-9-]+)-(\d+)$/.exec(i),k=u?u[1]:[r.dy,r.pn,wsDay(r.at),r.w].join("|");
+    if(!g[k]){g[k]={k:k,at:r.at,dy:r.dy||"",pn:r.pn||"",ms:r.ms||"",note:r.note||"",w:r.w,who:r.who||"",rows:[]};out.push(g[k])}
+    r.i=u?+u[2]:0;if(r.wait)g[k].wait=1;g[k].rows.push(r)});
+  out.forEach(function(p){p.rows.sort(function(a,b){return a.i-b.i});p.g=wsSum(p.rows,"g");p.n=wsSum(p.rows,"n");p.day=wsDay(p.at)});
+  return out.sort(function(a,b){return b.at-a.at||(a.k<b.k?1:-1)});
+}
+function prmDyes(l){var h={},a=DYE.slice();l.forEach(function(p){h[p.dy]=(h[p.dy]||0)+1;if(p.dy&&a.indexOf(p.dy)<0)a.push(p.dy)});return [a,h]}
+/* the answer with the list replaces ours. An answer without it (the page was left meanwhile): what it accepted is put into our copy, and the next one is asked for whole */
+function wsTake(r,q,batch){
+  if(whUrl()!=="demo"||"can" in r){var c=typeof r.can==="number"?r.can:null;if(c!==wh.can){wh.can=c;if(!c)wsWipe();setTimeout(function(){whShow(true);renderTabs()},0)}}
+  var p=r.prm,mine=batch.filter(function(o){return q[o.q]&&!(r.bad||[]).some(function(x){return x[0]===o.q})&&(o.pn!==undefined||o.ids)});
+  if(p&&p.l){wp.l=p.l;wp.sig=p.s;wp.gone={}}
+  else if(mine.length&&wh.can!==0){mine.forEach(function(o){if(o.op==="add")wp.l.push(o);else if(o.op!=="edit")o.ids.forEach(function(i){wp.gone[i]=o.op==="void"})});wp.sig="-"}
+  else return;
+  try{localStorage.setItem(PRM_KEY,JSON.stringify({s:wp.sig,l:wp.l.filter(function(x){return !wp.gone[x.id]})}))}catch(e){try{localStorage.removeItem(PRM_KEY)}catch(x){}}
+}
+function wsWipe(){wp.l=[];wp.sig="-";wp.gone={};wp.open=false;wp.q=wp.dy=wp.id=wp.dash="";$("wp_q").value="";pf=pfNew();[PRM_KEY,PF_KEY,BIO_KEY].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});["ws_new","wp_t","wp_c","wp_l","ws_dash"].forEach(function(i){$(i).innerHTML=""})}
+
+/* the lock. In the browser it is the phone's own check (WebAuthn); in the app it needs the native prompt of the next build (NativeScan.bio) */
+function wsB64(b){return btoa(String.fromCharCode.apply(null,new Uint8Array(b)))}
+function wsUn64(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+function wsRand(n){return crypto.getRandomValues(new Uint8Array(n))}
+var wsBioCb=null;window.__nativeBio=function(r){var f=wsBioCb;wsBioCb=null;try{r=typeof r==="string"?JSON.parse(r):r||{}}catch(e){r={}}if(f)f(r.ok?"ok":r.error||"no")};
+function wsAuth(done){/* ok, none = no fingerprint or lock on this phone, old = the app needs its new version, no = refused */
+  if(IS_APP){if(!(NS&&NS.bio)){done("old");return}wsBioCb=done;try{NS.bio("افتح الوارد ببصمتك")}catch(e){wsBioCb=null;done("old")}return}
+  if(!window.PublicKeyCredential||!navigator.credentials){done("none");return}
+  var id="";try{id=localStorage.getItem(BIO_KEY)||""}catch(e){}
+  var ok=function(c){done(c?"ok":"no")},no=function(){done("no")};
+  var make=function(){return navigator.credentials.create({publicKey:{challenge:wsRand(32),rp:{name:"JO TEX Scan"},user:{id:wsRand(16),name:wh.who||"JO TEX",displayName:wh.who||"JO TEX"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},timeout:60000,attestation:"none"}}).then(function(c){if(c)try{localStorage.setItem(BIO_KEY,wsB64(c.rawId))}catch(e){}return c})};
+  PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(function(y){
+    if(!y){done("none");return}
+    if(!id||wp.fail>1){wp.fail=0;make().then(ok,no);return}
+    navigator.credentials.get({publicKey:{challenge:wsRand(32),allowCredentials:[{type:"public-key",id:wsUn64(id),transports:["internal"]}],userVerification:"required",timeout:60000}}).then(function(c){var a=c&&c.response&&c.response.authenticatorData?new Uint8Array(c.response.authenticatorData):null;ok(a&&(a[32]&4))},no);
+  }).catch(no);
+}
+function wsOpen(){
+  if(wp.auth)return;wp.auth=true;
+  wsAuth(function(r){wp.auth=false;wp.none=r==="none"||r==="old"?r:false;wp.fail=r==="ok"?0:(wp.fail||0)+1;if(r==="ok"){wp.open=true;whShow(true);whSync()}else wsLock()});
+}
+function wsLock(){
+  var n=wp.none,T=n==="old"?["📲","البصمة بدها نسخة التطبيق الجديدة","لحد ما تنزل، افتح الوارد من رابط السكنر بالمتصفح."]:n?["👆","ما في بصمة على هالموبايل","ضيف بصمة من إعدادات الموبايل، وارجع افتح الوارد."]:["🔒","الوارد مقفول",wp.fail?"ما فتح. جرّب مرة تانية.":"حط بصمتك ليفتح. بيرجع يتسكّر لحاله لما تطلع من السكنر."];
+  $("wl").innerHTML='<div class="e">'+T[0]+"</div><b>"+T[1]+"</b><p>"+T[2]+'</p><button type="button" class="p" id="wl_go">'+(n?"جرّب مرة تانية":"👆 افتح ببصمتك")+"</button>"+(whUrl()==="demo"?'<button type="button" id="wl_skip">افتحه بدون بصمة (بالتجربة بس)</button>':"");
+}
+$("wl").addEventListener("click",function(e){if(e.target.id==="wl_go")wsOpen();if(e.target.id==="wl_skip"&&whUrl()==="demo"){wp.open=true;whShow(true);whSync()}});
+document.addEventListener("visibilitychange",function(){if(document.hidden&&wp.open&&!wp.auth){wp.open=false;if(whPage==="in"&&wsCan()){if(!$("whm").hidden){$("whm").hidden=true;whs.c=0}whShow(true)}}});
+
+/* which tab */
+function wsTab(){var c=wsCan();if(c===null)return "col";if(c===1)return wp.tab==="dash"?"dash":"list";return wp.tab||"new"}
+function wsGo(t){wp.tab=t;wp.dash="";wsDraw();window.scrollTo&&window.scrollTo(0,0);whSync()}
+$("wsub").addEventListener("click",function(e){var b=e.target.closest("button");if(b)wsGo(b.getAttribute("data-s"))});
+function wsDraw(){
+  if(whPage!=="in")return;var c=wsCan(),L=c===0||wsLocked(),t=wsTab();
+  $("wl").hidden=!L;$("ws").hidden=L;if(L){if(!wp.auth)wsLock();["ws_new","wp_t","wp_c","wp_l","ws_dash"].forEach(function(i){$(i).innerHTML=""});wp.dash="";return}
+  $("wsub").hidden=c===null;$("ws_colh").hidden=c!==null;
+  $("wsub").querySelectorAll("button").forEach(function(b){var k=b.getAttribute("data-s");b.style.display=c===1&&(k==="new"||k==="col")?"none":"";b.classList.toggle("on",k===t)});
+  ["new","list","dash","col"].forEach(function(k){$("ws_"+k).hidden=k!==t});
+  if(t==="new"){if(!$("ws_new").firstChild)pfDraw();else pfLive()}
+  if(t==="list")wpDraw();if(t==="dash")wdDraw();
+}
+
+/* a new permit */
+function pfRow(){return {c:"",raw:"",n:"",g:"",pap:""}}
+function pfNew(p){return {dy:p?p.dy:DYE[0],o:p?p.o:"",pn:"",date:wsDay(Date.now()),w:1,ms:"",note:"",rows:[pfRow()],edit:null}}
+var pf=(function(){try{var d=JSON.parse(localStorage.getItem(PF_KEY)||"null");if(d&&d.rows&&d.rows.length)return d}catch(e){}return pfNew()})();
+function pfDirty(){return !!(pf.edit||pf.pn||pf.ms||pf.note||pf.rows.some(function(r){return r.c||r.raw||r.n||r.g||r.pap}))}
+function pfKeep(){try{if(pfDirty())localStorage.setItem(PF_KEY,JSON.stringify(pf));else localStorage.removeItem(PF_KEY)}catch(e){}}
+function pfCode(v){v=dg(v).trim();if(/^\d{13}$/.test(v))v=String(parseInt(v.substr(1,6),10));return /^\d{1,6}$/.test(v)&&+v>0?+v:0}
+function pfDye(){return (pf.dy==="+"?pf.o:pf.dy).trim()}
+function pfAt(){var t=wsDay(Date.now());if(pf.edit&&pf.edit.day===pf.date)return pf.edit.at;if(pf.date===t)return Date.now();var d=pf.date.split("-");return new Date(+d[0],d[1]-1,+d[2],23,59,59).getTime()}
+function pfDraw(){
+  if(!pfDirty())pf.date=wsDay(Date.now());
+  var D=prmDyes(wp.l.length?prmAll():[])[0],h;if(pf.dy!=="+"&&D.indexOf(pf.dy)<0)D.push(pf.dy);
+  h=(pf.edit?'<div class="hint warn">عم تعدّل إذن '+esc(pf.edit.pn)+". الأرقام القديمة بتنشال من الرصيد وبتنحط الجديدة.</div>":"")+"<h2>رأس الإذن</h2><div class=\"card\"><div class=\"wf2\">"
+   +'<label>المصبغة<select data-f="dy">'+D.map(function(x){return "<option"+(x===pf.dy?" selected":"")+">"+esc(x)+"</option>"}).join("")+'<option value="+"'+(pf.dy==="+"?" selected":"")+">غيرها...</option></select></label>"
+   +'<label>رقم الإذن<input data-f="pn" inputmode="numeric" autocomplete="off" enterkeyhint="next" value="'+esc(pf.pn)+'"></label>'
+   +(pf.dy==="+"?'<label style="grid-column:1/-1">اسم المصبغة<input data-f="o" autocomplete="off" value="'+esc(pf.o)+'"></label>':"")
+   +'<label>التاريخ<input data-f="date" type="date" max="'+wsDay(Date.now())+'" value="'+esc(pf.date)+'"></label>'
+   +'<label>وين دخل<select data-f="w"><option value="1"'+(pf.w===1?" selected":"")+">📦 مخزن</option><option value=\"2\""+(pf.w===2?" selected":"")+">🏪 محل</option></select></label>"
+   +'<label>رقم الرسالة<input data-f="ms" inputmode="numeric" autocomplete="off" enterkeyhint="next" value="'+esc(pf.ms)+'"></label>'
+   +'<label>ملاحظة<input data-f="note" autocomplete="off" enterkeyhint="next" value="'+esc(pf.note)+'"></label></div></div><h2>الألوان</h2><div class="card" id="wf_r">'
+   +pf.rows.map(function(r,i){var I=function(k,t){return "<label>"+t+'<input data-r="'+i+'" data-k="'+k+'" inputmode="'+(k==="n"?"numeric":"decimal")+'" autocomplete="off" enterkeyhint="next" value="'+esc(r[k])+'"></label>'};
+     return '<div class="wfr"><div class="h"><input data-r="'+i+'" data-k="c" autocomplete="off" enterkeyhint="next" placeholder="كود أو اسم" aria-label="كود اللون أو اسمه" value="'+esc(r.c)+'"><b id="wf_h'+i+'"></b>'+(pf.rows.length>1?'<button type="button" data-x="'+i+'" title="شيل هاللون" aria-label="شيل هاللون">✕</button>':"")+'</div><div class="whf" style="flex-wrap:wrap;margin:0 0 8px" id="wf_s'+i+'" hidden></div><div class="wf4">'+I("raw","خام")+I("n","أتواب")+I("g","جاهز ستيكر")+I("pap","جاهز ورقة")+'</div><div class="wsw" id="wf_w'+i+'"></div></div>'}).join("")
+   +'<button type="button" id="wf_add" style="width:100%">+ لون جديد</button></div><div class="wtot" id="wf_t"></div><div class="hint" style="text-align:center">جاهز الستيكر والأتواب بينزادوا على الرصيد. الخام ووزن الورقة للعلم بس. وبتقدر تكتب جمع، متل 250+250.</div><div id="wf_m"></div>'
+   +'<button type="button" class="p" id="wf_go">'+(pf.edit?"احفظ التعديل":"سجّل الإذن وزيده على الرصيد")+"</button>"+(pf.edit?'<button type="button" id="wf_no">اترك التعديل</button><button type="button" id="wf_del">إلغاء الإذن كله</button>':"");
+  $("ws_new").innerHTML=h;pfLive();
+}
+/* what the figures say while he types: it warns, it never stops him */
+function pfLive(){
+  var T={raw:0,g:0,n:0},b=whEff(),at=pfAt(),eq=pfDye()===DYE[0],tol=pfDye()===DYE[1]?.06:.1;
+  pf.rows.forEach(function(r,i){
+    var c=pfCode(r.c),h=$("wf_h"+i),w=[],raw=wsNum(r.raw),n=wsNum(r.n),g=wsNum(r.g),p=wsNum(r.pap);if(!h)return;
+    [["raw",raw],["n",n],["g",g]].forEach(function(x){if(x[1])T[x[0]]+=x[1]});
+    if([raw,n,g,p].some(function(x){return x!==null&&isNaN(x)}))w.push("في رقم مش مفهوم، اكتب أرقام أو جمع بسيط");
+    if(p>0&&g>0&&Math.abs(g-p)/p>.02)w.push("الستيكر "+(g<p?"أقل":"أكتر")+" من الورقة بـ "+whN(Math.abs(g-p))+" كغ");
+    if(raw>0&&g>0&&Math.abs(g-raw)/raw>tol)w.push("الجاهز "+(g<raw?"أقل":"أكتر")+" من الخام بـ "+whN(Math.abs(g-raw)/raw*100)+"%");
+    if(n>0&&g>0&&(eq?g/n<19||g/n>26:g/n<5||g/n>60))w.push("متوسط التوب "+whN(g/n)+" كغ، تأكد من العدد والوزن");
+    if(c&&!colorOf(c)&&codes.c.indexOf(c)<0&&!(c in codes.s))w.push("هالكود مش بقائمة الأكواد");
+    var x=c?whCell(b,c,pf.w):[0];if(c&&x[0]&&Math.floor(at/1000)<Math.floor(x[0]/1000)&&!pf.edit)w.push("هاللون انعدّ رصيده بعد هالتاريخ، فالإذن بينسجّل بس ما بيزيد الرصيد");
+    else if(c&&x[0]&&!pf.edit&&pf.date<wsDay(Date.now())&&wsDay(x[0])===pf.date)w.push("هاللون انعدّ رصيده بنفس هاليوم. إذا الإذن كان داخل قبل العدّ بيصير محسوب مرتين");
+    h.innerHTML=(c?esc(colorOf(c)||"كود "+c):"")+(n>0&&g>0?"<small>متوسط التوب "+whN(g/n)+" كغ</small>":"");
+    $("wf_w"+i).innerHTML=w.map(function(t){return "<div>⚠ "+esc(t)+"</div>"}).join("");
+  });
+  $("wf_t").innerHTML="<div><b>"+whN(T.raw)+"</b><span>خام</span></div><div><b>"+whN(T.g)+"</b><span>جاهز ستيكر</span></div><div><b>"+whN(T.n)+"</b><span>توب</span></div>";
+}
+function pfHint(i){var r=pf.rows[i],e=$("wf_s"+i),v=dg(r.c).trim(),c=pfCode(r.c),l=v&&!(c&&colorOf(c))?whFind(whCodes({}),v).filter(function(x){return x!==c}).slice(0,6):[];
+  e.hidden=!l.length;e.innerHTML=l.map(function(x){return '<button type="button" data-c="'+x+'" data-i="'+i+'">'+x+" "+esc(colorOf(x))+"</button>"}).join("")}
+function pfBox(i,k){return $("ws_new").querySelector('[data-r="'+i+'"][data-k="'+k+'"]')}
+$("ws_new").addEventListener("input",function(e){var t=e.target,f=t.getAttribute("data-f"),k=t.getAttribute("data-k");
+  if(f){pf[f]=f==="w"?+t.value:t.value;if(f==="dy"){pfKeep();pfDraw();var o=$("ws_new").querySelector('[data-f="o"]');if(o)o.focus();return}}
+  else if(k){var i=+t.getAttribute("data-r");pf.rows[i][k]=t.value;if(k==="c"){if(/^\d{13}$/.test(dg(t.value).trim()))pf.rows[i].c=t.value=String(pfCode(t.value));pfHint(i)}}
+  $("wf_m").innerHTML="";pfKeep();pfLive()});
+$("ws_new").addEventListener("keydown",function(e){if(e.key!=="Enter"||e.target.tagName!=="INPUT")return;e.preventDefault();
+  if(e.target.getAttribute("data-k")==="c"){var i=+e.target.getAttribute("data-r"),b=$("wf_s"+i).querySelector("button");if(!pfCode(pf.rows[i].c)&&b){b.click();return}}
+  var a=[].slice.call($("ws_new").querySelectorAll("input")),n=a[a.indexOf(e.target)+1];if(n)n.focus();else e.target.blur()});
+$("ws_new").addEventListener("click",function(e){var t=e.target,c=t.getAttribute("data-c"),x=t.getAttribute("data-x");
+  if(c){var i=+t.getAttribute("data-i");pf.rows[i].c=c;pfBox(i,"c").value=c;pfHint(i);pfKeep();pfLive();pfBox(i,"raw").focus()}
+  else if(x!==null){pf.rows.splice(+x,1);pfKeep();pfDraw()}
+  else if(t.id==="wf_add"){pf.rows.push(pfRow());pfKeep();pfDraw();pfBox(pf.rows.length-1,"c").focus()}
+  else if(t.id==="wf_go")pfSave();
+  else if(t.id==="wf_no"){pf=pfNew(pf);pfKeep();$("ws_new").innerHTML="";wsGo("list")}
+  else if(t.id==="wf_del")pfVoid()});
+function pfBad(t,el){beep("e");$("wf_m").innerHTML='<div class="bad">'+esc(t)+"</div>";if(el)el.focus()}
+function pfSave(){
+  var q=function(f){return $("ws_new").querySelector('[data-f="'+f+'"]')},dy=pfDye(),pn=dg(pf.pn).trim(),rows=[];
+  if(!dy)return pfBad("اكتب اسم المصبغة",q("o"));if(!pn)return pfBad("اكتب رقم الإذن",q("pn"));
+  if(!/^\d{4}-\d\d-\d\d$/.test(pf.date))return pfBad("اختار تاريخ الإذن",q("date"));if(pf.date>wsDay(Date.now()))return pfBad("تاريخ الإذن لسا ما إجا",q("date"));
+  for(var i=0;i<pf.rows.length;i++){var r=pf.rows[i];if(!(r.c||r.raw||r.n||r.g||r.pap))continue;
+    var c=pfCode(r.c),n=wsNum(r.n),g=wsNum(r.g),raw=wsNum(r.raw),p=wsNum(r.pap),nm="لون "+(i+1)+": ";
+    if(!c)return pfBad(nm+"اكتب الكود، أو اختاره من الأسماء",pfBox(i,"c"));
+    if(!(n>=1)||n%1)return pfBad(nm+"اكتب عدد الأتواب",pfBox(i,"n"));
+    if(!(g>0))return pfBad(nm+"اكتب الجاهز من الستيكر",pfBox(i,"g"));
+    if(raw!==null&&isNaN(raw))return pfBad(nm+"الخام مش مفهوم",pfBox(i,"raw"));if(p!==null&&isNaN(p))return pfBad(nm+"وزن الورقة مش مفهوم",pfBox(i,"pap"));
+    rows.push({c:c,n:n,g:Math.round(g*1000),raw:Math.round((raw||0)*1000),pap:Math.round((p||0)*1000)})}
+  if(!rows.length)return pfBad("ضيف لون واحد عالأقل",pfBox(0,"c"));
+  var old=prmAll().filter(function(x){return x.dy===dy&&x.pn===pn&&!(pf.edit&&pf.edit.k===x.k)})[0],go=function(){pfDo(dy,pn,rows)};
+  if(old)whAsk("إذن "+pn+" من "+dy+" مسجّل من قبل","يوم "+wsShort(old.day)+"، "+whKg(old.g)+" كغ و"+old.n+" توب. بدك تسجله مرة تانية؟",[["إي، سجّله كمان",go],["لأ، ارجع للإذن",null,"p"]]);else go();
+}
+function wsVoid(rows,back){return whPush({op:back?"back":"void",ids:rows.map(function(r){return r.id}),mv:rows.map(function(r){return {id:r.id,t:"in",c:r.c,w:r.w,n:r.n,g:r.g,at:r.at}})})}
+function pfDo(dy,pn,rows){
+  var k="w-p"+wh.dev+"-"+Date.now().toString(36)+"-"+whRnd(6),at=pfAt(),ed=pf.edit,was=ed?ed.rows:null,ops=rows.map(function(r,i){return {op:"add",id:k+"-"+(i+1),t:"in",c:r.c,col:colorOf(r.c),n:r.n,g:r.g,w:pf.w,at:at,note:pf.note.trim(),who:wh.who,dy:dy,pn:pn,ms:dg(pf.ms).trim(),raw:r.raw,pap:r.pap}});
+  for(var i=0;i<ops.length;i++)if(!whPush(ops[i])){if(i)wsVoid(ops.slice(0,i));return}
+  if(was)wsVoid(was);beep(true);
+  pf=pfNew(pf);pfKeep();$("ws_new").innerHTML="";wp.q=wp.dy="";$("wp_q").value="";wp.id=k;wsGo("list");
+  toast((ed?"تعدّل إذن ":"انسجّل إذن ")+pn+": "+whKg(wsSum(rows,"g"))+" كغ، "+wsSum(rows,"n")+" توب ب"+whAt(ops[0].w),function(){wsVoid(ops);if(was)wsVoid(was,true);whDraw()});
+}
+function pfVoid(){
+  var ed=pf.edit;if(!ed)return;
+  whAsk("بدك تلغي إذن "+ed.pn+"؟",whKg(wsSum(ed.rows,"g"))+" كغ و"+wsSum(ed.rows,"n")+" توب بينشالوا من الرصيد. بالجدول بيضل السطر ومكتوب جنبه ملغي.",[["إي، الغيه",function(){if(!wsVoid(ed.rows))return;pf=pfNew(pf);pfKeep();$("ws_new").innerHTML="";wsGo("list");toast("انلغى إذن "+ed.pn,function(){wsVoid(ed.rows,true);whDraw()})},"del"],["خليه",null]]);
+}
+function wpEdit(p){
+  var go=function(){pf={dy:p.dy||"+",o:"",pn:p.pn,date:p.day,w:p.w,ms:p.ms,note:p.note,rows:p.rows.map(function(r){return {c:String(r.c),raw:r.raw?wsKg(r.raw):"",n:String(r.n),g:wsKg(r.g),pap:r.pap?wsKg(r.pap):""}}),edit:{k:p.k,pn:p.pn,at:p.at,day:p.day,rows:p.rows.map(function(r){return {id:r.id,c:r.c,w:r.w,n:r.n,g:r.g,at:r.at}})}};pfKeep();$("ws_new").innerHTML="";wsGo("new")};
+  if(pfDirty())whAsk("في إذن عم تكتبه وما تسجّل","إذا كمّلت، بينمسح اللي كتبته.",[["كمّل على التعديل",go],["خليني عليه",function(){wsGo("new")},"p"]]);else go();
+}
+
+/* received, day by day */
+function wsShort(d){d=d.split("-");return +d[2]+"/"+ +d[1]}
+function wsDayName(d){var t=wsDay(Date.now()),y=wsDay(Date.now()-864e5),x=d.split("-");return (d===t?"اليوم · ":d===y?"مبارح · ":"")+WDN[new Date(+x[0],x[1]-1,+x[2],12).getDay()]+" "+wsShort(d)}
+function wpFind(l,q){
+  q=dg(q).trim();if(!q)return l;var n=/^\d+$/.test(q),cs=n?null:whFind(whCodes({}),q),fold=function(s){return String(s).replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")};
+  return l.filter(function(p){return n?p.pn.indexOf(q)>=0||p.ms===q||p.rows.some(function(r){return r.c===+q}):fold(p.dy).indexOf(fold(q))>=0||p.rows.some(function(r){return cs.indexOf(r.c)>=0||fold(r.col||"").indexOf(fold(q))>=0})});
+}
+function wpDraw(){
+  var A=prmAll(),D=prmDyes(A),d=D[1],l=wp.dy?A.filter(function(p){return p.dy===wp.dy}):A,t=wsDay(Date.now()),T=l.filter(function(p){return p.day===t}),M=l.filter(function(p){return p.day.substr(0,7)===t.substr(0,7)}),cnt=function(n){return n===1?"إذن واحد":n===2?"إذنين":n<=10?n+" أذونات":n+" إذن"};
+  $("wp_t").innerHTML='<div class="wtot" style="margin-top:0"><div><b>'+whKg(wsSum(T,"g"))+" كغ</b><span>اليوم · "+wsSum(T,"n")+" توب</span></div><div><b>"+whKg(wsSum(M,"g"))+" كغ</b><span>"+WMN[new Date().getMonth()]+" · "+wsSum(M,"n")+" توب · "+cnt(M.length)+"</span></div></div>";
+  $("wp_c").innerHTML=[["","الكل",A.length]].concat(D[0].filter(function(x){return d[x]}).map(function(x){return [x,x,d[x]]})).map(function(x){return '<button type="button" data-y="'+esc(x[0])+'" class="'+(x[0]===wp.dy?"on":"")+'">'+esc(x[1])+" <small>"+x[2]+"</small></button>"}).join("");
+  var F=wpFind(l,wp.q),b=whEff(),day="",h=wp.q?'<div class="hint">'+(F.length?cnt(F.length)+" · "+whKg(wsSum(F,"g"))+" كغ":"ما في إذن بهالرقم أو اللون")+"</div>":A.length?"":'<div class="hint" style="text-align:center;padding:20px">لسا ما تسجّل ولا إذن</div>';
+  if(wp.q&&F.length===1)wp.id=F[0].k;
+  var sum={};F.forEach(function(p){sum[p.day]=(sum[p.day]||0)+p.g});
+  F.slice(0,wp.cap).forEach(function(p){
+    if(p.day!==day){day=p.day;h+='<div class="wday"><b>'+wsDayName(day)+"</b><span>"+whKg(sum[day])+" كغ</span></div>"}
+    var op=wp.id===p.k;
+    h+='<div class="wp"><button type="button" data-p="'+esc(p.k)+'" aria-expanded="'+op+'"><div class="h"><b>'+esc(p.dy||"بدون مصبغة")+" · إذن "+esc(p.pn||"؟")+"</b><i>"+whKg(p.g)+' كغ</i></div><div class="s"><span><span class="wtag p'+p.w+'">'+esc(whName(p.w))+"</span>"+(p.ms?" · رسالة "+esc(p.ms):"")+"</span><span>"+(p.wait?"⏳ ":"")+p.n+" توب "+(op?"▴":"▾")+"</span></div></button>"+(op?wpBody(p,b):"")+"</div>"});
+  if(F.length>wp.cap)h+='<button type="button" id="wp_more" style="width:100%">شوف أقدم ('+(F.length-wp.cap)+")</button>";
+  $("wp_l").innerHTML=h;
+}
+function wpBody(p,b){
+  var late=p.rows.filter(function(r){var x=whCell(b,r.c,r.w);return x[0]&&Math.floor(r.at/1000)<Math.floor(x[0]/1000)});
+  return '<div class="wpb"><table><thead><tr><th>اللون</th><th>خام</th><th>جاهز</th><th>توب</th></tr></thead><tbody>'+p.rows.map(function(r){return "<tr><td><b>"+r.c+"</b> "+esc(r.col||colorOf(r.c))+"</td><td>"+(r.raw?whKg(r.raw):"")+"</td><td>"+whKg(r.g)+(r.pap&&Math.abs(r.g-r.pap)/r.pap>.02?'<small class="warn" style="display:block">ورقة '+whKg(r.pap)+"</small>":"")+"</td><td>"+r.n+"</td></tr>"}).join("")+"</tbody></table>"
+    +(p.note?'<div class="hint">'+esc(p.note)+"</div>":"")
+    +(p.wait?'<div class="hint warn">⏳ محفوظ على الموبايل، وناطر يوصل للجدول</div>':late.length<p.rows.length?'<div class="ok">✓ انزاد على رصيد '+esc(whAt(p.w))+(p.who?" · سجّله "+esc(p.who):"")+"</div>":"")
+    +(late.length?'<div class="hint warn">'+late.map(function(r){return r.c}).join("، ")+": انعدّ رصيده بعد هالإذن، فهو محسوب بالعدّ</div>":"")
+    +(wsRec()?'<div class="row"><button type="button" class="p" data-cmd="'+esc(p.k)+'" style="flex:1">📋 نسخ لكلاود</button><button type="button" data-ed="'+esc(p.k)+'" style="flex:1">تعديل</button></div>':"")+"</div>";
+}
+$("wp_q").addEventListener("input",function(){wp.q=this.value;wp.cap=40;wpDraw()});
+$("wp_c").addEventListener("click",function(e){var b=e.target.closest("button");if(b){wp.dy=b.getAttribute("data-y");wp.cap=40;wpDraw()}});
+$("wp_l").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;var g=function(a){return b.getAttribute(a)},k=g("data-p")||g("data-cmd")||g("data-ed");
+  if(b.id==="wp_more"){wp.cap+=40;wpDraw();return}
+  if(g("data-p")){wp.id=wp.id===k?"":k;wpDraw();return}
+  var p=prmAll().filter(function(x){return x.k===k})[0];if(!p)return;
+  if(g("data-cmd"))wpCmd(p);else if(g("data-ed"))wpEdit(p)});
+
+/* the text for Claude Code on his laptop, which writes the permit into the Excel book */
+function wpText(p){
+  var L=["سجّل إذن استلام (من السكنر)","","إذن "+(p.pn||"؟")+" · "+(p.dy||"؟")+" · "+p.day+" · "+whName(p.w),"رسالة: "+(p.ms||"؟")+(p.note?" · ملاحظة: "+p.note:""),""],raw=wsSum(p.rows,"raw"),pap=wsSum(p.rows,"pap");
+  p.rows.forEach(function(r){L.push(r.c+" "+(r.col||colorOf(r.c))+": خام "+(r.raw?wsKg(r.raw):"؟")+" · جاهز "+wsKg(r.g)+" · "+r.n+" توب"+(r.pap?" · (ورقة للمقارنة "+wsKg(r.pap)+")":""))});
+  L.push("","المجموع: خام "+(raw?wsKg(raw):"؟")+" · جاهز ستيكر "+wsKg(p.g)+" · "+p.n+" توب","","- الجاهز المسجّل هو وزن الستيكر."+(pap?" وزن الورقة للمقارنة بس.":""),"- إذا المجموع عندك ما طابق هالمجموع، وقّف وقلّي.","- إذا إذن "+(p.pn||"؟")+" مسجّل من قبل، لا تعيده وقلّي.");
+  if(L.join("").indexOf("؟")>=0)L.push("- اللي مكتوب جنبه ؟ مش معروف، اسألني عنه قبل ما تسجّل.");
+  L.push("- الرصيد بالسكنر انزاد لحاله، لا تزيده.");return L.join("\n");
+}
+function wpCmd(p){
+  var t=wpText(p);whs.c=0;whs.esc=null;
+  $("whmb").innerHTML='<h3>الأمر لكلاود كود</h3><pre class="wcmd">'+esc(t)+'</pre><button type="button" class="p" id="wc_go">📋 نسخ الأمر</button><button type="button" id="wc_x">إغلاق</button>';
+  var go=function(){copy(t,"",function(ok){var b=$("wc_go");if(b)b.textContent=ok?"✓ اننسخ، الصقه بكلاود كود":"ما اننسخ. حدّد النص وانسخه بإيدك"})};
+  $("wc_go").onclick=go;$("wc_x").onclick=function(){$("whm").hidden=true};$("whm").hidden=false;go();
+}
+
+/* the month at a glance */
+function wdDraw(){
+  var A=prmAll(),now=new Date(),m=new Date(now.getFullYear(),now.getMonth()+wp.mon,1),key=wsDay(m).substr(0,7),l=A.filter(function(p){return p.day.substr(0,7)===key}),sig=key+l.map(function(p){return p.k+p.g+p.n+p.dy}).join(),G=wsSum(l,"g"),N=wsSum(l,"n");
+  if(sig===wp.dash&&$("ws_dash").firstChild)return;wp.dash=sig;
+  var by=function(f){var o={};l.forEach(function(p){f(o,p)});return o},days=by(function(o,p){o[p.day]=(o[p.day]||0)+p.g}),dy=by(function(o,p){o[p.dy||"بدون مصبغة"]=(o[p.dy||"بدون مصبغة"]||0)+p.g}),co=by(function(o,p){p.rows.forEach(function(r){o[r.c]=(o[r.c]||0)+r.g})});
+  var top=function(o,n){return Object.keys(o).sort(function(a,b){return o[b]-o[a]}).slice(0,n)},mx=function(o){return Math.max.apply(null,Object.keys(o).map(function(k){return o[k]}).concat(1))};
+  var hb=function(o,k,t,i){return '<div class="whb"><span>'+esc(t)+'</span><p><i style="width:'+Math.max(2,100*o[k]/mx(o))+"%;animation-delay:"+i*60+'ms"></i></p><b>'+Math.round(o[k]/1000).toLocaleString("en-US")+" كغ</b></div>"},old=A.length&&A[A.length-1].day.substr(0,7)<key;
+  $("ws_dash").innerHTML='<div class="whero"><div class="l"><button type="button" data-m="-1"'+(old?"":" disabled")+' aria-label="الشهر اللي قبل">›</button><span>استلمت ب'+WMN[m.getMonth()]+(m.getFullYear()!==now.getFullYear()?" "+m.getFullYear():"")+'</span><button type="button" data-m="1"'+(wp.mon<0?"":" disabled")+' aria-label="الشهر اللي بعد">‹</button></div><div class="n"><b data-n="'+Math.round(G/1000)+'">0</b> <small>كغ</small></div><div class="t"><div><b data-n="'+l.length+'">0</b>إذن</div><div><b data-n="'+N+'">0</b>توب</div><div><b>'+(N?whN(G/N/1000):0)+"</b>متوسط التوب</div></div></div>"
+    +(l.length?'<h2>كل يوم استلام (كغ)</h2><div class="card"><div class="wbars">'+Object.keys(days).sort().map(function(d,i){return "<div><b>"+Math.round(days[d]/1000).toLocaleString("en-US")+'</b><i style="height:'+Math.max(4,Math.round(108*days[d]/mx(days)))+"px;animation-delay:"+i*45+'ms"></i>'+wsShort(d)+"</div>"}).join("")+'</div></div><h2>من وين إجا</h2><div class="card">'+top(dy,8).map(function(k,i){return hb(dy,k,k,i)}).join("")+'</div><h2>أكتر الألوان</h2><div class="card">'+top(co,5).map(function(k,i){return hb(co,k,k+" "+colorOf(+k),i)}).join("")+"</div>":'<div class="hint" style="text-align:center;padding:20px">ما في أذونات بهالشهر</div>');
+  wdCount();
+}
+function wdCount(){
+  var a=[].slice.call($("ws_dash").querySelectorAll("[data-n]")),still=window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches,t0=Date.now(),put=function(k){a.forEach(function(e){e.textContent=Math.round(+e.getAttribute("data-n")*k).toLocaleString("en-US")})};
+  if(still||!window.requestAnimationFrame){put(1);return}
+  (function f(){var k=Math.min(1,(Date.now()-t0)/700);put(1-Math.pow(1-k,3));if(k<1&&a[0]&&a[0].isConnected)requestAnimationFrame(f);else put(1)})();
+}
+$("ws_dash").addEventListener("click",function(e){var m=e.target.getAttribute("data-m");if(m){wp.mon=Math.min(0,wp.mon+ +m);wdDraw()}});
+/* a Bluetooth scan on this page only brings the colour */
+function wsScan(c){
+  if(wsLocked())return;var t=wsTab();
+  if(t==="col"){$("wi_c").value=c;wiCode()}
+  else if(t==="list"){$("wp_q").value=wp.q=c;wpDraw()}
+  else if(t==="new"){var i=-1;pf.rows.forEach(function(r,j){if(i<0&&!r.c)i=j});if(i<0){pf.rows.push(pfRow());i=pf.rows.length-1}pf.rows[i].c=c;pfKeep();pfDraw();pfBox(i,"raw").focus()}
+}
+
 /* settings */
-function whUI(){$("wh_on").checked=wh.on;$("wh_url").parentNode.style.display=WH_URL?"none":"";if(document.activeElement!==$("wh_url"))$("wh_url").value=wh.url==="demo"?"":wh.url;if(document.activeElement!==$("wh_pin"))$("wh_pin").value=wh.ask?wh.ask.p:wh.pin;if(document.activeElement!==$("wh_who"))$("wh_who").value=wh.ask?wh.ask.n:wh.who;["out","ret","in","bal"].forEach(function(k){$("wh_f_"+k).checked=wh.f[k]});$("wh_low").checked=wh.low.on;$("wh_lowr").style.display=wh.low.on?"":"none";if(document.activeElement!==$("wh_lowkg"))$("wh_lowkg").value=wh.low.kg;$("whp_b").textContent=wh.ask?"(ناطر موافقة)":!wh.on?"(مقفول)":whUrl()==="demo"?"(تجربة)":"(شغّال)"}
+function whUI(){$("wh_f_inr").style.display=wsCan()===0?"none":"";$("wh_bior").style.display=wsCan()?"":"none";$("wh_bio").checked=wh.bio;$("wh_on").checked=wh.on;$("wh_url").parentNode.style.display=WH_URL?"none":"";if(document.activeElement!==$("wh_url"))$("wh_url").value=wh.url==="demo"?"":wh.url;if(document.activeElement!==$("wh_pin"))$("wh_pin").value=wh.ask?wh.ask.p:wh.pin;if(document.activeElement!==$("wh_who"))$("wh_who").value=wh.ask?wh.ask.n:wh.who;["out","ret","in","bal"].forEach(function(k){$("wh_f_"+k).checked=wh.f[k]});$("wh_low").checked=wh.low.on;$("wh_lowr").style.display=wh.low.on?"":"none";if(document.activeElement!==$("wh_lowkg"))$("wh_lowkg").value=wh.low.kg;$("whp_b").textContent=wh.ask?"(ناطر موافقة)":!wh.on?"(مقفول)":whUrl()==="demo"?"(تجربة)":"(شغّال)"}
 function whBad(){$("wh_bad").innerHTML=(whs.warn&&whs.warn.length?'<div class="hint warn">أسطر بالجدول مش مفهومة وما انحسبت: '+esc(whs.warn.slice(0,10).join("، "))+"</div>":"")+(wh.bad.length?'<div class="hint bad">حركات ما انقبلت:</div>'+wh.bad.slice(-10).map(function(x){return '<div class="hint">'+esc((x.op.c?x.op.c+" · "+x.op.n+" توب · ":"")+x.err)+"</div>"}).join("")+'<div class="row"><button type="button" id="wh_re">جرّبهم تاني</button><button type="button" id="wh_rm">شيلهم</button></div>':"")}
 $("wh_bad").addEventListener("click",function(e){if(e.target.id==="wh_re"){var l=wh.bad;wh.bad=[];whSave();l.forEach(function(x){whPush(x.op)});whDraw()}if(e.target.id==="wh_rm"){wh.bad=[];whSave();whDraw()}});
 /* leaving the try-out: nothing recorded in it may reach the real sheet */
@@ -1100,7 +1397,7 @@ function whJoin(u,p,n,quiet){
     if(e==="wait"&&quiet){end();return}
     if(e==="wait"){if(wh.pin&&whUrl()!=="demo"){wh.pin=p;wh.who=n;wh.on=true;whs.err="wait";whLater(20000)}else wh.ask={u:u,p:p,n:n};whSave();end();whShow(true);whUI();whAskSay();return}
     if(e){end();if(quiet&&(e==="busy"||e==="server"||e==="locked"))return;if(wh.ask){wh.ask=null;whSave();whUI()}say("bad",E[e]||"الجدول رد بخطأ، جرّب تاني"+(r&&r.msg?": "+esc(r.msg):""));return}
-    whEndDemo();wh.ask=null;wh.url=u===WH_URL?"":u;wh.pin=p;wh.who=n;whTake(r,null,[]);whs.err="";whs.fail=0;wh.on=true;whSave();end();whOnNow();render();st.innerHTML="<b>✓ انربط وشغّال</b>";
+    if(wh.url==="demo"){wsWipe();wh.bio=true}whEndDemo();wh.ask=null;wh.url=u===WH_URL?"":u;wh.pin=p;wh.who=n;whTake(r,null,[]);whs.err="";whs.fail=0;wh.on=true;whSave();end();whOnNow();render();st.innerHTML="<b>✓ انربط وشغّال</b>";
     if(quiet)whAsk("✓ المخزن اشتغل على هالموبايل","انقبل اسمك: "+n+".",[["تمام",null,"p"]]);
   },function(){end();if(!quiet)say("bad","ما وصل للجدول. تأكد من النت، ومن إنو النشر لـ Anyone.")}).catch(function(){end()});
 }
@@ -1108,7 +1405,7 @@ function whAskSay(){$("wh_st").innerHTML='<b class="warn">⏳ ناطر مواف�
 function whAskAgain(){if(wh.ask&&!whs.busy&&!document.hidden&&navigator.onLine!==false)whJoin(wh.ask.u,wh.ask.p,wh.ask.n,true)}
 /* the owner stopped this phone: the balance, the movements still waiting here, the password and the name go; the plain scanner stays */
 function whStop(){
-  whClean();wh.ask=null;wh.pin="";wh.who="";wh.on=false;whs.err="";whs.fail=0;whs.busy=whs.again=whs.chk=false;whs.warn=[];whs.want=null;whs.c=0;clearTimeout(whs.timer);whSave();
+  whClean();wsWipe();wh.can=null;wh.bio=true;wh.ask=null;wh.pin="";wh.who="";wh.on=false;whs.err="";whs.fail=0;whs.busy=whs.again=whs.chk=false;whs.warn=[];whs.want=null;whs.c=0;clearTimeout(whs.timer);whSave();
   $("wi_log").innerHTML=$("wb_l").innerHTML=$("wb_sum").innerHTML="";$("last").innerHTML='<span class="hint">جاهز للمسح. أول توب بيظهر هنا.</span>';
   whShow();renderTabs();render();whUI();whBad();$("wh_st").innerHTML='<span class="bad">هالموبايل موقوف عن المخزن.</span>';
   whAsk("انوقف المخزن على هالموبايل","الرصيد والحركات انمسحوا من عليه. السكنر العادي لسا شغّال.",[["تمام",null,"p"]]);
@@ -1117,6 +1414,8 @@ function whOnNow(){var o=curOrder();if(o&&!o.mv&&!(o.s&&o.s.length)){o.mv="out";
 $("wh_demo").onclick=function(){if(wh.pin&&wh.url!=="demo"&&whUrl()){$("wh_st").textContent="المخزن مربوط، ما في داعي للتجربة";return}wh.url="demo";wh.who=$("wh_who").value.trim();wh.on=true;whSave();$("wh_st").textContent="شغّال تجربة على هالموبايل بس.";whOnNow()};
 $("wh_on").onchange=function(){if(this.checked&&!(whUrl()&&(wh.pin||whUrl()==="demo"))){this.checked=false;$("wh_st").innerHTML='<span class="bad">اربطه أول، أو جرّبه بدون ربط</span>';return}if(!this.checked&&wh.url==="demo")whEndDemo();wh.on=this.checked;whSave();if(wh.on)whOnNow();else{whShow();renderTabs()}};
 ["out","ret","in","bal"].forEach(function(k){$("wh_f_"+k).onchange=function(){wh.f[k]=this.checked;whSave();whShow();renderTabs()}});
+/* taking the fingerprint off asks for it first, or anyone holding the phone could */
+$("wh_bio").onchange=function(){var b=this;if(b.checked||whUrl()==="demo"){wh.bio=b.checked;if(b.checked)wp.open=false;whSave();whShow(true);return}b.checked=true;if(wp.auth)return;wp.auth=true;wsAuth(function(r){wp.auth=false;if(r==="ok"){wh.bio=false;whSave()}else $("wh_st").innerHTML='<span class="bad">بدها بصمتك لتنطفي</span>';whShow(true)})};
 $("wh_low").onchange=function(){wh.low.on=this.checked;whSave();whUI();whDraw()};
 $("wh_lowkg").onchange=function(){var v=wiNum("wh_lowkg");if(v>0){wh.low.kg=v;whSave()}this.value=wh.low.kg;whDraw()};
 $("wh_who").onchange=function(){wh.who=this.value.trim();whSave()};

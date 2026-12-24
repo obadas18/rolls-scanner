@@ -16,21 +16,23 @@ const PLACES = [[1, 'مخزن'], [2, 'محل']];   // المكانين، نفس 
 const README_TAB = 'اقرأني';
 const DEV_TAB = 'الموبايلات';     // مين مسموح إلو يشتغل. إنت بتغيّر عمود الحالة، والكود ما بيشيل ولا سطر
 const ST_WAIT = 'ناطر موافقة', ST_OK = 'مسموح', ST_STOP = 'موقوف';
+const IN_REC = 'يسجّل', IN_VIEW = 'يشوف بس', IN_HIDE = 'مخفي';   // عمود الوارد: مين بيشوف خانة الوارد ومين بيسجّل فيها
 const VOID = 'ملغي';
 const T_SET = 'رصيد أول', T_IN = 'وارد';
 
 // الأعمدة بتنعرف من عنوانها، فإذا زدت عمود من عندك أو غيّرت الترتيب ما بيخرب شي
 const COL = { at: 'التاريخ', b: 'الباركود', c: 'الكود', col: 'اللون', n: 'عدد التوبات', kg: 'الوزن (كغ)', k: 'العميل',
-  note: 'ملاحظات', wn: 'محل / مخزن', t: 'النوع', who: 'سجّله', m: 'طريقة التسجيل', st: 'الحالة', id: 'رقم الحركة' };
+  note: 'ملاحظات', wn: 'محل / مخزن', t: 'النوع', who: 'سجّله', m: 'طريقة التسجيل', st: 'الحالة', id: 'رقم الحركة',
+  dy: 'المصبغة', pn: 'رقم الإذن', ms: 'رقم الرسالة', raw: 'خام (كغ)', pap: 'وزن الورقة (كغ)' };
 const TABS = {
-  in:  { name: 'وارد',  cols: ['at', 'c', 'col', 'n', 'kg', 'note', 'wn', 't', 'who', 'st', 'id'] },
+  in:  { name: 'وارد',  cols: ['at', 'c', 'col', 'n', 'kg', 'note', 'wn', 't', 'who', 'st', 'id', 'dy', 'pn', 'ms', 'raw', 'pap'] },
   out: { name: 'صادر',  cols: ['at', 'b', 'c', 'kg', 'k', 'wn', 'col', 'n', 'who', 'm', 'st', 'id'] },
   ret: { name: 'مرتجع', cols: ['at', 'b', 'c', 'kg', 'k', 'wn', 'col', 'n', 'who', 'm', 'st', 'id'] }
 };
-const DCOL = { who: 'الاسم', st: 'الحالة', ph: 'الموبايل', note: 'ملاحظة', first: 'أول مرة', last: 'آخر مرة', id: 'رمز الموبايل' };
+const DCOL = { who: 'الاسم', st: 'الحالة', can: 'الوارد', ph: 'الموبايل', note: 'ملاحظة', first: 'أول مرة', last: 'آخر مرة', id: 'رمز الموبايل' };
 const HOW = { cam: 'كاميرا', kb: 'سكنر بلوتوث', photo: 'صورة', man: 'يدوي' };
 
-function doGet() { return out_({ ok: true, app: 'jotex-warehouse', v: 2, ready: PASSWORD.length >= MIN_PASS }); }
+function doGet() { return out_({ ok: true, app: 'jotex-warehouse', v: 3, ready: PASSWORD.length >= MIN_PASS }); }
 
 function doPost(e) {
   let body = null;
@@ -46,8 +48,8 @@ function doPost(e) {
     return out_({ ok: false, error: 'pin' });
   }
   try {
-    const no = gate_(SpreadsheetApp.getActive(), body);             // كلمة السر صح، بس الموبايل لازم يكون مسموح كمان
-    return out_(no ? { ok: false, error: no } : handle_(body));
+    const p = gate_(SpreadsheetApp.getActive(), body);              // كلمة السر صح، بس الموبايل لازم يكون مسموح كمان
+    return out_(p.no ? { ok: false, error: p.no } : handle_(body, p.can));
   }
   catch (err) { return out_({ ok: false, error: 'server', msg: String(err && err.message || err).slice(0, 200) }); }
 }
@@ -57,15 +59,16 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
 /* ================= الموبايلات =================
  * كل موبايل إلو سطر: موبايل جديد أو اسم تغيّر = "ناطر موافقة"، وما بياخد ولا رقم لحد ما تكتب "مسموح".
  * "موقوف" بيوقّف هالموبايل لحالو وبيمسح المخزن من عليه أول ما يفتح ومعو نت. أي كلمة تانية بالحالة = ناطر.
- * بترجّع '' إذا مسموح، أو سبب الرفض. */
+ * عمود الوارد: "يسجّل" = بيسجّل أذونات ورصيد، "يشوف بس" = بيشوف بدون ما يسجّل، "مخفي" أو فاضي = ما بيوصلو شي عن الوارد.
+ * بترجّع { no: سبب الرفض } أو { no: '', can: 0 مخفي، 1 يشوف، 2 يسجّل }. */
 function gate_(ss, body) {
   const key = String(body.key || ''), who = text_(body.who).slice(0, 60);
-  if (!/^[a-z0-9]{16,40}$/.test(key)) return 'old';                 // نسخة قديمة من السكنر
-  if (!who) return 'who';
+  if (!/^[a-z0-9]{16,40}$/.test(key)) return { no: 'old' };                 // نسخة قديمة من السكنر
+  if (!who) return { no: 'who' };
   const props = PropertiesService.getDocumentProperties(), pk = 'dev:' + key;
   let d = devs_(ss, key);
   const known = function () { const n = props.getProperty(pk); return n === null || n === norm_(who); };
-  const answer = function () { return d.st === ST_OK ? '' : d.st === ST_STOP ? 'stop' : 'wait'; };
+  const answer = function () { return d.st === ST_OK ? { no: '', can: d.can } : { no: d.st === ST_STOP ? 'stop' : 'wait' }; };
   if (d.rows.length && (d.st === ST_STOP || known())) {
     if (d.fresh) return answer();
     const quick = LockService.getScriptLock();                      // بس لنكتب "آخر مرة"، وإذا مشغول مش مشكلة
@@ -77,14 +80,14 @@ function gate_(ss, body) {
         SpreadsheetApp.flush();
       } finally { quick.releaseLock(); }
     }
-    return d.rows.length ? answer() : 'wait';
+    return d.rows.length ? answer() : { no: 'wait' };
   }
   const lock = LockService.getScriptLock();
-  if (!lock.tryLock(25000)) return 'busy';
+  if (!lock.tryLock(25000)) return { no: 'busy' };
   try {
     d = devs_(ss, key, true);
     const now = new Date(), put = function (i, k, v) { d.sh.getRange(i + 1, d.at[k] + 1).setValue(v); };
-    if (d.st === ST_STOP) return 'stop';
+    if (d.st === ST_STOP) return { no: 'stop' };
     if (d.rows.length) {
       if (known()) return answer();
       d.rows.forEach(function (i) {                                 // نفس الموبايل، اسم تاني
@@ -92,24 +95,25 @@ function gate_(ss, body) {
         put(i, 'st', ST_WAIT); put(i, 'who', safe_(who)); put(i, 'note', safe_('غيّر اسمه، كان: ' + was)); put(i, 'last', now);
       });
     } else {
-      if (d.waiting >= 100) return 'wait';                          // حتى ما ينعبّى الجدول بطلبات
+      if (d.waiting >= 100) return { no: 'wait' };                          // حتى ما ينعبّى الجدول بطلبات
       const r = d.head.map(function () { return ''; }), i = d.data.length;
-      r[d.at.who] = safe_(who); r[d.at.st] = ST_WAIT; r[d.at.ph] = safe_(text_(body.ph).slice(0, 40)); r[d.at.first] = now; r[d.at.last] = now; r[d.at.id] = key;
+      r[d.at.who] = safe_(who); r[d.at.st] = ST_WAIT; r[d.at.can] = IN_HIDE; r[d.at.ph] = safe_(text_(body.ph).slice(0, 40)); r[d.at.first] = now; r[d.at.last] = now; r[d.at.id] = key;
       if (d.sh.getMaxRows() < i + 1) d.sh.insertRowsAfter(d.sh.getMaxRows(), 50);
       d.sh.getRange(i + 1, 1, 1, r.length).setValues([r]);
-      d.sh.getRange(i + 1, d.at.st + 1).setDataValidation(pick_());
+      d.sh.getRange(i + 1, d.at.st + 1).setDataValidation(pick_([ST_OK, ST_WAIT, ST_STOP]));
+      d.sh.getRange(i + 1, d.at.can + 1).setDataValidation(pick_([IN_HIDE, IN_VIEW, IN_REC]));
     }
     props.setProperty(pk, norm_(who));
     SpreadsheetApp.flush();
-    return 'wait';
+    return { no: 'wait' };
   } finally { lock.releaseLock(); }
 }
 
-function pick_() { return SpreadsheetApp.newDataValidation().requireValueInList([ST_OK, ST_WAIT, ST_STOP], true).setAllowInvalid(true).build(); }
+function pick_(list) { return SpreadsheetApp.newDataValidation().requireValueInList(list, true).setAllowInvalid(true).build(); }
 
 /* تبويب الموبايلات متل ما هو هلأ، وأسطر هالموبايل. make = اعمله إذا مش موجود */
 function devs_(ss, key, make) {
-  const keys = Object.keys(DCOL), none = { rows: [], st: '', fresh: false, waiting: 0 };
+  const keys = Object.keys(DCOL), none = { rows: [], st: '', can: 0, fresh: false, waiting: 0 };
   let sh = ss.getSheetByName(DEV_TAB);
   if (!sh) {
     if (!make) return none;
@@ -126,25 +130,28 @@ function devs_(ss, key, make) {
       head.push(DCOL[k]);
       if (k === 'first' || k === 'last') sh.getRange(2, head.length, sh.getMaxRows() - 1, 1).setNumberFormat('yyyy-mm-dd hh:mm');
       if (k === 'id' || k === 'ph') sh.getRange(2, head.length, sh.getMaxRows() - 1, 1).setNumberFormat('@');
-      if (k === 'st') sh.setColumnWidth(head.length, 130);
+      if (k === 'st' || k === 'can') sh.setColumnWidth(head.length, 130);
     });
   }
   keys.forEach(function (k) { at[k] = head.indexOf(DCOL[k]); });
-  const out = { sh: sh, at: at, head: head, data: data, rows: [], st: '', fresh: true, waiting: 0 }, seen = {};
+  const out = { sh: sh, at: at, head: head, data: data, rows: [], st: '', can: 2, fresh: true, waiting: 0 }, seen = {};
+  const bare = function (v) { return norm_(v).replace(/[\u064B-\u0652]/g, ''); };      // "يسجل" متل "يسجّل"
+  const right = function (v) { const x = bare(v); return x === bare(IN_REC) ? 2 : x === bare(IN_VIEW) || x === 'يشوف' ? 1 : 0; };
   const word = function (v) { const x = norm_(v); return x === norm_(ST_OK) ? ST_OK : x === norm_(ST_STOP) ? ST_STOP : ST_WAIT; };
   data.forEach(function (r, i) {
     if (!i) return;
     const st = word(r[at.st]);
     if (text_(r[at.id]) !== key) { if (st === ST_WAIT && text_(r[at.id])) out.waiting++; return; }
-    out.rows.push(i); seen[st] = true;
+    out.rows.push(i); seen[st] = true; out.can = Math.min(out.can, right(r[at.can]));
     const l = r[at.last];
     if (!(l instanceof Date) || Date.now() - l.getTime() > 600000) out.fresh = false;
   });
+  if (!out.rows.length) out.can = 0;
   out.st = seen[ST_STOP] ? ST_STOP : seen[ST_WAIT] ? ST_WAIT : seen[ST_OK] ? ST_OK : '';   // سطرين لنفس الموبايل: الأشد
   return out;
 }
 
-function handle_(body) {
+function handle_(body, can) {
   const ops = Array.isArray(body.ops) ? body.ops.slice(0, 200) : [];
   const ss = SpreadsheetApp.getActive();
   let lock = null;
@@ -160,12 +167,12 @@ function handle_(body) {
       db = open_(ss);
     }
     if (lock) stamp_(db);
-    const res = apply_(db, ops, skew_(body.now));
+    const res = apply_(db, ops, skew_(body.now), can);
     if (lock) commit_(db);
     const bal = balances_(db);
     if (lock || ops.length) writeBalance_(ss, db, bal);
-    return { ok: true, now: Date.now(), bal: bal, done: res.done, bad: res.bad, warn: db.warn,
-      log: body.log ? log_(db, body.log) : null };
+    return { ok: true, now: Date.now(), bal: bal, done: res.done, bad: res.bad, warn: db.warn, can: can,
+      log: body.log ? log_(db, body.log, can) : null, prm: can && body.prm ? permits_(db, String(body.prm)) : null };
   } finally {
     if (lock) { SpreadsheetApp.flush(); lock.releaseLock(); }
   }
@@ -214,7 +221,7 @@ function open_(ss) {
     def.cols.forEach(function (k) { at[k] = head.indexOf(COL[k]); });
     if (miss.length) {
       const f = function (k, fmt) { if (at[k] >= 0 && at[k] !== undefined) sh.getRange(2, at[k] + 1, sh.getMaxRows() - 1, 1).setNumberFormat(fmt); };
-      f('at', 'yyyy-mm-dd hh:mm:ss'); f('b', '@'); f('id', '@'); f('kg', '#,##0.000');
+      f('at', 'yyyy-mm-dd hh:mm:ss'); f('b', '@'); f('id', '@'); f('kg', '#,##0.000'); f('raw', '#,##0.000'); f('pap', '#,##0.000');
     }
     const rows = data.slice(1).map(function (r) { r = r.slice(); while (r.length < head.length) r.push(''); return r; });
     db.tabs[t] = { sh: sh, at: at, w: head.length, rows: rows, old: rows.length, dirty: {} };
@@ -278,12 +285,14 @@ function stamp_(db) {
 
 /* ================= تسجيل الحركات ================= */
 
-function apply_(db, ops, skew) {
-  const done = [], bad = [];
+function apply_(db, ops, skew, can) {
+  const done = [], bad = [], NO = 'ما إلك صلاحية تسجّل وارد';
+  const locked = function (op) { return can < 2 && (op.t === 'in' || op.t === 'set' || (Array.isArray(op.ids) && op.ids.some(function (id) { return db.ids[id] && db.ids[id][0] === 'in'; }))); };
   ops.forEach(function (op) {
     const q = String(op && op.q || '');
     let err = '';
     if (!op || !q) err = 'شكل الحركة غلط';
+    else if (locked(op)) err = NO;
     else if (op.op === 'add') err = add_(db, op, skew);
     else if (op.op === 'void' || op.op === 'back') err = each_(db, op.ids, function (tab, r) { r[tab.at.st] = op.op === 'void' ? VOID : ''; });
     else if (op.op === 'edit') {
@@ -320,6 +329,10 @@ function add_(db, op, skew) {
   put('at', new Date(at)); put('c', c); put('col', safe_(op.col)); put('n', n); put('kg', g / 1000); put('note', safe_(op.note));
   put('wn', nm); put('t', op.t === 'set' ? T_SET : T_IN); put('who', safe_(op.who)); put('k', safe_(op.k));
   put('b', /^\d{13}$/.test(String(op.b || '')) ? String(op.b) : ''); put('m', HOW[op.m] || ''); put('id', id);
+  if (t === 'in' && op.pn !== undefined) {                          // لون من إذن مصبغة. الخام ووزن الورقة للعلم بس، ما بيدخلوا بالرصيد
+    const kg = function (v) { v = Number(v); return Number.isInteger(v) && v > 0 && v <= 1e10 ? v / 1000 : ''; };
+    put('dy', safe_(text_(op.dy).slice(0, 40))); put('pn', safe_(text_(op.pn).slice(0, 20))); put('ms', safe_(text_(op.ms).slice(0, 20))); put('raw', kg(op.raw)); put('pap', kg(op.pap));
+  }
   tab.rows.push(r);
   db.ids[id] = [t, tab.rows.length - 1];
   return '';
@@ -392,14 +405,26 @@ function balances_(db) {
   return bal;
 }
 
-function log_(db, q) {
+function log_(db, q, can) {
   const lim = Math.min(Number(q.lim) || 30, 100), a = db.tabs;
-  return db.moves.filter(function (m) { return (!q.c || m.c === Number(q.c)) && (!q.t || m.tab === q.t); })
+  return db.moves.filter(function (m) { return (can || m.tab !== 'in') && (!q.c || m.c === Number(q.c)) && (!q.t || m.tab === q.t); })
     .sort(function (x, y) { return y.s - x.s || y.i - x.i; }).slice(0, lim).map(function (m) {
       const at = a[m.tab].at;
       return { id: text_(m.r[at.id]), t: m.t, at: m.s * 1000, c: m.c, w: m.w, n: m.n, g: m.g, off: m.off ? 1 : 0,
         k: at.k === undefined ? '' : text_(m.r[at.k]), who: text_(m.r[at.who]), note: at.note === undefined ? '' : text_(m.r[at.note]) };
     });
+}
+
+/* أذونات الوارد: سطر لكل لون. was = بصمة آخر نسخة عند الموبايل، وإذا ما تغيّر شي ما منبعت القائمة مرة تانية */
+function permits_(db, was) {
+  const a = db.tabs['in'].at, g = function (v) { const n = num_(v); return n === null ? 0 : Math.round(n * 1000); };
+  const l = db.moves.filter(function (m) { return m.tab === 'in' && !m.off && (text_(m.r[a.pn]) || text_(m.r[a.dy])); })
+    .sort(function (x, y) { return y.s - x.s || x.i - y.i; }).slice(0, 3000).map(function (m) {
+      return { id: text_(m.r[a.id]), at: m.s * 1000, c: m.c, col: text_(m.r[a.col]), w: m.w, n: m.n, g: m.g, dy: text_(m.r[a.dy]), pn: text_(m.r[a.pn]), ms: text_(m.r[a.ms]),
+        raw: g(m.r[a.raw]), pap: g(m.r[a.pap]), note: text_(m.r[a.note]), who: text_(m.r[a.who]) };
+    });
+  const sig = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, JSON.stringify(l), Utilities.Charset.UTF_8));
+  return sig === was ? { s: sig } : { s: sig, l: l };
 }
 
 /* رصيد المكان [توبات، غرام]: من "رصيد أول"، أو من الوارد والمرتجع إذا بيغطّوا اللي طلع. null = ما انجرد (متل السكنر تماماً) */
@@ -455,7 +480,8 @@ function writeReadme_(ss) {
     'الرصيد: بينحسب لحالو من التبويبات التلاتة. لا تكتب فيه، لأنو بينمسح وبينكتب من جديد.',
     'خانة "محل / مخزن": من وين طلع التوب أو وين دخل. بتقبل كلمتين بس: مخزن أو محل، وكل واحد إلو رصيدو.',
     'الأكواد: قائمة الألوان، متل ما هي.',
-    'الموبايلات: كل موبايل بسطر. بتكتب بالحالة "مسموح" ليشتغل، أو "موقوف" ليوقف وينمسح المخزن من عليه أول ما يفتح ومعه نت. لا تمسح السطر، غيّر الحالة.', '',
+    'الموبايلات: كل موبايل بسطر. بتكتب بالحالة "مسموح" ليشتغل، أو "موقوف" ليوقف وينمسح المخزن من عليه أول ما يفتح ومعه نت. لا تمسح السطر، غيّر الحالة.',
+    'وعمود الوارد جنبها: "يسجّل" أو "يشوف بس" أو "مخفي". المخفي ما بيوصل موبايله شي عن الوارد.', '',
     'اللون اللي ما إلو "رصيد أول": الوارد والمرتجع بينحسبوا رصيدو. وإذا انسحب منو أكتر من اللي دخل بيضل "ما انجرد"، والسحب بيتسجّل بس ما بينقص من شي.',
     'بس تدخّل رصيدو الأول، كل حركة بعد هالوقت بتزيد أو بتنقص منو.',
     'الحركة الغلط ما منمسحها، منكتب بخانة الحالة "ملغي" وما بتنحسب.',
