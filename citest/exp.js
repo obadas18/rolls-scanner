@@ -12,17 +12,14 @@ const tapText=(x,re)=>{for(const m of x.matchAll(/<node [^>]*>/g)){const t=(/ te
 const bc=(c,g)=>{let v='9'+String(c).padStart(6,'0')+String(g).padStart(5,'0'),s=0;for(let i=0;i<12;i++)s+=+v[i]*(i%2?3:1);return v+(10-s%10)%10};
 (async()=>{
  console.log('android',sh('getprop ro.build.version.release').trim());sh('settings put secure show_ime_with_hard_keyboard '+(process.env.HARD||1));console.log(adb('install','-r','new.apk').trim());sh('am start -W -n '+A);await sleep(4000);await link();
- const x0=ui(),m=/class="android.webkit.WebView"[^>]*bounds="\[(\d+),(\d+)\]/.exec(x0),ox=+m[1],oy=+m[2],dpr=await js('devicePixelRatio');
+ let x0=ui();for(let i=0;i<8&&!/WebView/.test(x0);i++){await sleep(2000);x0=ui()}const m=/class="android.webkit.WebView"[^>]*bounds="\[(\d+),(\d+)\]/.exec(x0),ox=+m[1],oy=+m[2],dpr=await js('devicePixelRatio');
  const tap=async(sel,w=350)=>{const r=JSON.parse(await js('(function(){var r=document.querySelector('+JSON.stringify(sel)+').getBoundingClientRect();return JSON.stringify([r.left+r.width/2,r.top+r.height/2])})()'));sh('input tap '+Math.round(ox+r[0]*dpr)+' '+Math.round(oy+r[1]*dpr));await sleep(w)};
  const keys=async s=>{for(const c of s)await tap('#pc_k [data-p="'+c+'"]',120)},ime=()=>/mInputShown=true/.test(sh('dumpsys input_method')),box=(i,k)=>'[data-r="'+i+'"][data-k="'+k+'"]',val=(i,k)=>js('pf.rows['+i+'].'+k);
  const st=async t=>console.log(t,'| ime',ime(),'|',await js('[document.activeElement.id,innerHeight,Math.round(scrollY),"mw",Math.round($("mw").getBoundingClientRect().top),"head",Math.round(document.querySelector(".top").getBoundingClientRect().bottom),"pc",!$("pc").hidden,"hit",(function(){var r=$("mw").getBoundingClientRect(),e=document.elementFromPoint(r.left+9,r.top+9);return e&&(e.id||e.className)})()].join(" ")'));
- await js('$("wh_demo").onclick();$("manp").open=true;$("manp").scrollIntoView({block:"end"});1');await sleep(900);await st('start');
- await tap('#mc',1500);await st('tap mc');sh('input text 3650');await sleep(900);await st('typed');
- await js('$("mw").focus({preventScroll:true});1');await sleep(1200);await st('A js focus mw');shot('a');await js('pcShut();document.activeElement.blur();1');await sleep(1000);await st('blurred');
- await tap('#mc',1500);await st('tap mc');await tap('#mw',1500);await st('B tap mw');shot('b');await js('pcShut();document.activeElement.blur();1');await sleep(900);
- await tap('#mc',1500);await js('document.activeElement.blur();setTimeout(function(){$("mw").focus({preventScroll:true})},60);1');await sleep(1200);await st('C blur then focus 60ms');await js('pcShut();document.activeElement.blur();1');await sleep(900);
- await tap('#mc',1500);await js('document.activeElement.blur();$("mw").focus({preventScroll:true});1');await sleep(1200);await st('D blur+focus same tick');await js('pcShut();document.activeElement.blur();1');await sleep(900);
- await tap('#mc',1500);await js('sc.focus({preventScroll:true});1');await sleep(1200);await st('E js focus scan box');await js('document.activeElement.blur();1');await sleep(900);
- await tap('#mc',1500);await js('$("mw").inputMode="decimal";$("mw").readOnly=true;$("mw").focus({preventScroll:true});1');await sleep(1200);await st('F readonly only');await js('pcShut();document.activeElement.blur();1');await sleep(900);
- await tap('#mc',1500);await js('$("mw").inputMode="none";$("mw").readOnly=false;$("mw").focus({preventScroll:true});1');await sleep(1200);await st('G inputmode none only');
+ await js('$("wh_demo").onclick();$("manp").open=true;1');await sleep(900);
+ console.log('vk',await js('typeof navigator.virtualKeyboard'));
+ const prep=async()=>{await js('pcShut();document.activeElement.blur();$("mc").scrollIntoView({block:"center"});1');await sleep(1200);await tap('#mc',1600);const k=ime();if(!k)await st('  no keyboard');return k};
+ const F='$("mw").focus({preventScroll:true})';
+ for(const [n,e] of [['1 focus',F],['2 blur, focus 60',`document.activeElement.blur();setTimeout(function(){${F}},60)`],['3 blur, focus 250',`document.activeElement.blur();setTimeout(function(){${F}},250)`],['4 virtualKeyboard',`${F};navigator.virtualKeyboard&&navigator.virtualKeyboard.hide()`],['5 native',`${F};NativeScan.kbHide()`],['6 native after 80',`${F};setTimeout(function(){NativeScan.kbHide()},80)`]]){const k=await prep();await js(e+';1');await sleep(1500);console.log('before',k);await st(n);await sleep(1500);await st(n+' later')}
+ await prep();await tap('#mw',1500);await st('7 real tap');shot('tap');
  process.exit(0)})().catch(e=>{console.log('STOPPED',e.message);process.exit(1)});
