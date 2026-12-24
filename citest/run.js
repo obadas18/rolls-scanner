@@ -28,7 +28,20 @@ const bc=(c,g)=>{let v='9'+String(c).padStart(6,'0')+String(g).padStart(5,'0'),s
  sh('input keyevent 4');await sleep(900);ok(await js('$("pc").hidden&&whPage==="in"')&&top(),'back closes the calculator only');shot('6-closed');
  await js('pfBox(0,"c").scrollIntoView({block:"center"});1');await sleep(400);await tap(box(0,'c'),1800);ok(ime(),'the colour box still opens the keyboard');ok(await js('$("pc").hidden'),'and no calculator with it');sh('input keyevent 4');await sleep(700);
  await js('document.documentElement.setAttribute("data-theme","light");pfBox(0,"raw").scrollIntoView({block:"center"});1');await sleep(400);await tap(box(0,'raw'),1200);shot('7-light');
- // a small phone
- sh('wm size 720x1280');sh('wm density 320');await sleep(2500);await js('pcShut();pfBox(0,"g").scrollIntoView({block:"center"});pfBox(0,"g").focus();1');await sleep(1500);const s2=JSON.parse(await js('JSON.stringify([pfBox(0,"g").getBoundingClientRect().bottom,$("pc").getBoundingClientRect().top,innerHeight,document.documentElement.scrollWidth-innerWidth])'));ok(s2[0]<=s2[1]&&s2[3]<=0,'fits a small phone',s2.join(' '));shot('8-small');
+
+ // the scan screen: run weight, manual entry
+ await js('pcShut();document.documentElement.setAttribute("data-theme","dark");whGo("out");1');await sleep(500);
+ const bc=(c,g)=>{let v='9'+String(c).padStart(6,'0')+String(g).padStart(5,'0'),t=0;for(let i=0;i<12;i++)t+=+v[i]*(i%2?3:1);return v+(10-t%10)%10};
+ await js(`$("cust").value="أحمد";$("cust").dispatchEvent(new Event("input"));["${bc(75,21500)}","${bc(3650,23050)}","${bc(3650,22400)}","${bc(3650,23700)}"].forEach(function(v){process(v,false,"cam")});toasts.slice().forEach(toastEnd);window.scrollTo(0,0);1`);await sleep(900);shot('9-run');
+ ok(await js('$("last").querySelector(".rw").textContent==="69.15 كغ"'),'the run weighs 69.15');
+ const man=async n=>{await js('$("manp").open=true;$("manp").scrollIntoView({block:"end"});1');await sleep(500);const r=JSON.parse(await js('(function(){var b=$("ma").getBoundingClientRect(),q=["mc","mq","mw"].map(function(i){return Math.round($(i).getBoundingClientRect().width)});return JSON.stringify({w:innerWidth,l:b.left,r:b.right,bw:b.width,sw:$("ma").scrollWidth-$("ma").clientWidth,q:q,over:document.documentElement.scrollWidth-innerWidth})})()'));ok(r.l>=0&&r.r<=r.w&&r.bw>r.w*.8&&r.sw<=0&&r.over<=0,'إضافة shows whole '+n,JSON.stringify(r));shot(n)};
+ await man('10-manual');
+ await tap('#mc',900);sh('input text 3650');await tap('#mq',500);sh('input text 5');await tap('#mw',500);sh('input text 115.5');sh('input keyevent 4');await sleep(900);shot('11-typed');await js('$("ma").click();1');ok(await js('scans[scans.length-1].q===5&&$("tc").textContent==="9"&&$("last").querySelector(".rw").textContent==="184.65 كغ"'),'five rolls added',await js('$("tc").textContent+" "+$("last").textContent'));
+ await js('var x=document.activeElement;x&&x.blur();toasts.slice().forEach(toastEnd);window.scrollTo(0,0);1');await sleep(900);shot('12-added');
+ for(const [n,sz] of [['13-w360','720x1280'],['14-w320','640x1136']]){sh('wm size '+sz);sh('wm density 320');sh('settings put system font_scale 1.0');await sleep(3500);await link();await man(n)}
+ sh('settings put system font_scale 1.3');await sleep(4000);if(!top()){sh('am start -n '+A);await sleep(3000)}await link();await man('15-w320-big');
+ sh('wm size 720x1280');await sleep(3000);await link();await js('window.scrollTo(0,0);1');shot('16-w360-big-top');
+ // the calculator there
+ await js('wp.open=true;whShow(true);whGo("in");wsGo("new");pfBox(0,"g").focus();1');await sleep(1800);const s2=JSON.parse(await js('JSON.stringify([pfBox(0,"g").getBoundingClientRect().bottom,$("pc").getBoundingClientRect().top,innerHeight,document.documentElement.scrollWidth-innerWidth,$("pc").hidden])'));ok(!s2[4]&&s2[0]<=s2[1]&&s2[3]<=0,'calculator fits a small phone with large text',s2.join(' '));shot('17-calc-small');
  ok(!crash(),'no crash',crash());console.log(bad?'FAILED '+bad:'ALL OK');process.exit(bad?1:0);
 })().catch(e=>{console.log('STOPPED',e.message);shot('stopped');console.log(crash());process.exit(1)});
