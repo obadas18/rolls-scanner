@@ -734,7 +734,7 @@ swipe($("tabs"),".tab:not(.add)","y",function(r){
 });
 /* ===== warehouse (المخزن): off until its switch is on in the settings. Every movement gets its own id, waits in a queue on this phone
    until the company's private sheet (apps-script/Code.gs) says it was written, and is written there once however many times it is sent ===== */
-var WH_URL="";/* the script's address, once it is deployed; the password is typed on each phone and never kept here */
+var WH_URL="https://script.google.com/macros/s/AKfycbzT_R6b6lxueJKPTNvv4zkWI0B42-67B6GHYLynij75BEWzzcVy_jNPgFH7wNjNse6TEg/exec";/* the script's address, once it is deployed; the password is typed on each phone and never kept here */
 var WH_KEY="rolls_wh",WH_BAL="rolls_wh_bal",WH_DEMO="rolls_wh_demo";
 var wh=(function(){var d={},b={},o;try{d=JSON.parse(localStorage.getItem(WH_KEY)||"{}")||{};b=JSON.parse(localStorage.getItem(WH_BAL)||"{}")||{}}catch(e){}
   var f=d.f||{};o={on:!!d.on,url:d.url||"",pin:d.pin||"",who:d.who||"",w:+d.w||0,dev:d.dev||whRnd(5),bad:d.bad||[],names:[[1,"مخزن"],[2,"محل"]],f:{out:f.out!==false,ret:f.ret!==false,in:f.in!==false,bal:f.bal!==false},low:{on:!d.low||d.low.on!==false,kg:d.low&&+d.low.kg>0&&(d.low.v===2||[200,100].indexOf(+d.low.kg)<0)?+d.low.kg:70,v:2}};
@@ -779,8 +779,8 @@ function whCell(b,c,w){return (b[c]&&b[c][w])||[0,0,0]}
 
 /* sending */
 function whLater(ms){clearTimeout(whs.timer);whs.timer=setTimeout(function(){whSync()},ms)}
-function whPost(body){
-  var u=whUrl();if(u==="demo")return Promise.resolve(whDemo(body));
+function whPost(body,to){
+  var u=to||whUrl();if(u==="demo")return Promise.resolve(whDemo(body));
   var ctl=window.AbortController?new AbortController():null,tm;
   return Promise.race([fetch(u,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined}).then(function(r){return r.json()}),
     new Promise(function(_,no){tm=setTimeout(function(){no(new Error("timeout"));if(ctl)ctl.abort()},45000)})]).then(function(r){clearTimeout(tm);return r},function(e){clearTimeout(tm);throw e});
@@ -1053,13 +1053,13 @@ $("wh_go").onclick=function(){
   if(!p){st.innerHTML='<span class="bad">اكتب كلمة السر</span>';return}
   if(whs.busy){st.textContent="لحظة وجرّب تاني";return}
   st.textContent="عم يربط...";btn.disabled=true;
-  var old={url:wh.url,pin:wh.pin};if(old.url==="demo"){whEndDemo();old.url=""}
-  wh.url=u===WH_URL?"":u;wh.pin=p;wh.who=$("wh_who").value.trim();whs.busy=true;
-  whPost(whBody([])).then(function(r){
+  /* nothing changes on this phone until the sheet says yes: a wrong password or no network leaves the try-out as it was */
+  var b=whBody([]);b.pin=p;b.who=$("wh_who").value.trim();whs.busy=true;
+  whPost(b,u).then(function(r){
     whs.busy=false;btn.disabled=false;
-    if(!r||!r.ok){var E={pin:"كلمة السر غلط",setpass:"كلمة السر لسا ما انحطت بالكود، أو أقصر من 6 أحرف",locked:"محاولات غلط كتير، جرّب بعد 5 دقايق"};st.innerHTML='<span class="bad">'+(E[r&&r.error]||"الجدول رد بخطأ، جرّب تاني"+(r&&r.msg?": "+esc(r.msg):""))+"</span>";wh.url=old.url;wh.pin=old.pin;return}
-    whTake(r,null,[]);whs.err="";whs.fail=0;wh.on=true;whSave();whOnNow();st.innerHTML="<b>✓ انربط وشغّال</b>";
-  },function(){whs.busy=false;btn.disabled=false;wh.url=old.url;wh.pin=old.pin;st.innerHTML='<span class="bad">ما وصل للجدول. تأكد من النت، ومن إنو النشر لـ Anyone.</span>'});
+    if(!r||!r.ok){var E={pin:"كلمة السر غلط",setpass:"كلمة السر لسا ما انحطت بالكود، أو أقصر من 6 أحرف",locked:"محاولات غلط كتير، جرّب بعد 5 دقايق"};st.innerHTML='<span class="bad">'+(E[r&&r.error]||"الجدول رد بخطأ، جرّب تاني"+(r&&r.msg?": "+esc(r.msg):""))+"</span>";return}
+    whEndDemo();wh.url=u===WH_URL?"":u;wh.pin=p;wh.who=b.who;whTake(r,null,[]);whs.err="";whs.fail=0;wh.on=true;whSave();whOnNow();st.innerHTML="<b>✓ انربط وشغّال</b>";
+  },function(){whs.busy=false;btn.disabled=false;st.innerHTML='<span class="bad">ما وصل للجدول. تأكد من النت، ومن إنو النشر لـ Anyone.</span>'});
 };
 function whOnNow(){var o=curOrder();if(o&&!o.mv&&!(o.s&&o.s.length)){o.mv="out";save()}whShow();renderTabs();whSync()}
 $("wh_demo").onclick=function(){if(wh.pin&&wh.url!=="demo"&&whUrl()){$("wh_st").textContent="المخزن مربوط، ما في داعي للتجربة";return}wh.url="demo";wh.who=$("wh_who").value.trim();wh.on=true;whSave();$("wh_st").textContent="شغّال تجربة على هالموبايل بس.";whOnNow()};
