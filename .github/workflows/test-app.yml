@@ -39,7 +39,8 @@ jobs:
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      matrix: { api: [34] }
+      matrix: { api: [34]
+        n: [1, 2, 3, 4] }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v4
@@ -57,17 +58,17 @@ jobs:
           ($ANDROID_HOME/emulator/emulator @t -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim -no-snapshot -camera-back emulated -memory 3072 > emu.log 2>&1 &)
           timeout 240 adb wait-for-device || { tail -40 emu.log; exit 1; }
           for i in $(seq 1 100); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
-          mkdir -p shots; CAM=${{ matrix.api == 30 && '0' || '1' }} node citest/run.js 2>&1 | tee shots/log.txt; exit ${PIPESTATUS[0]}
+          mkdir -p shots; CAM=${{ matrix.api == 30 && '0' || '1' }} node citest/loop.js 2>&1 | tee shots/log.txt; exit ${PIPESTATUS[0]}
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: "shots-${{ matrix.api }}", path: shots }
+        with: { name: "shots-${{ matrix.api }}-${{ matrix.n }}", path: shots }
       - if: always()
         run: |
           pip install -q --break-system-packages pillow || pip install -q pillow
           python3 - <<'P'
           import glob,io,base64,re
           from PIL import Image
-          fs=sorted(glob.glob('shots/*.png'),key=lambda f:int((re.findall(r'(\d+)-',f) or [99])[0]))
+          fs=sorted(glob.glob('shots/6?-*.png')+glob.glob('shots/left.png'),key=lambda f:int((re.findall(r'(\d+)-',f) or [99])[0]))
           for f in fs:
               import os
               if os.path.getsize(f)<1000: print('empty',f); continue
