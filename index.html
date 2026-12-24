@@ -1323,7 +1323,7 @@ function pcKb(){try{if(NS){if(NS.kbHide)NS.kbHide()}else if(navigator.virtualKey
 function pcLeave(){var el=pc.el,o=pc.o,v;if(!el)return;pc.el=pc.o=null;el.classList.remove("pcon");if(!el.isConnected)return;v=o.get();if(/[+.]$/.test(v)){o.set(v.replace(/[+.]+$/,""));el.value=pcShow(o.get())}}
 function pcShut(){var el=pc.el,a=el&&document.activeElement===el;pcLeave();$("pc").hidden=true;document.body.style.paddingBottom="";if(a){el.blur();pcBack()}}
 /* a Bluetooth scanner types into the scan box: it gets its place back */
-function pcBack(){if(!cam.on&&!$("p_scan").hidden&&$("setb").hidden)sc.focus({preventScroll:true})}
+function pcBack(){if(cam.on||$("p_scan").hidden||!$("setb").hidden)return;sc.focus({preventScroll:true});if(sc.inputMode==="none")pcKb()}
 function pcSane(){if(pc.el&&(!pc.el.isConnected||pc.el.closest("[hidden]")))pcShut()}
 /* the row he is filling stays in sight: under the page's header, above the calculator. Again when the phone's keyboard has gone and the page is tall again */
 function pcSee(){if(!pc.el)return;var b=(pc.el.closest(".wfr,#manp")||pc.el).getBoundingClientRect(),e=pc.el.getBoundingClientRect(),h=document.querySelector(".top").getBoundingClientRect().bottom+30,y=window.innerHeight-$("pc").offsetHeight-12,d=Math.max(e.bottom,Math.min(b.bottom,e.bottom+60))-y;
