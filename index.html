@@ -691,7 +691,7 @@ function ordDrop(gone,voided){
     if(made&&!made.s.length&&!made.name){var k=orders.list.indexOf(made);if(k>=0)orders.list.splice(k,1)}
     /* an order opened meanwhile may have taken its number: that one moves on to the next free number */
     var m=gone.n;orders.list.forEach(function(o){m=Math.max(m,o.n)});orders.list.forEach(function(o){if(o.n===gone.n)o.n=++m});
-    orders.list.splice(Math.min(i,orders.list.length),0,gone);orders.cur=gone.n;showOrder();
+    orders.list.splice(Math.min(i,orders.list.length),0,gone);orders.cur=gone.n;showOrder();$("last").innerHTML='<span class="hint">رجعت طلبية '+gone.n+' متل ما كانت.</span>';
   },gone);
 }
 function swipe(box,sel,axis,onDel,inputsToo){
