@@ -175,12 +175,12 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
 .whc{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:8px;width:100%;display:block;text-align:start;white-space:normal;color:var(--tx);font-weight:400}
 .whc .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:17px;font-weight:800}.whc .h i{font-style:normal;color:var(--ac)}
 .whc .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:6px}
-.whc .g span{background:var(--hl);border-radius:8px;padding:6px 8px;font-size:12px;color:var(--mut)}.whc .g b{display:block;font-size:16px;color:var(--tx)}
+.whc .g span{background:var(--hl);border-radius:8px;padding:6px 8px;font-size:12px;color:var(--mut)}.whc .g b{display:block;font-size:16px;line-height:1.4;color:var(--tx)}
 .whc.no{border-style:dashed;background:transparent}.whc.no .h{color:var(--mut)}.whc .g span.no b{color:var(--mut);font-weight:700;font-size:14px}
-.whc .h i{white-space:nowrap}.whc .h i small{font-weight:700;font-size:14px}.whc em{font-style:normal}.whc .g span.pos b,.whc .g span.pos em{color:var(--ac)}.whc .g small{display:block;color:var(--mut)}.whc .warn,.whc .g span.pos em.warn{color:var(--wn)}
-.whsum{border-color:var(--ac)}.whsum .tot{font-size:17px;color:var(--mut);margin-top:2px}.whsum .tot b{font-size:28px;color:var(--ac)}.whsum .tot i{font-style:normal;font-weight:800;color:var(--ac);margin-inline-start:10px}
+.whc .h i{white-space:nowrap}.whc em{font-style:normal}.whc .g span.pos b{color:var(--ac)}.whc .g small{display:block;color:var(--mut)}.whc .warn,.whc .g span.pos em.warn{color:var(--wn)}
+.whsum{border-color:var(--ac)}.whsum .tot{font-size:23px;font-weight:800;color:var(--ac);margin-top:2px;line-height:1.35}
 .whsum .g span{border-inline-start:4px solid #7c3aed}.whsum .g span.s2{border-color:var(--ac)}.whsum .n{font-size:13px;color:var(--mut);margin-top:8px;line-height:1.6}
-.whc .neg,.whc .neg b,.whc .neg i,.whc i.neg{color:var(--er)!important}.whc.minus{border:2px solid var(--er)}.whc.low .h,.whc.low .h i,.whc.low .g span.pos b,.whc.low .g span.pos em{color:var(--lot)}.whc .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--lo);margin-inline-start:7px;vertical-align:middle}.whc.no.minus{border-style:dashed}.whc .g span.neg{background:color-mix(in srgb,var(--er) 14%,var(--card));border-color:var(--er);box-shadow:inset 0 0 0 1px var(--er)}
+.whc .neg,.whc .neg b,.whc .neg i,.whc i.neg{color:var(--er)!important}.whc.minus{border:2px solid var(--er)}.whc.low .h,.whc.low .h i,.whc.low .g span.pos b{color:var(--lot)}.whc .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--lo);margin-inline-start:7px;vertical-align:middle}.whc.no.minus{border-style:dashed}.whc .g span.neg{background:color-mix(in srgb,var(--er) 14%,var(--card));border-color:var(--er);box-shadow:inset 0 0 0 1px var(--er)}
 .whc.bare{border:0;padding:0;margin:0;background:none}.whc.bare .h{font-size:20px}
 .whf{display:flex;gap:6px;overflow-x:auto;margin:8px 0}.whf button{flex:none;border-radius:999px;font-size:14px;min-height:40px;padding:6px 12px}
 .whin{display:grid;gap:10px}.whin .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.whin label{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:700}.whin input{font-size:20px;font-weight:700}
@@ -921,18 +921,20 @@ function whIn(b,c){return wh.names.some(function(n){return whCell(b,c,n[0])[0]})
 /* what a place shows: its stock [rolls, grams], or before its stock is entered the net of what moved (a minus when rolls only left). null = nothing at all */
 function whVal(x){return x[0]?[x[1],x[2]]:x[1]||x[2]?[x[1]-x[2],(x[3]||0)-(x[4]||0)]:null}
 function whG(n,g,part){return g||part&&n?(g?whKg(g)+" كغ":""):n>0?'<em class="warn">⚠ بدون وزن</em>':"0 كغ"}
+/* weight first and the count under it, in the same type: the weight matters more */
+function whTwo(kg,n){return (kg?"<b>"+kg+"</b>":"")+"<b>"+whN(n)+" توب</b>"}
 function whCells(b,c){return '<div class="g">'+wh.names.map(function(n){var x=whCell(b,c,n[0]),v=whVal(x);
   if(!v)return '<span class="no">'+WHL[n[0]]+"<b>ما انجرد</b></span>";
-  return '<span class="'+(whNeg(v[0],v[1])?"neg":"pos")+'">'+WHL[n[0]]+"<b>"+whN(v[0])+" توب</b><em>"+whG(v[0],v[1],!x[0])+"</em>"+(x[0]?"":"<small>رصيده ما دخل</small>")+"</span>"}).join("")+"</div>"}
-function whHead(b,c){var n=0,g=0,k=0,inn=whIn(b,c);wh.names.forEach(function(w){var x=whCell(b,c,w[0]),v=whVal(x);if(v&&(x[0]||!inn)){n+=v[0];g+=v[1];k++}});return '<div class="h"><span>'+c+(colorOf(c)?" · "+esc(colorOf(c)):"")+(whLow(b,c)?'<span class="dot" role="img" aria-label="تحت '+wh.low.kg+' كغ"></span>':"")+"</span>"+(k?'<i class="'+(whNeg(n,g)?"neg":"")+'">'+whN(n)+" توب"+(g?" <small>· "+whKg(g)+" كغ</small>":"")+"</i>":"<small>لسا ما دخل</small>")+"</div>"}
+  return '<span class="'+(whNeg(v[0],v[1])?"neg":"pos")+'">'+WHL[n[0]]+whTwo(whG(v[0],v[1],!x[0]),v[0])+(x[0]?"":"<small>رصيده ما دخل</small>")+"</span>"}).join("")+"</div>"}
+function whHead(b,c){var n=0,g=0,k=0,inn=whIn(b,c);wh.names.forEach(function(w){var x=whCell(b,c,w[0]),v=whVal(x);if(v&&(x[0]||!inn)){n+=v[0];g+=v[1];k++}});return '<div class="h"><span>'+c+(colorOf(c)?" · "+esc(colorOf(c)):"")+(whLow(b,c)?'<span class="dot" role="img" aria-label="تحت '+wh.low.kg+' كغ"></span>':"")+"</span>"+(k?'<i class="'+(whNeg(n,g)?"neg":"")+'">'+(g||!n?whKg(g)+" كغ · ":"")+whN(n)+" توب</i>":"<small>لسا ما دخل</small>")+"</div>"}
 /* the total of what is in stock: only colours whose stock was entered can count, so it says how many those are and what moved outside them */
 function whSum(b,l,q){
   var P={},N=0,G=0,k=0,no=0,o=0;wh.names.forEach(function(n){P[n[0]]=[0,0,0]});
   l.forEach(function(c){if(whIn(b,c))k++;wh.names.forEach(function(n){var x=whCell(b,c,n[0]),p=P[n[0]];
     if(x[0]){p[0]++;p[1]+=x[1];p[2]+=x[2];N+=x[1];G+=x[2];if(x[1]>0&&!x[2])no++}else if(whVal(x))o++})});
   return '<div class="whc whsum"><div class="h"><span>'+(q?"مجموع «"+esc(q.trim())+"»":"مجموع الموجود")+"</span>"+(k?"":"<small>لسا ما دخل رصيد</small>")+"</div>"
-    +(k?'<div class="tot'+(whNeg(N,G)?" neg":"")+'"><b>'+whKg(G)+"</b> كغ <i>"+whN(N)+" توب</i></div>":"")
-    +'<div class="g">'+wh.names.map(function(n){var p=P[n[0]];return '<span class="s'+n[0]+(!p[0]?" no":whNeg(p[1],p[2])?" neg":" pos")+'">'+WHL[n[0]]+(p[0]?"<b>"+whKg(p[2])+" كغ</b><em>"+whN(p[1])+" توب</em>":"<b>ما انجرد</b>")+"</span>"}).join("")+"</div>"
+    +(k?'<div class="tot'+(whNeg(N,G)?" neg":"")+'">'+whKg(G)+" كغ · "+whN(N)+" توب</div>":"")
+    +'<div class="g">'+wh.names.map(function(n){var p=P[n[0]];return '<span class="s'+n[0]+(!p[0]?" no":whNeg(p[1],p[2])?" neg":" pos")+'">'+WHL[n[0]]+(p[0]?whTwo(whKg(p[2])+" كغ",p[1]):"<b>ما انجرد</b>")+"</span>"}).join("")+"</div>"
     +'<div class="n">'+(k?"محسوب من "+(k===1?"لون واحد داخل":k===2?"لونين داخلين":k<11?k+" ألوان داخلة":k+" لون داخل")+"، من أصل "+l.length+".":"المجموع بيظهر أول ما تدخّل رصيد أول لون من 📥 وارد.")
     +(k&&o?" اللي مكتوب عليه «رصيده ما دخل» مش محسوب بالمجموع.":"")+(no?'<br><b class="warn">⚠ أرصدة مسجّلة بدون وزن: '+no+"، ووزنها مش محسوب.</b>":"")+"</div></div>";
 }
@@ -955,7 +957,7 @@ $("wb_q").addEventListener("input",function(){var v=dg(this.value).replace(/\s/g
 $("wb_f").addEventListener("click",function(e){var b=e.target.closest("button");if(b){whs.filt=b.getAttribute("data-f");wbDraw()}});
 $("wb_l").addEventListener("click",function(e){var b=e.target.closest("button[data-c]");if(b)whCode(+b.getAttribute("data-c"))});
 var WHT={set:"رصيد أول",in:"وارد",out:"صادر",ret:"مرتجع"};
-function whRow(m,wait){return '<tr class="'+(m.off?"off":"")+'"><td>'+(m.t==="out"?"سحب ":m.t==="set"?"":"زيادة ")+m.n+" توب<small>"+whKg(m.g)+" كغ</small></td><td><b>"+m.c+"</b> "+esc(colorOf(m.c))+"<small>"+WHT[m.t]+" · "+esc(whName(m.w))+(m.k?" · "+esc(m.k):"")+(m.note?" · "+esc(m.note):"")+"</small></td><td><small>"+(wait?"⏳ ":"")+whTime(m.at)+(m.who?"<br>"+esc(m.who):"")+'</small></td><td><button type="button" class="x" data-id="'+esc(m.id)+'" style="color:'+(m.off?"var(--ac)":"var(--er)")+'">'+(m.off?"رجّعها":"إلغاء")+"</button></td></tr>"}
+function whRow(m,wait){return '<tr class="'+(m.off?"off":"")+'"><td>'+(m.t==="out"?"سحب ":m.t==="set"?"":"زيادة ")+whKg(m.g)+" كغ<br>"+whN(m.n)+" توب</td><td><b>"+m.c+"</b> "+esc(colorOf(m.c))+"<small>"+WHT[m.t]+" · "+esc(whName(m.w))+(m.k?" · "+esc(m.k):"")+(m.note?" · "+esc(m.note):"")+"</small></td><td><small>"+(wait?"⏳ ":"")+whTime(m.at)+(m.who?"<br>"+esc(m.who):"")+'</small></td><td><button type="button" class="x" data-id="'+esc(m.id)+'" style="color:'+(m.off?"var(--ac)":"var(--er)")+'">'+(m.off?"رجّعها":"إلغاء")+"</button></td></tr>"}
 /* the sheet's list of movements plus the ones still waiting here */
 function whRows(l,ok){
   var off={},w=[],h={};whQ.forEach(function(x){var o=x.op;if(o.op==="add"&&ok(o)){w.unshift(o);h[o.id]=1}else if(o.op==="void"||o.op==="back")o.ids.forEach(function(i){off[i]=o.op==="void"?1:0})});
