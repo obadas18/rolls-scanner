@@ -41,8 +41,10 @@ import android.widget.TextView;
 import android.graphics.drawable.GradientDrawable;
 import android.util.TypedValue;
 
-import androidx.activity.ComponentActivity;
+import androidx.annotation.NonNull;
 import androidx.annotation.OptIn;
+import androidx.biometric.BiometricManager;
+import androidx.biometric.BiometricPrompt;
 import androidx.camera.camera2.interop.Camera2Interop;
 import androidx.camera.camera2.interop.ExperimentalCamera2Interop;
 import androidx.camera.core.Camera;
@@ -60,6 +62,7 @@ import androidx.camera.core.resolutionselector.ResolutionStrategy;
 import androidx.camera.lifecycle.ProcessCameraProvider;
 import androidx.camera.view.PreviewView;
 import androidx.core.content.ContextCompat;
+import androidx.fragment.app.FragmentActivity;
 import androidx.webkit.WebViewAssetLoader;
 
 import com.google.common.util.concurrent.ListenableFuture;
@@ -98,7 +101,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 /** Shows the scanner page from the app's own files, and scans barcodes with the phone's camera. */
-public class MainActivity extends ComponentActivity {
+public class MainActivity extends FragmentActivity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String HOME = "https://" + HOST + "/assets/index.html";
     private static final int REQ_CAMERA = 1, REQ_FILE = 2, REQ_NATIVE = 3;
@@ -362,10 +365,72 @@ public class MainActivity extends ComponentActivity {
             }).start();
         }
 
+        /** The phone's own fingerprint check, for the page's وارد section. Answers through __nativeBio. */
+        @JavascriptInterface
+        public void bio(String title) {
+            runOnUiThread(() -> askBio(title));
+        }
+
         @JavascriptInterface
         public void flash() {
             runOnUiThread(() -> overlay.flash());
         }
+    }
+
+    private BiometricPrompt bioPrompt;
+    private int bioAsk;
+
+    /** Fingerprint only: no screen lock code in its place. A new ask drops one that still hangs. */
+    private void askBio(String title) {
+        final int ask = ++bioAsk;
+        if (bioPrompt != null) {
+            try {
+                bioPrompt.cancelAuthentication();
+            } catch (Exception ignored) {
+            }
+            bioPrompt = null;
+            ui.postDelayed(() -> {
+                if (ask == bioAsk) showBio(ask, title);
+            }, 500);
+        } else {
+            showBio(ask, title);
+        }
+    }
+
+    private void showBio(final int ask, String title) {
+        try {
+            int can = BiometricManager.from(this).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG);
+            if (can == BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED || can == BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE
+                    || can == BiometricManager.BIOMETRIC_ERROR_UNSUPPORTED) {
+                bioDone(ask, "none");
+                return;
+            }
+            bioPrompt = new BiometricPrompt(this, ContextCompat.getMainExecutor(this), new BiometricPrompt.AuthenticationCallback() {
+                @Override
+                public void onAuthenticationSucceeded(@NonNull BiometricPrompt.AuthenticationResult r) {
+                    bioDone(ask, null);
+                }
+
+                @Override
+                public void onAuthenticationError(int code, @NonNull CharSequence text) {
+                    bioDone(ask, code == BiometricPrompt.ERROR_NO_BIOMETRICS || code == BiometricPrompt.ERROR_HW_NOT_PRESENT ? "none" : "no");
+                }
+            });
+            bioPrompt.authenticate(new BiometricPrompt.PromptInfo.Builder()
+                    .setTitle(title == null || title.isEmpty() ? "JO TEX Scan" : title)
+                    .setNegativeButtonText("إلغاء")
+                    .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+                    .setConfirmationRequired(false)
+                    .build());
+        } catch (Exception e) {
+            bioDone(ask, "no");
+        }
+    }
+
+    private void bioDone(int ask, String error) {
+        if (ask != bioAsk) return;
+        bioPrompt = null;
+        web.evaluateJavascript("window.__nativeBio&&__nativeBio(" + (error == null ? "{\"ok\":true}" : "{\"error\":\"" + error + "\"}") + ")", null);
     }
 
     private void sendState(String json) {
@@ -906,8 +971,12 @@ public class MainActivity extends ComponentActivity {
             stopScan();
             return;
         }
-        if (web.canGoBack()) web.goBack();
-        else super.onBackPressed();
+        // then whatever the page has open (settings, a sheet, another page of the warehouse); only then it leaves the app
+        web.evaluateJavascript("!!(window.__nativeBack&&__nativeBack())", v -> {
+            if ("true".equals(v) || isFinishing()) return;
+            if (web.canGoBack()) web.goBack();
+            else super.onBackPressed();
+        });
     }
 
     /** Draws the scan box, a red aiming line, a green flash on each roll, and a focus ring. */
