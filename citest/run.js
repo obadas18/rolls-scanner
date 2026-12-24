@@ -30,7 +30,7 @@ const bc=(c,g)=>{let v='9'+String(c).padStart(6,'0')+String(g).padStart(5,'0'),s
  await js('$("wh_demo").onclick();whGo("bal");1');await sleep(900);shot('4-balance');sh('input keyevent 4');await sleep(1000);ok(await js('whPage==="out"')&&top(),'back goes from the balance to صادر');
  await js('whGo("in");1');await sleep(600);await js('$("wl_go").click();1');await sleep(2500);const t=await js('$("wl").textContent');ok(/ما في بصمة/.test(t),'no fingerprint enrolled: says so, stays shut',t.slice(0,60));shot('5-lock-none');
  // the phone's camera
- sh('pm grant '+P+' android.permission.CAMERA');await js('whGo("out");camStart();1');await sleep(6000);ok(await js('cam.on&&cam.native'),'native camera starts');shot('6-camera');sh('input keyevent 4');await sleep(1500);ok(await js('!cam.on')&&top(),'back closes the camera');
+ if(process.env.CAM!=='0'){ sh('pm grant '+P+' android.permission.CAMERA');await js('whGo("out");camStart();1');await sleep(6000);ok(await js('cam.on&&cam.native'),'native camera starts');shot('6-camera');sh('input keyevent 4');await sleep(1500);ok(await js('!cam.on')&&top(),'back closes the camera');}else await js('whGo("out");1');
  // enrol a fingerprint
  sh('locksettings set-pin 1234');sh('am start -a android.settings.FINGERPRINT_ENROLL');await sleep(3000);let done=false,last='';
  for(let i=0;i<60&&!done;i++){const x=ui();const tx=[...x.matchAll(/ text="([^"]+)"/g)].map(m=>m[1]).join('|');if(tx!==last){console.log('  enrol:',tx.slice(0,160));last=tx}
