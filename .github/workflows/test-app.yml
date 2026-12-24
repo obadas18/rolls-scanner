@@ -61,3 +61,14 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "shots-${{ matrix.api }}", path: shots }
+      - if: always()
+        run: |
+          pip install -q --break-system-packages pillow || pip install -q pillow
+          python3 - <<'P'
+          import glob,io,base64,re
+          from PIL import Image
+          fs=sorted(glob.glob('shots/*.png'),key=lambda f:int((re.findall(r'(\d+)-',f) or [99])[0]))
+          for f in fs:
+              i=Image.open(f).convert('RGB');i=i.resize((400,int(i.height*400/i.width)));b=io.BytesIO();i.save(b,'WEBP',quality=45)
+              print('IMG',f,base64.b64encode(b.getvalue()).decode())
+          P
