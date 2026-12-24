@@ -103,7 +103,7 @@ a.btn{font:inherit;font-weight:800;border:0;background:var(--ok);color:#fff;bord
 button.big{flex:1;font-size:20px;padding:16px 12px;border-radius:12px}
 #tor{font-size:22px}
 #last{margin-top:10px;min-height:92px;padding:12px;border-radius:12px;background:var(--hl)}
-#last .big{font-size:36px;font-weight:800;line-height:1.1;color:var(--ac)}
+#last .big{font-size:36px;font-weight:800;line-height:1.1;color:var(--ac)}#last .big.few{color:var(--lot)}#last .big.neg{color:var(--er)}
 #last .meta{display:flex;justify-content:space-between;margin-top:6px;color:var(--mut)}
 .kbrow{margin-top:10px}
 #scan{font-size:16px;direction:ltr;text-align:center;letter-spacing:1px;padding:9px}
@@ -368,7 +368,7 @@ function render(){
   $("tc").textContent=tc;$("tw").textContent=tw.toFixed(3);setGo();
   var q=seqs(),l="";
   for(var i=scans.length-1;i>=0;i--){var s=scans[i];l+='<tr data-i="'+i+'"><td>'+s.c+'</td><td>'+esc(colorOf(s.c))+whTag(s)+'</td><td>'+s.w.toFixed(3)+'</td><td>'+q[i]+'</td><td><button class="x" data-d="'+i+'">✕</button></td></tr>'}
-  $("list").innerHTML=l;
+  $("list").innerHTML=l;whTint();
 }
 $("sum").addEventListener("input",function(e){var c=e.target.getAttribute("data-c");if(c){colors[c]=e.target.value;save()}});
 $("sum").addEventListener("change",render);
@@ -833,6 +833,12 @@ function whLine(s){
   if(!has)t="هاللون لسا ما انجرد ب"+whAt(s.xw);else t="باقي "+whN(v[0])+" توب · "+whKg(v[1])+" كغ";
   return '<div class="whl"><span>'+(s.xt==="ret"?"↩ رجع على ":"📤 انسحب من ")+esc(whAt(s.xw))+"<br>"+(has&&whNeg(v[0],v[1])?'<span class="warn">⚠ '+t+"، راجع رصيده</span>":t)+'</span><button type="button" data-whu="'+s.x+'">↩ إلغاء</button></div>';
 }
+/* the name of the colour just scanned goes by its balance in the place on the order's button, this roll counted: a minus red, under the limit yellow, anything else the usual blue */
+function whTint(){
+  var L=$("last"),e=L.querySelector("div.big"),v=wh.on&&e?whVal(whCell(whEff(),parseInt(e.textContent,10),whPlace(curOrder()))):null,b=L.querySelector("[data-whu]"),s;
+  if(e)e.className="big"+(!v?"":whNeg(v[0],v[1])?" neg":whFew(v[0],v[1])?" few":"");
+  if(b&&(s=scans.filter(function(x){return x.x===b.getAttribute("data-whu")})[0]))b.parentNode.outerHTML=whLine(s);
+}
 $("last").addEventListener("click",function(e){var u=e.target.getAttribute("data-whu");
   if(u){for(var i=scans.length-1;i>=0;i--)if(scans[i].x===u){whDel(scans.splice(i,1));save();render();$("last").innerHTML='<span class="hint">انلغى التوب، وما انحسب بالرصيد.</span>';break}}});
 /* the place of an order is its own 📦 مخزن / 🏪 محل button: what it shows is where the next roll comes out of (or goes back to) */
@@ -896,7 +902,7 @@ function whShow(keep){
   document.querySelectorAll("[data-whw]").forEach(function(d){d.innerHTML=wh.names.map(function(n){return '<button type="button" data-w="'+n[0]+'" class="whp'+n[0]+(n[0]===wh.w?" on":"")+'">'+WHL[n[0]]+"</button>"}).join("")});
   whUI();whDraw();
 }
-function whDraw(){whStat();if(whPage==="in"){wiInfo();wiLog()}if(whPage==="bal")wbDraw();if(!$("whm").hidden&&whs.c)whCode(whs.c,true);whBad()}
+function whDraw(){whStat();whTint();if(whPage==="in"){wiInfo();wiLog()}if(whPage==="bal")wbDraw();if(!$("whm").hidden&&whs.c)whCode(whs.c,true);whBad()}
 function whStat(){
   if(whPage==="out"||whPage==="ret")whMix();
   var n=0;whQ.forEach(function(x){n+=x.op.ids?x.op.ids.length:1});var E={net:"بانتظار النت",pin:"كلمة السر غلط",setpass:"كلمة السر مش محطوطة بالكود، أو أقصر من 6",locked:"محاولات غلط كتير، بيرجع بعد 5 دقايق",busy:"الجدول مشغول، عم جرّب"};
