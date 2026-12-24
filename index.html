@@ -113,7 +113,7 @@ html.seton{overflow:hidden}
 button.big{flex:1;font-size:20px;padding:16px 12px;border-radius:12px}
 #tor{font-size:22px}
 #last{margin-top:10px;min-height:92px;padding:12px;border-radius:12px;background:var(--hl)}
-#last .rw{display:inline-block;white-space:nowrap;font-size:.86em;margin-inline-start:10px}#last .rw:empty{display:none}#last .big{font-size:36px;font-weight:800;line-height:1.1;color:var(--ac)}#last .big.few{color:var(--lot)}#last .big.neg{color:var(--er)}
+#last .rw{white-space:nowrap;font-size:.88em}#last .rw:empty{display:none}#last .big{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px;font-size:32px;font-weight:800;line-height:1.1;color:var(--ac)}#last .big.few{color:var(--lot)}#last .big.neg{color:var(--er)}
 #last .meta{display:flex;justify-content:space-between;margin-top:6px;color:var(--mut)}
 .kbrow{margin-top:10px}
 #scan{font-size:16px;direction:ltr;text-align:center;letter-spacing:1px;padding:9px}
@@ -152,7 +152,7 @@ td input{padding:6px;text-align:center}
 .wrap{overflow-x:auto}
 .x{padding:2px 10px;min-height:34px;color:var(--er);border-color:transparent;background:transparent}
 .actions{margin-top:12px}
-#manp .row{padding-bottom:8px}#manp .row input{flex:1 1 0;width:0;min-width:0;padding:12px 8px}#manp #mq{flex-grow:.8}#ma{width:100%;font-size:18px;min-height:50px;white-space:normal}#mqh{margin:8px 2px 12px}
+#manp .row{padding-bottom:8px}#manp .row input{flex:1 1 0;width:0;min-width:0;padding:12px 8px}#manp #mq{flex-grow:.8}#manp .row input::placeholder{font-size:.88em}#ma{width:100%;font-size:18px;min-height:50px;white-space:normal}#mqh{margin:8px 2px 12px}
 .tabs{flex-basis:100%;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 0}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:6px 10px;border-radius:999px;font-size:14px;max-width:180px}
@@ -1253,7 +1253,7 @@ function pfDraw(){
    +'<label>وين دخل<select data-f="w"><option value="1"'+(pf.w===1?" selected":"")+">📦 مخزن</option><option value=\"2\""+(pf.w===2?" selected":"")+">🏪 محل</option></select></label>"
    +'<label>رقم الرسالة<input data-f="ms" inputmode="numeric" autocomplete="off" enterkeyhint="next" value="'+esc(pf.ms)+'"></label>'
    +'<label>ملاحظة<input data-f="note" autocomplete="off" enterkeyhint="next" value="'+esc(pf.note)+'"></label></div></div><h2>الألوان</h2><div class="card" id="wf_r">'
-   +pf.rows.map(function(r,i){var I=function(k,t){return "<label>"+t+'<input data-r="'+i+'" data-k="'+k+'" inputmode="'+(wh.calc?"none":k==="n"?"numeric":"decimal")+'" autocomplete="off" enterkeyhint="next" value="'+esc(pcShow(r[k]))+'"></label>'};
+   +pf.rows.map(function(r,i){var I=function(k,t){return "<label>"+t+'<input data-r="'+i+'" data-k="'+k+'" '+(wh.calc?'readonly inputmode="none"':'inputmode="'+(k==="n"?"numeric":"decimal")+'"')+' autocomplete="off" enterkeyhint="next" value="'+esc(pcShow(r[k]))+'"></label>'};
      return '<div class="wfr"><div class="h"><input data-r="'+i+'" data-k="c" autocomplete="off" enterkeyhint="next" placeholder="كود أو اسم" aria-label="كود اللون أو اسمه" value="'+esc(r.c)+'"><b id="wf_h'+i+'"></b>'+(pf.rows.length>1?'<button type="button" data-x="'+i+'" title="شيل هاللون" aria-label="شيل هاللون">✕</button>':"")+'</div><div class="whf" style="flex-wrap:wrap;margin:0 0 8px" id="wf_s'+i+'" hidden></div><div class="wf4">'+I("raw","خام")+I("n","أتواب")+I("g","جاهز ستيكر")+I("pap","جاهز ورقة")+'</div><div class="wsw" id="wf_w'+i+'"></div></div>'}).join("")
    +'<button type="button" id="wf_add" style="width:100%">+ لون جديد</button></div><div class="wtot" id="wf_t"></div><div class="hint" style="text-align:center">جاهز الستيكر والأتواب بينزادوا على الرصيد. الخام ووزن الورقة للعلم بس. وبتقدر تكتب جمع، متل 250+250.</div><div id="wf_m"></div>'
    +'<button type="button" class="p" id="wf_go">'+(pf.edit?"احفظ التعديل":"سجّل الإذن وزيده على الرصيد")+"</button>"+(pf.edit?'<button type="button" id="wf_no">اترك التعديل</button><button type="button" id="wf_del">إلغاء الإذن كله</button>':"");
@@ -1294,11 +1294,11 @@ $("ws_new").addEventListener("click",function(e){var t=e.target,c=t.getAttribute
   else if(t.id==="wf_go")pfSave();
   else if(t.id==="wf_no"){pf=pfNew(pf);pfKeep();$("ws_new").innerHTML="";wsGo("list")}
   else if(t.id==="wf_del")pfVoid()});
-/* the calculator: takes the place of the phone's keyboard in خام, أتواب and the two جاهز. A box keeps the whole sum he typed (250+248.5), and shows its total once he leaves it */
+/* the calculator: takes the place of the phone's keyboard in خام, أتواب and the two جاهز. The box shows the total and keeps the whole sum he typed (250+248.5), so one figure in it can still be corrected */
 var pc={el:null},PCN={raw:"خام",n:"أتواب",g:"جاهز ستيكر",pap:"جاهز ورقة"};
 function pcShow(v){if(!wh.calc||String(v).indexOf("+")<0)return v;var x=wsNum(v);return x===null||isNaN(x)?v:String(Math.round(x*1000)/1000)}
 function pcOf(el){var k=el&&el.getAttribute&&el.getAttribute("data-k");return wh.calc&&PCN[k]&&el.closest("#ws_new")?{i:+el.getAttribute("data-r"),k:k}:null}
-function pcOpen(el){var o=pcOf(el);if(!o)return;if(pc.el&&pc.el!==el)pcLeave();pc.el=el;pc.i=o.i;pc.k=o.k;el.classList.add("pcon");el.value=pf.rows[o.i][o.k];$("pc").hidden=false;$("ws").style.paddingBottom=$("pc").offsetHeight+"px";pcDraw();pcSee()}
+function pcOpen(el){var o=pcOf(el);if(!o)return;if(pc.el&&pc.el!==el)pcLeave();pc.el=el;pc.i=o.i;pc.k=o.k;el.classList.add("pcon");$("pc").hidden=false;$("ws").style.paddingBottom=$("pc").offsetHeight+"px";pcDraw();pcSee()}
 /* leaving a box: a plus or a point left hanging goes, and the total shows */
 function pcLeave(){var el=pc.el;if(!el)return;pc.el=null;el.classList.remove("pcon");var r=pf.rows[pc.i];if(!r||!el.isConnected)return;r[pc.k]=r[pc.k].replace(/[+.]+$/,"");el.value=pcShow(r[pc.k]);pfKeep()}
 function pcShut(){var el=pc.el;pcLeave();$("pc").hidden=true;$("ws").style.paddingBottom="";if(el&&el.isConnected&&document.activeElement===el)el.blur()}
@@ -1321,8 +1321,10 @@ function pcKey(k){
   else if(k==="."&&(pc.k==="n"||t.indexOf(".")>=0))return;
   if(k==="+")v+="+";else if(k===".")v+=t?".":"0.";
   else if(/^\d$/.test(k)){if(t.replace(".","").length>7)return;v=(t==="0"?v.slice(0,-1):v)+k}
-  el.value=v;el.dispatchEvent(new Event("input",{bubbles:true}));
+  pf.rows[pc.i][pc.k]=v;el.value=pcShow(v);$("wf_m").innerHTML="";pfKeep();pfLive();pcDraw();
 }
+/* a real keyboard still works in these boxes */
+$("ws_new").addEventListener("keydown",function(e){if(!pc.el||e.target!==pc.el||e.ctrlKey||e.metaKey||e.altKey)return;var k=e.key==="Backspace"?"b":e.key==="Delete"?"c":e.key===","||e.key==="٫"?".":dg(e.key||"");if(/^[\dbc.+]$/.test(k)&&(e.key.length===1?!/[bc]/.test(e.key):true)){e.preventDefault();pcKey(k)}});
 $("ws_new").addEventListener("focusin",function(e){pcOpen(e.target)});
 $("ws_new").addEventListener("focusout",function(){setTimeout(function(){if(pc.el&&document.activeElement!==pc.el&&!document.hidden)pcShut()},0)});
 /* a press on the calculator must not take the box's focus away. Digits, plus and ⌫ answer the moment they are touched; holding ⌫ empties the box */
