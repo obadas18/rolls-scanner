@@ -232,7 +232,7 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
   <label for="cust">👤 اسم العميل · طلبية <span id="onum">1</span> <small style="font-weight:400;color:var(--mut)">(اسحب الطلبية لفوق عشان تمسحها)</small></label>
   <div class="custrow"><input id="cust" placeholder="اكتب اسم العميل هنا" autocomplete="off" enterkeyhint="next"><button id="cx" type="button" title="مسح الاسم">✕</button></div>
   <div class="row"><button id="lm" style="display:none">🏪 محل</button><button id="lk" style="flex:1">📦 مخزن</button><button id="odel" type="button" class="del">🗑 حذف الطلبية</button></div>
-  <div class="whtype" id="whtype" hidden><div class="hint warn" id="whmix" style="margin:0" hidden></div><select id="whmv" aria-label="شو بتعمل هالطلبية بالرصيد"><option value="out">كل توب بينسحب من الرصيد فوراً</option><option value="none">عدّ بس، بدون ما ينسحب من الرصيد</option></select></div>
+  <div class="whtype" id="whtype" hidden><div class="hint warn" id="whmix" style="margin:0" hidden></div><select id="whmv" aria-label="شو بتعمل هالطلبية بالرصيد"><option value="out">كل توب بينسحب من الرصيد فوراً</option><option value="none">إيقاف السحب من الرصيد</option></select></div>
 </section>
 
 <section class="card scanc">
@@ -841,7 +841,7 @@ function whBack(l){l=l.filter(function(s){return s.x&&s.xv});if(!l.length)return
 function whCust(){var n=($("cust").value||"").trim(),l=whLive(curOrder()).filter(function(s){return s.k!==n});if(!n||!l.length)return;if(whPush({op:"edit",ids:l.map(function(s){return s.x}),k:n}))l.forEach(function(s){s.k=n});save()}
 function whLine(s){
   if(!wh.on)return "";
-  if(!s.x)return whType(curOrder())?"":'<div class="whl"><span>عدّ بس، ما انسحب من الرصيد</span></div>';
+  if(!s.x)return whType(curOrder())?"":'<div class="whl"><span>إيقاف السحب من الرصيد: هالتوب ما انسحب</span></div>';
   var x=whCell(whEff(),s.c,s.xw),t,has=whHas(x),v=whVal(x);
   if(!has)t="هاللون لسا ما انجرد ب"+whAt(s.xw);else t="باقي "+whN(v[0])+" توب · "+whKg(v[1])+" كغ";
   return '<div class="whl"><span>'+(s.xt==="ret"?"↩ رجع على ":"📤 انسحب من ")+esc(whAt(s.xw))+"<br>"+(has&&whNeg(v[0],v[1])?'<span class="warn">⚠ '+t+"، راجع رصيده</span>":t)+'</span><button type="button" data-whu="'+s.x+'">↩ إلغاء</button></div>';
@@ -930,7 +930,7 @@ function whSetW(w){if(wh.w===w)return;wh.w=w;whSave();whShow(true)}
 function whMix(){var n=whMixed(),e=$("whmix");e.hidden=!n;$("whtype").hidden=!wh.on||(whPage==="ret"&&!n);if(n)e.textContent="⚠ هالطلبية من مكانين: "+n[1]+" توب من المخزن، و"+n[2]+" من المحل"}
 $("whmv").onchange=function(){var o=curOrder(),v=this.value;o.mv=v;save();whShow(true);
   var l=scans.filter(function(s){return !s.x});if(v!=="out"||!l.length)return;
-  whAsk("في "+l.length+" توب انعدّوا قبل","بدك ينسحبوا كمان من "+whAt(whPlace(o))+"؟",[["إي، اسحبهم هلأ",function(){l.forEach(function(s){whAdd(s,true)});save();render();whShow(true)},"p"],["لأ، بس التوبات الجاية",null]])};
+  whAsk("في "+l.length+" توب ما انسحبوا من الرصيد","بدك ينسحبوا كمان من "+whAt(whPlace(o))+"؟",[["إي، اسحبهم هلأ",function(){l.forEach(function(s){whAdd(s,true)});save();render();whShow(true)},"p"],["لأ، بس التوبات الجاية",null]])};
 
 /* all colours, with a search by code or name */
 function whNorm(s){return dg(s||"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g," ").trim().toLowerCase()}
