@@ -209,7 +209,7 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
 .wp{background:var(--card);border:1px solid var(--bd);border-radius:14px;margin-bottom:8px;overflow:hidden}.wp>button{display:block;width:100%;border:0;background:none;text-align:start;padding:12px;color:var(--tx);font-weight:400;white-space:normal}
 .wp .h,.wp .s{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.wp .h b{font-size:16px;font-weight:800}.wp .h i{font-style:normal;font-weight:800;font-size:17px;color:var(--ac);white-space:nowrap}.wp .s{font-size:13px;color:var(--mut);margin-top:4px}
 .wtag{display:inline-block;border-radius:99px;padding:1px 9px;font-weight:700;font-size:12px;background:var(--hl);color:var(--ac)}.wtag.p1{background:#7c3aed26;color:#6d28d9}:root[data-theme="dark"] .wtag.p1{color:#c4b5fd}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wtag.p1{color:#c4b5fd}}
-.wpb{padding:0 12px 12px;animation:wsin .2s ease-out}@keyframes wsin{from{opacity:0;transform:translateY(-6px)}}.wpb table{width:100%}.wpb td,.wpb th{font-size:14px;padding:7px 2px}.wpb .ok{color:var(--ok);font-weight:700;font-size:13px;margin:8px 0}
+.wpb{padding:0 12px 12px;animation:wsin .2s ease-out}@keyframes wsin{from{opacity:0;transform:translateY(-6px)}}.wpb table{width:100%}.wpb td,.wpb th{font-size:14px;padding:7px 2px}.wpb td:first-child,.wpb th:first-child{text-align:start}#wp_q{background:var(--card)}.wpb .ok{color:var(--ok);font-weight:700;font-size:13px;margin:8px 0}
 .wch{display:flex;gap:7px;overflow-x:auto;margin:10px 0 0}.wch button{flex:none;border-radius:999px;font-size:14px;min-height:40px;padding:6px 14px}.wch button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
 .whero{border-radius:18px;padding:16px;background:linear-gradient(135deg,#dbeafe,#ede9fe);color:#12336b}.whero .n{font-size:42px;font-weight:800;line-height:1.15}.whero .n small{font-size:18px}.whero .l{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:#3f4a63}.whero .l button{min-height:36px;padding:2px 14px;font-size:18px;background:rgba(255,255,255,.7);border:0;color:#12336b}.whero .l button:disabled{opacity:.3}
 .whero .t{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;text-align:center}.whero .t div{background:rgba(255,255,255,.7);border-radius:12px;padding:8px 2px;font-size:12px;color:#3f4a63}.whero .t b{display:block;font-size:20px;font-weight:800;color:#12336b}
@@ -1167,19 +1167,21 @@ function wsAuth(done){/* ok, none = no fingerprint or lock on this phone, old = 
   if(!window.PublicKeyCredential||!navigator.credentials){done("none");return}
   var id="";try{id=localStorage.getItem(BIO_KEY)||""}catch(e){}
   var ok=function(c){done(c?"ok":"no")},no=function(){done("no")};
-  var make=function(){return navigator.credentials.create({publicKey:{challenge:wsRand(32),rp:{name:"JO TEX Scan"},user:{id:wsRand(16),name:wh.who||"JO TEX",displayName:wh.who||"JO TEX"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},timeout:60000,attestation:"none"}}).then(function(c){if(c)try{localStorage.setItem(BIO_KEY,wsB64(c.rawId))}catch(e){}return c})};
+  var make=function(){return navigator.credentials.create({publicKey:{challenge:wsRand(32),rp:{name:"JO TEX Scan"},user:{id:wsRand(16),name:wh.who||"JO TEX",displayName:wh.who||"JO TEX"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},timeout:60000,attestation:"none"},signal:wp.ctl?wp.ctl.signal:undefined}).then(function(c){if(c)try{localStorage.setItem(BIO_KEY,wsB64(c.rawId))}catch(e){}return c})};
   PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(function(y){
     if(!y){done("none");return}
     if(!id||wp.fail>1){wp.fail=0;make().then(ok,no);return}
-    navigator.credentials.get({publicKey:{challenge:wsRand(32),allowCredentials:[{type:"public-key",id:wsUn64(id),transports:["internal"]}],userVerification:"required",timeout:60000}}).then(function(c){var a=c&&c.response&&c.response.authenticatorData?new Uint8Array(c.response.authenticatorData):null;ok(a&&(a[32]&4))},no);
+    navigator.credentials.get({publicKey:{challenge:wsRand(32),allowCredentials:[{type:"public-key",id:wsUn64(id),transports:["internal"]}],userVerification:"required",timeout:60000},signal:wp.ctl?wp.ctl.signal:undefined}).then(function(c){var a=c&&c.response&&c.response.authenticatorData?new Uint8Array(c.response.authenticatorData):null;ok(a&&(a[32]&4))},no);
   }).catch(no);
 }
+/* one ask at a time: pressing again drops the one that hangs and asks anew */
+function wsAsk(f){var n=wp.ask=(wp.ask||0)+1;if(wp.ctl)wp.ctl.abort();wp.ctl=window.AbortController?new AbortController():null;wp.auth=true;wsAuth(function(r){if(n!==wp.ask)return;wp.auth=false;wp.ctl=null;f(r)})}
 function wsOpen(){
-  if(wp.auth)return;wp.auth=true;
-  wsAuth(function(r){wp.auth=false;wp.none=r==="none"||r==="old"?r:false;wp.fail=r==="ok"?0:(wp.fail||0)+1;if(r==="ok"){wp.open=true;whShow(true);whSync()}else wsLock()});
+  wsAsk(function(r){wp.none=r==="none"||r==="old"?r:false;wp.fail=r==="ok"?0:(wp.fail||0)+1;if(r==="ok"){wp.open=true;whShow(true);whSync()}else wsLock()});
+  if(wp.auth){wsLock();$("wl").querySelector("p").textContent="ناطر بصمتك..."}
 }
 function wsLock(){
-  var n=wp.none,T=n==="old"?["📲","البصمة بدها نسخة التطبيق الجديدة","لحد ما تنزل، افتح الوارد من رابط السكنر بالمتصفح."]:n?["👆","ما في بصمة على هالموبايل","ضيف بصمة من إعدادات الموبايل، وارجع افتح الوارد."]:["🔒","الوارد مقفول",wp.fail?"ما فتح. جرّب مرة تانية.":"حط بصمتك ليفتح. بيرجع يتسكّر لحاله لما تطلع من السكنر."];
+  var n=wp.none,T=n==="old"?["📲","البصمة بدها نسخة التطبيق الجديدة","لحد ما تنزل، افتح الوارد من رابط السكنر بالمتصفح."]:n?["👆","ما في بصمة على هالموبايل","ضيف بصمة من إعدادات الموبايل، وارجع افتح الوارد."]:["🔒","الوارد مقفول",wp.fail?"ما فتح. جرّب مرة تانية، وتأكد إن في بصمة مضافة على الموبايل.":"حط بصمتك ليفتح. بيرجع يتسكّر لحاله لما تطلع من السكنر."];
   $("wl").innerHTML='<div class="e">'+T[0]+"</div><b>"+T[1]+"</b><p>"+T[2]+'</p><button type="button" class="p" id="wl_go">'+(n?"جرّب مرة تانية":"👆 افتح ببصمتك")+"</button>"+(whUrl()==="demo"?'<button type="button" id="wl_skip">افتحه بدون بصمة (بالتجربة بس)</button>':"");
 }
 $("wl").addEventListener("click",function(e){if(e.target.id==="wl_go")wsOpen();if(e.target.id==="wl_skip"&&whUrl()==="demo"){wp.open=true;whShow(true);whSync()}});
@@ -1415,7 +1417,7 @@ $("wh_demo").onclick=function(){if(wh.pin&&wh.url!=="demo"&&whUrl()){$("wh_st").
 $("wh_on").onchange=function(){if(this.checked&&!(whUrl()&&(wh.pin||whUrl()==="demo"))){this.checked=false;$("wh_st").innerHTML='<span class="bad">اربطه أول، أو جرّبه بدون ربط</span>';return}if(!this.checked&&wh.url==="demo")whEndDemo();wh.on=this.checked;whSave();if(wh.on)whOnNow();else{whShow();renderTabs()}};
 ["out","ret","in","bal"].forEach(function(k){$("wh_f_"+k).onchange=function(){wh.f[k]=this.checked;whSave();whShow();renderTabs()}});
 /* taking the fingerprint off asks for it first, or anyone holding the phone could */
-$("wh_bio").onchange=function(){var b=this;if(b.checked||whUrl()==="demo"){wh.bio=b.checked;if(b.checked)wp.open=false;whSave();whShow(true);return}b.checked=true;if(wp.auth)return;wp.auth=true;wsAuth(function(r){wp.auth=false;if(r==="ok"){wh.bio=false;whSave()}else $("wh_st").innerHTML='<span class="bad">بدها بصمتك لتنطفي</span>';whShow(true)})};
+$("wh_bio").onchange=function(){var b=this;if(b.checked||whUrl()==="demo"){wh.bio=b.checked;if(b.checked)wp.open=false;whSave();whShow(true);return}b.checked=true;wsAsk(function(r){if(r==="ok"){wh.bio=false;whSave()}else $("wh_st").innerHTML='<span class="bad">بدها بصمتك لتنطفي</span>';whShow(true)})};
 $("wh_low").onchange=function(){wh.low.on=this.checked;whSave();whUI();whDraw()};
 $("wh_lowkg").onchange=function(){var v=wiNum("wh_lowkg");if(v>0){wh.low.kg=v;whSave()}this.value=wh.low.kg;whDraw()};
 $("wh_who").onchange=function(){wh.who=this.value.trim();whSave()};
