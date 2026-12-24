@@ -90,15 +90,16 @@ a.btn{font:inherit;font-weight:800;border:0;background:var(--ok);color:#fff;bord
 .brand span{font-size:12px;color:var(--mut)}
 .chip{max-width:45%;background:var(--ac);color:var(--acx);border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip.empty{background:transparent;color:var(--wn);border:1px dashed var(--wn)}
-.top .chip{max-width:30%}
+.top .chip{max-width:30%}.brand{min-width:0;overflow:hidden;white-space:nowrap}
+@media(max-width:400px){.top{column-gap:8px}.logo{width:40px;height:40px}.brand b{font-size:17px}.brand span{font-size:11px}#cchip{font-size:12px;padding:5px 9px}}
 .tbtn{display:flex;gap:6px;flex:none}#th,#gear{width:42px;min-height:42px;padding:0;font-size:19px;line-height:1}
 /* settings: a sheet from below, opened by the gear */
 #setb{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:12;display:flex;align-items:flex-end;justify-content:center}#setb[hidden]{display:none}
-#sets{width:100%;max-width:640px;height:90vh;height:90dvh;background:var(--bg);border-radius:18px 18px 0 0;display:flex;flex-direction:column;animation:setin .18s ease-out}
+#sets{width:100%;max-width:640px;min-height:50vh;max-height:90vh;max-height:90dvh;background:var(--bg);border-radius:18px 18px 0 0;display:flex;flex-direction:column;animation:setin .18s ease-out}
 @keyframes setin{from{transform:translateY(40%)}}
 .seth{flex:none;padding:8px 14px 10px;touch-action:none;border-bottom:1px solid var(--bd)}.seth::before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:var(--bd);margin:0 auto 8px}
 .seth>div{display:flex;align-items:center;justify-content:space-between}.seth b{font-size:19px;font-weight:800}#setx{width:42px;min-height:42px;padding:0;font-size:18px}
-#setc{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:2px 12px 32px}
+#setc{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 12px 32px}
 html.seton{overflow:hidden}
 /* customer */
 .cust{background:var(--hl);border:2px solid var(--ac);border-radius:14px;padding:10px 12px}
