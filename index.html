@@ -66,10 +66,10 @@
 }
 </style>
 <style>
-:root{--bg:#eef2f7;--card:#fff;--tx:#0f1b2d;--mut:#5d6b7e;--ac:#1565c0;--acx:#fff;--er:#c62828;--wn:#b45309;--ok:#1fa855;--bd:#dbe2ec;--hl:#e7f0fb;--ink2:#3f4248;--lo:#eab308;--lot:#c08a00;
+:root{--bg:#eef2f7;--card:#fff;--tx:#0f1b2d;--mut:#5d6b7e;--ac:#1565c0;--acx:#fff;--er:#c62828;--wn:#b45309;--ok:#1fa855;--bd:#dbe2ec;--hl:#e7f0fb;--ink2:#3f4248;--lot:#c08a00;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--card:#131c2e;--tx:#e6edf7;--mut:#93a2b8;--ac:#4da3ff;--acx:#06172e;--er:#f87171;--wn:#fbbf24;--ok:#22c55e;--bd:#24314a;--hl:#16263f;--ink2:#c9d1dc;--lo:#facc15;--lot:#facc15}}
-:root[data-theme="dark"]{--bg:#0b1220;--card:#131c2e;--tx:#e6edf7;--mut:#93a2b8;--ac:#4da3ff;--acx:#06172e;--er:#f87171;--wn:#fbbf24;--ok:#22c55e;--bd:#24314a;--hl:#16263f;--ink2:#c9d1dc;--lo:#facc15;--lot:#facc15}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--card:#131c2e;--tx:#e6edf7;--mut:#93a2b8;--ac:#4da3ff;--acx:#06172e;--er:#f87171;--wn:#fbbf24;--ok:#22c55e;--bd:#24314a;--hl:#16263f;--ink2:#c9d1dc;--lot:#facc15}}
+:root[data-theme="dark"]{--bg:#0b1220;--card:#131c2e;--tx:#e6edf7;--mut:#93a2b8;--ac:#4da3ff;--acx:#06172e;--er:#f87171;--wn:#fbbf24;--ok:#22c55e;--bd:#24314a;--hl:#16263f;--ink2:#c9d1dc;--lot:#facc15}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--tx);font-family:Tajawal,system-ui,sans-serif;font-size:16px;padding:0 12px 40px;max-width:640px;margin:auto}
@@ -180,7 +180,7 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
 .whc .h i{white-space:nowrap}.whc em{font-style:normal}.whc .g span.pos b{color:var(--ac)}.whc .g small{display:block;color:var(--mut)}.whc .warn,.whc .g span.pos em.warn{color:var(--wn)}
 .whsum{border-color:var(--ac)}.whsum .tot{font-size:23px;font-weight:800;color:var(--ac);margin-top:2px;line-height:1.35}
 .whsum .g span{border-inline-start:4px solid #7c3aed}.whsum .g span.s2{border-color:var(--ac)}.whsum .n{font-size:13px;color:var(--mut);margin-top:8px;line-height:1.6}
-.whc .neg,.whc .neg b,.whc .neg i,.whc i.neg{color:var(--er)!important}.whc.low .h,.whc.low .h i{color:var(--lot)}.whc .g span.few b{color:var(--lot)}.whc .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--lo);margin-inline-start:7px;vertical-align:middle}/* balance page: محل on the right, مخزن on the left */#p_bal .whc .g>span:last-child,#whmb .whc .g>span:last-child{order:-1}.whc .g span.neg{background:color-mix(in srgb,var(--er) 14%,var(--card));border-color:var(--er);box-shadow:inset 0 0 0 1px var(--er)}
+.whc .neg,.whc .neg b,.whc .neg i,.whc i.neg{color:var(--er)!important}.whc.low .h i{color:var(--lot)}/* balance page: محل on the right, مخزن on the left */#p_bal .whc .g>span:last-child,#whmb .whc .g>span:last-child{order:-1}
 .whc.bare{border:0;padding:0;margin:0;background:none}.whc.bare .h{font-size:20px}
 .whf{display:flex;gap:6px;overflow-x:auto;margin:8px 0}.whf button{flex:none;border-radius:999px;font-size:14px;min-height:40px;padding:6px 12px}
 .whin{display:grid;gap:10px}.whin .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.whin label{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:700}.whin input{font-size:20px;font-weight:700}
@@ -933,10 +933,10 @@ function whG(n,g,part){return g||part&&n?(g?whKg(g)+" كغ":""):n>0?'<em class="
 function whTwo(kg,n){return (kg?"<b>"+kg+"</b>":"")+"<b>"+whN(n)+" توب</b>"}
 function whCells(b,c){return '<div class="g">'+wh.names.map(function(n){var x=whCell(b,c,n[0]),v=whVal(x);
   if(!v)return '<span class="no">'+WHL[n[0]]+"<b>ما انجرد</b></span>";
-  return '<span class="'+(whNeg(v[0],v[1])?"neg":whFew(v[0],v[1])?"pos few":"pos")+'">'+WHL[n[0]]+whTwo(whG(v[0],v[1],!x[0]),v[0])+(whHas(x)?"":"<small>رصيده ما دخل</small>")+"</span>"}).join("")+"</div>"}
+  return '<span class="'+(whNeg(v[0],v[1])?"neg":"pos")+'">'+WHL[n[0]]+whTwo(whG(v[0],v[1],!x[0]),v[0])+(whHas(x)?"":"<small>رصيده ما دخل</small>")+"</span>"}).join("")+"</div>"}
 /* a colour's own total: its entered places, or while none is entered the net of what moved */
 function whTot(b,c){var t={n:0,g:0,k:0,no:false},inn=whIn(b,c);wh.names.forEach(function(w){var x=whCell(b,c,w[0]),v=whVal(x);if(v&&(whHas(x)||!inn)){t.n+=v[0];t.g+=v[1];t.k++;if(v[0]>0&&!v[1])t.no=true}});return t}
-function whHead(b,c){var t=whTot(b,c);return '<div class="h"><span>'+c+(colorOf(c)?" · "+esc(colorOf(c)):"")+(whLow(b,c)?'<span class="dot" role="img" aria-label="تحت '+wh.low.kg+' كغ"></span>':"")+"</span>"+(t.k?'<i class="'+(whNeg(t.n,t.g)?"neg":"")+'">'+(t.g||!t.n?whKg(t.g)+" كغ · ":"")+whN(t.n)+" توب</i>":"<small>لسا ما دخل</small>")+"</div>"}
+function whHead(b,c){var t=whTot(b,c);return '<div class="h"><span>'+c+(colorOf(c)?" · "+esc(colorOf(c)):"")+"</span>"+(t.k?'<i class="'+(whNeg(t.n,t.g)?"neg":"")+'">'+(t.g||!t.n?whKg(t.g)+" كغ · ":"")+whN(t.n)+" توب</i>":"<small>لسا ما دخل</small>")+"</div>"}
 /* the total of what is in stock: only colours whose stock was entered can count, so it says how many those are and what moved outside them */
 function whSum(b,l,q){
   var P={},N=0,G=0,k=0,no=0,o=0;wh.names.forEach(function(n){P[n[0]]=[0,0,0]});
@@ -949,7 +949,7 @@ function whSum(b,l,q){
     +(k&&o?" اللي مكتوب عليه «رصيده ما دخل» مش محسوب بالمجموع.":"")+(no?'<br><b class="warn">⚠ أرصدة مسجّلة بدون وزن: '+no+"، ووزنها مش محسوب.</b>":"")+"</div></div>";
 }
 function whMoved(b,c){return wh.names.some(function(n){return whVal(whCell(b,c,n[0]))})}
-/* running low: a shown weight that is under the limit in the settings and not a minus. Each place goes by its own weight, the name by the colour's total */
+/* running low: a shown weight that is under the limit in the settings and not a minus. On the balance only the colour's total goes yellow, on the scanning page the name of the scanned colour */
 function whFew(n,g){return wh.low.on&&!whNeg(n,g)&&!(n>0&&!g)&&g<wh.low.kg*1000}
 function whLow(b,c){var t=whTot(b,c);return t.k>0&&!t.no&&whFew(t.n,t.g)}
 function whCls(b,c){return "whc"+(whIn(b,c)?"":" no")+(whLow(b,c)?" low":"")}
