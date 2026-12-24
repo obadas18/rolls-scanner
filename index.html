@@ -1445,6 +1445,13 @@ $("wh_bio").onchange=function(){var b=this;if(b.checked||whUrl()==="demo"){wh.bi
 $("wh_low").onchange=function(){wh.low.on=this.checked;whSave();whUI();whDraw()};
 $("wh_lowkg").onchange=function(){var v=wiNum("wh_lowkg");if(v>0){wh.low.kg=v;whSave()}this.value=wh.low.kg;whDraw()};
 $("wh_who").onchange=function(){wh.who=this.value.trim();whSave()};
+/* the app's back button: closes what is open, then goes back to صادر; false = nothing left to close, leave the app */
+window.__nativeBack=function(){
+  if(!$("whm").hidden){if(whs.dead)return true;$("whm").hidden=true;var f=whs.esc;whs.esc=null;whs.c=0;if(f)f();return true}
+  if(!$("setb").hidden){setShut();return true}
+  if(wh.on&&(whPage==="in"||whPage==="bal")){whGo("out");return true}
+  return false;
+};
 function whInit(){try{if(localStorage.getItem("rolls_wiped")){localStorage.removeItem("rolls_wiped");whAsk("انمسح السكنر من هالموبايل","الطلبيات والزباين والمخزن انمسحوا. لترجع على المخزن، لازم صاحب الجدول يسمحلك من جديد.",[["تمام",null,"p"]])}}catch(e){}setTimeout(whAskWipe,900);
   whSave();whShow();renderTabs();var chk=function(){if(!wh.on&&wh.pin&&whUrl()!=="demo")whs.chk=true;return wh.on||whQ.length||whs.chk};/* switched off here, but still asks once whether it was stopped */
   if(chk())whLater(800);if(wh.ask){whUI();whAskSay();setTimeout(whAskAgain,1200)}setInterval(whAskAgain,15000);window.addEventListener("online",function(){whs.fail=0;whLater(200)});document.addEventListener("visibilitychange",function(){if(!document.hidden){if(chk())whLater(200);setTimeout(whAskAgain,300);whAskWipe()}});setInterval(function(){if(wh.on&&!document.hidden&&!whs.fail)whSync()},60000)}
