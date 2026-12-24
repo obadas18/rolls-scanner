@@ -288,7 +288,7 @@ input.pcon,input.pcon:focus,#ws_new .wf4 input.pcon{outline:0;background:var(--h
   <label for="cust">👤 اسم العميل · طلبية <span id="onum">1</span> <small style="font-weight:400;color:var(--mut)">(اسحب الطلبية لفوق عشان تمسحها)</small></label>
   <div class="custrow"><input id="cust" placeholder="اكتب اسم العميل هنا" autocomplete="off" enterkeyhint="next"><button id="cx" type="button" title="مسح الاسم">✕</button></div>
   <div class="row"><button id="lm" style="display:none">🏪 محل</button><button id="lk" style="flex:1">📦 مخزن</button><button id="odel" type="button" class="del">🗑 حذف الطلبية</button></div>
-  <div class="whtype" id="whtype" hidden><div class="hint warn" id="whmix" style="margin:0" hidden></div><select id="whmv" aria-label="شو بتعمل هالطلبية بالرصيد"><option value="out">كل توب بينسحب من الرصيد فوراً</option><option value="none">إيقاف السحب من الرصيد</option></select></div>
+  <div class="whtype" id="whtype" hidden><div class="hint warn" id="whmix" style="margin:0" hidden></div><select id="whmv" aria-label="شو بتعمل هالطلبية بالرصيد"><option value="out">السحب من الرصيد فوراً</option><option value="none">إيقاف السحب من الرصيد</option></select></div>
 </section>
 
 <section class="card scanc">
@@ -363,7 +363,7 @@ input.pcon,input.pcon:focus,#ws_new .wf4 input.pcon{outline:0;background:var(--h
     <label>اسم اللي بيستعمل هالموبايل<input id="wh_who" autocomplete="off" placeholder="بينكتب جنب كل حركة"><small>إذا غيّرته، بده موافقة من جديد.</small></label>
     <div class="row"><button type="button" class="p" id="wh_go" style="flex:1">اربط وشغّل</button><button type="button" id="wh_demo">جرّبه بدون ربط</button></div>
     <div class="hint" id="wh_st"></div>
-    <div class="row"><label class="chk"><input type="checkbox" id="wh_f_out"> صادر: كل توب بينسحب فوراً</label></div>
+    <div class="row"><label class="chk"><input type="checkbox" id="wh_f_out"> صادر: السحب من الرصيد فوراً</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="wh_f_ret"> صفحة المرتجع</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="wh_f_bal"> صفحة الرصيد</label></div>
     <div class="row" id="wh_f_inr"><label class="chk"><input type="checkbox" id="wh_f_in"> صفحة الوارد</label></div>
@@ -970,7 +970,7 @@ function whFlip(){
     if(move)l.forEach(function(s){s.xw=to});setLoc(WHL[to]);save();render();whShow(true)};
   if(!l.length){go(false);return true}
   var r=l[0].xt==="ret";
-  whAsk("بدك تقلب على "+whAt(to)+"؟","بهالطلبية "+sNs(l)+" توب "+(r?"راجعين على ":"مسحوبين من ")+whAt(l[0].xw)+".",[["إي، التوبات الجاية بس",function(){go(false)},"p"],["إي، وانقل كمان اللي قبل على "+whAt(to),function(){go(true)}],["خليها "+whName(l[0].xw),null]]);
+  whAsk("بدك تقلب على "+whAt(to)+"؟","بهالطلبية "+sNs(l)+" توب "+(r?"راجعين على ":"مسحوبين من ")+whAt(l[0].xw)+".",[["كمّل الطلبية",function(){go(false)},"p"],["نقل كل الطلبية",function(){go(true)}],["تراجع",null]]);
   return true;
 }
 /* a barcode from a Bluetooth scanner while another page is open only looks the colour up */
@@ -978,11 +978,11 @@ function whOther(v){if(!wh.on||whPage==="out"||whPage==="ret")return false;if(v.
 function whGone(o,go){
   var l=whLive(o);if(!l.length){go(false);return}
   var ret=l[0].xt==="ret";
-  whAsk("طلبية "+o.n+(o.name?" ("+o.name+")":""),sNs(l)+(ret?" توب مسجّلين مرتجع.":" توب مسحوبين من الرصيد."),[
-    ["امسحها من الشاشة بس، والرصيد بيضل متل ما هو",function(){go(false)},"p"],
-    [ret?"الغي المرتجع كله من الرصيد":"الغيها ورجّع التوبات للرصيد",function(){whDel(l);go(true)},"del"],["خليها",function(){renderTabs()}]]);
+  whAsk("طلبية "+o.n+(o.name?" ("+o.name+")":""),sNs(l)+(ret?" توب مسجّلين مرتجع. الحذف العادي بيخلّيهم مسجّلين.":" توب مسحوبين من الرصيد. الحذف العادي ما بيرجّعهم."),[
+    ["حذف عادي",function(){go(false)},"p"],
+    [ret?"حذف وإلغاء المرتجع":"حذف وإرجاع للرصيد",function(){whDel(l);go(true)},"del"],["تراجع",function(){renderTabs()}]]);
 }
-function whClear(go){var n=0,r=0;orders.list.forEach(function(o){n+=whLive(o).length;r+=sNs(whLive(o))});if(!n){go();return}whAsk("مسح كل الطلبيات من الشاشة","الرصيد بيضل متل ما هو: "+r+" توب مسجّلين ما بيرجعوا.",[["امسح من الشاشة",go,"p"],["خليها",null]])}
+function whClear(go){var n=0,r=0;orders.list.forEach(function(o){n+=whLive(o).length;r+=sNs(whLive(o))});if(!n){go();return}whAsk("مسح كل الطلبيات من الشاشة","الرصيد بيضل متل ما هو: "+r+" توب مسجّلين ما بيرجعوا.",[["حذف كل الطلبيات",go,"p"],["تراجع",null]])}
 function whAsk(t,sub,btns){
   var b=$("whmb");b.innerHTML="<h3>"+esc(t)+"</h3>"+(sub?'<div class="hint" style="margin:0;font-size:15px">'+esc(sub)+"</div>":"");
   btns.forEach(function(x){var k=document.createElement("button");k.type="button";k.textContent=x[0];k.className=x[2]||"";k.onclick=function(){$("whm").hidden=true;if(x[1])x[1]()};b.appendChild(k)});
@@ -1033,7 +1033,7 @@ function whSetW(w){if(wh.w===w)return;wh.w=w;whSave();whShow(true)}
 function whMix(){var n=whMixed(),q=function(w){return sNs(whLive(curOrder()).filter(function(s){return s.xw===w}))},e=$("whmix");e.hidden=!n;$("whtype").hidden=!wh.on||(whPage==="ret"&&!n);if(n)e.textContent="⚠ هالطلبية من مكانين: "+q(1)+" توب من المخزن، و"+q(2)+" من المحل"}
 $("whmv").onchange=function(){var o=curOrder(),v=this.value;o.mv=v;save();whShow(true);
   var l=scans.filter(function(s){return !s.x});if(v!=="out"||!l.length)return;
-  whAsk("في "+sNs(l)+" توب ما انسحبوا من الرصيد","بدك ينسحبوا كمان من "+whAt(whPlace(o))+"؟",[["إي، اسحبهم هلأ",function(){l.forEach(function(s){whAdd(s,true)});save();render();whShow(true)},"p"],["لأ، بس التوبات الجاية",null]])};
+  whAsk("في "+sNs(l)+" توب ما انسحبوا من الرصيد","بدك ينسحبوا كمان من "+whAt(whPlace(o))+"؟",[["اسحب الكل",function(){l.forEach(function(s){whAdd(s,true)});save();render();whShow(true)},"p"],["الجاية بس",null]])};
 
 /* all colours, with a search by code or name */
 function whNorm(s){return dg(s||"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g," ").trim().toLowerCase()}
