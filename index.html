@@ -177,7 +177,11 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
 .whc .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:6px}
 .whc .g span{background:var(--hl);border-radius:8px;padding:6px 8px;font-size:12px;color:var(--mut)}.whc .g b{display:block;font-size:16px;color:var(--tx)}
 .whc.no{border-style:dashed;background:transparent}.whc.no .h{color:var(--mut)}.whc .g span.no b{color:var(--mut);font-weight:700;font-size:14px}
-.whc .neg b,.whc i.neg{color:var(--er)!important}
+.whc .h i{white-space:nowrap}.whc .h i small{font-weight:700;font-size:14px}.whc em{font-style:normal}.whc .warn{color:var(--wn)}
+.whsum{border-color:var(--ac)}.whsum .tot{font-size:17px;color:var(--mut);margin-top:2px}.whsum .tot b{font-size:28px;color:var(--ac)}.whsum .tot i{font-style:normal;font-weight:800;color:var(--tx);margin-inline-start:10px}
+.whsum .g span{border-inline-start:4px solid #7c3aed}.whsum .g span.s2{border-color:var(--ac)}.whsum .n b:not(.warn){color:var(--tx)}.whsum .n{font-size:13px;color:var(--mut);margin-top:8px;line-height:1.6}
+.whc .neg,.whc .neg b,.whc .neg i,.whc i.neg{color:var(--er)!important}.whc.minus{border:2px solid var(--er)}.whc .g span.neg{background:color-mix(in srgb,var(--er) 14%,var(--card));border-color:var(--er);box-shadow:inset 0 0 0 1px var(--er)}
+.whc.bare{border:0;padding:0;margin:0;background:none}.whc.bare .h{font-size:20px}
 .whf{display:flex;gap:6px;overflow-x:auto;margin:8px 0}.whf button{flex:none;border-radius:999px;font-size:14px;min-height:40px;padding:6px 12px}
 .whin{display:grid;gap:10px}.whin .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.whin label{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:700}.whin input{font-size:20px;font-weight:700}
 .whin .sv{white-space:normal;padding:12px;line-height:1.35}.whin .sv small{display:block;font-weight:400;font-size:13px;opacity:.9}
@@ -727,7 +731,10 @@ function whUrl(){return wh.url==="demo"?"demo":wh.url||WH_URL}
 function whName(w){for(var i=0;i<wh.names.length;i++)if(wh.names[i][0]===+w)return wh.names[i][1];return "مخزن"}
 var WHL={1:"📦 مخزن",2:"🏪 محل"};/* the same words the order has always kept in its place (loc) */
 function whAt(w){return "ال"+whName(w)}
-function whKg(g){return (g/1000).toLocaleString("en-US",{maximumFractionDigits:1})}
+/* numbers for the eye: the minus stays on the left of the number inside Arabic text, and a leftover under 50 g is a plain 0 */
+function whN(n){n=Math.round(n*10)/10||0;return (n<0?"\u200e-":"")+Math.abs(n).toLocaleString("en-US")}
+function whKg(g){return whN(g/1000)}
+function whNeg(n,g){return n<0||g<=-50}
 function whTime(t){var d=new Date(t),p=function(n){return (n<10?"0":"")+n};return d.getDate()+"/"+(d.getMonth()+1)+" "+p(d.getHours())+":"+p(d.getMinutes())}
 
 /* the queue: one storage key per movement, so nothing overwrites anything */
@@ -741,11 +748,11 @@ function whPush(op){
 function whDrop(qs){whQ=whQ.filter(function(x){if(!qs[x.op.q])return true;try{localStorage.removeItem(x.k)}catch(e){}return false})}
 
 /* balance as it is now: the sheet's last answer plus what is still waiting on this phone.
-   bal[code][warehouse] = [time it was counted, rolls, grams], or [0, rolls that came, rolls that left] while it isn't counted yet */
+   bal[code][warehouse] = [time it was counted, rolls, grams], or [0, rolls that came, rolls that left, grams that came, grams that left] while it isn't counted yet */
 function whEff(){
   var b=JSON.parse(JSON.stringify(wh.bal)),here={},off={};
   function cell(c,w){b[c]=b[c]||{};return b[c][w]=b[c][w]||[0,0,0]}
-  function ap(m,sg){if(m.t==="set")return;var x=cell(m.c,m.w),d=m.t==="out"?-1:1;if(!x[0]){x[d<0?2:1]+=sg*m.n;return}if(Math.floor(m.at/1000)<Math.floor(x[0]/1000))return;x[1]+=d*sg*m.n;x[2]+=d*sg*m.g}
+  function ap(m,sg){if(m.t==="set")return;var x=cell(m.c,m.w),d=m.t==="out"?-1:1;if(!x[0]){var i=d<0?2:1;x[i]+=sg*m.n;x[i+2]=(x[i+2]||0)+sg*m.g;return}if(Math.floor(m.at/1000)<Math.floor(x[0]/1000))return;x[1]+=d*sg*m.n;x[2]+=d*sg*m.g}
   whQ.forEach(function(x){var o=x.op;if(o.op==="add")here[o.id]=o;else if(o.op==="void"||o.op==="back")o.ids.forEach(function(i){if(here[i])off[i]=o.op==="void"})});
   var W={};whQ.forEach(function(x){var o=x.op;if(o.op==="edit"&&o.w)o.ids.forEach(function(i){if(here[i])W[i]=o.w})});
   whQ.forEach(function(x){var o=x.op;
@@ -796,7 +803,7 @@ function whDemo(b){
   try{localStorage.setItem(WH_DEMO,JSON.stringify(L))}catch(e){}
   var B={},s=function(t){return Math.floor(t/1000)};
   L.forEach(function(m){if(m.off||m.t!=="set")return;var x=(B[m.c]=B[m.c]||{})[m.w];if(!x||m.at>=x[0])B[m.c][m.w]=[m.at,m.n,m.g]});
-  L.forEach(function(m){if(m.off||m.t==="set")return;B[m.c]=B[m.c]||{};var x=B[m.c][m.w]=B[m.c][m.w]||[0,0,0],d=m.t==="out"?-1:1;if(!x[0])x[d<0?2:1]+=m.n;else if(s(m.at)>=s(x[0])){x[1]+=d*m.n;x[2]+=d*m.g}});
+  L.forEach(function(m){if(m.off||m.t==="set")return;B[m.c]=B[m.c]||{};var x=B[m.c][m.w]=B[m.c][m.w]||[0,0,0],d=m.t==="out"?-1:1;if(!x[0]){var i=d<0?2:1;x[i]+=m.n;x[i+2]=(x[i+2]||0)+m.g}else if(s(m.at)>=s(x[0])){x[1]+=d*m.n;x[2]+=d*m.g}});
   var q=b.log;return {ok:true,bal:B,done:done,bad:[],warn:[],log:q?L.filter(function(m){return (!q.c||m.c===q.c)&&(!q.t||m.t==="in"||m.t==="set")}).sort(function(x,y){return y.at-x.at}).slice(0,q.lim):null};
 }
 
@@ -821,8 +828,8 @@ function whLine(s){
   if(!wh.on)return "";
   if(!s.x)return whType(curOrder())?"":'<div class="whl"><span>عدّ بس، ما انسحب من الرصيد</span></div>';
   var x=whCell(whEff(),s.c,s.xw),t;
-  if(!x[0])t="هاللون لسا ما انجرد ب"+whAt(s.xw);else t="باقي "+x[1]+" توب · "+whKg(x[2])+" كغ";
-  return '<div class="whl"><span>'+(s.xt==="ret"?"↩ رجع على ":"📤 انسحب من ")+esc(whAt(s.xw))+"<br>"+(x[0]&&x[1]<0?'<span class="warn">⚠ '+t+"، راجع رصيده</span>":t)+'</span><button type="button" data-whu="'+s.x+'">↩ إلغاء</button></div>';
+  if(!x[0])t="هاللون لسا ما انجرد ب"+whAt(s.xw);else t="باقي "+whN(x[1])+" توب · "+whKg(x[2])+" كغ";
+  return '<div class="whl"><span>'+(s.xt==="ret"?"↩ رجع على ":"📤 انسحب من ")+esc(whAt(s.xw))+"<br>"+(x[0]&&whNeg(x[1],x[2])?'<span class="warn">⚠ '+t+"، راجع رصيده</span>":t)+'</span><button type="button" data-whu="'+s.x+'">↩ إلغاء</button></div>';
 }
 $("last").addEventListener("click",function(e){var u=e.target.getAttribute("data-whu");
   if(u){for(var i=scans.length-1;i>=0;i--)if(scans[i].x===u){whDel(scans.splice(i,1));save();render();$("last").innerHTML='<span class="hint">انلغى التوب، وما انحسب بالرصيد.</span>';break}}});
@@ -909,16 +916,32 @@ function whNorm(s){return dg(s||"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه"
 function whCodes(b){var m={};codes.c.forEach(function(c){m[c]=1});Object.keys(codes.s).forEach(function(c){m[c]=1});Object.keys(b).forEach(function(c){m[c]=1});return Object.keys(m).map(Number).sort(function(x,y){return x-y})}
 function whFind(l,q){q=whNorm(q);if(!q)return l;if(/^\d+$/.test(q))return l.filter(function(c){return String(c).indexOf(q)===0}).sort(function(x,y){return (String(y)===q)-(String(x)===q)||x-y});return l.filter(function(c){return whNorm(colorOf(c)).indexOf(q)>=0})}
 function whIn(b,c){return wh.names.some(function(n){return whCell(b,c,n[0])[0]})}
+function whG(n,g){return n>0&&!g?'<em class="warn">⚠ بدون وزن</em>':whKg(g||0)+" كغ"}
+function whNG(n,g){return n+" توب"+(g?" · "+whKg(g)+" كغ":"")}
 function whCells(b,c){return '<div class="g">'+wh.names.map(function(n){var x=whCell(b,c,n[0]);
-  if(x[0])return '<span class="'+(x[1]<0?"neg":"")+'">'+WHL[n[0]]+"<b>"+x[1]+" توب</b>"+whKg(x[2])+" كغ</span>";
-  return '<span class="no">'+WHL[n[0]]+"<b>ما انجرد</b>"+(x[2]?"طلع منه "+x[2]:"")+(x[1]?(x[2]?" · ":"")+"دخل "+x[1]:"")+"</span>"}).join("")+"</div>"}
-function whHead(b,c){var n=0,k=0;wh.names.forEach(function(w){var x=whCell(b,c,w[0]);if(x[0]){n+=x[1];k++}});return '<div class="h"><span>'+c+(colorOf(c)?" · "+esc(colorOf(c)):"")+"</span>"+(k?'<i class="'+(n<0?"neg":"")+'">'+n+" توب</i>":"<small>لسا ما دخل</small>")+"</div>"}
+  if(x[0]){var m=whNeg(x[1],x[2]);return '<span class="'+(m?"neg":"")+'">'+WHL[n[0]]+(m?" ⚠":"")+"<b>"+whN(x[1])+" توب</b>"+whG(x[1],x[2])+"</span>"}
+  return '<span class="no">'+WHL[n[0]]+"<b>ما انجرد</b>"+[x[2]?"طلع منه "+whNG(x[2],x[4]):"",x[1]?"دخل "+whNG(x[1],x[3]):""].filter(Boolean).join("<br>")+"</span>"}).join("")+"</div>"}
+function whHead(b,c){var n=0,g=0,k=0;wh.names.forEach(function(w){var x=whCell(b,c,w[0]);if(x[0]){n+=x[1];g+=x[2];k++}});return '<div class="h"><span>'+c+(colorOf(c)?" · "+esc(colorOf(c)):"")+"</span>"+(k?'<i class="'+(whNeg(n,g)?"neg":"")+'">'+whN(n)+" توب"+(g?" <small>· "+whKg(g)+" كغ</small>":"")+"</i>":"<small>لسا ما دخل</small>")+"</div>"}
+/* the total of what is in stock: only colours whose stock was entered can count, so it says how many those are and what moved outside them */
+function whSum(b,l,q){
+  var P={},N=0,G=0,k=0,no=0,o=[0,0,0,0,0];wh.names.forEach(function(n){P[n[0]]=[0,0,0]});
+  l.forEach(function(c){if(whIn(b,c))k++;wh.names.forEach(function(n){var x=whCell(b,c,n[0]),p=P[n[0]];
+    if(x[0]){p[0]++;p[1]+=x[1];p[2]+=x[2];N+=x[1];G+=x[2];if(x[1]>0&&!x[2])no++}else for(var i=1;i<5;i++)o[i]+=x[i]||0})});
+  var t=[o[2]?"طلع "+whNG(o[2],o[4]):"",o[1]?"دخل "+whNG(o[1],o[3]):""].filter(Boolean).join("، و");
+  return '<div class="whc whsum"><div class="h"><span>'+(q?"مجموع «"+esc(q.trim())+"»":"مجموع الموجود")+"</span>"+(k?"":"<small>لسا ما دخل رصيد</small>")+"</div>"
+    +(k?'<div class="tot'+(whNeg(N,G)?" neg":"")+'"><b>'+whKg(G)+"</b> كغ <i>"+whN(N)+" توب</i></div>":"")
+    +'<div class="g">'+wh.names.map(function(n){var p=P[n[0]];return '<span class="s'+n[0]+(p[0]?"":" no")+(whNeg(p[1],p[2])?" neg":"")+'">'+WHL[n[0]]+(p[0]?"<b>"+whKg(p[2])+" كغ</b>"+whN(p[1])+" توب":"<b>ما انجرد</b>")+"</span>"}).join("")+"</div>"
+    +'<div class="n">'+(k?"محسوب من "+(k===1?"لون واحد داخل":k===2?"لونين داخلين":k<11?k+" ألوان داخلة":k+" لون داخل")+"، من أصل "+l.length+".":"المجموع بيظهر أول ما تدخّل رصيد أول لون من 📥 وارد.")
+    +(t?"<br>برّا المجموع، لأن رصيدها لسا ما دخل: <b>"+t+"</b>":"")+(no?'<br><b class="warn">⚠ أرصدة مسجّلة بدون وزن: '+no+"، ووزنها مش محسوب.</b>":"")+"</div></div>";
+}
+function whMinus(b,c){return wh.names.some(function(n){var x=whCell(b,c,n[0]);return x[0]&&whNeg(x[1],x[2])})}
+function whCls(b,c){return "whc"+(whIn(b,c)?"":" no")+(whMinus(b,c)?" minus":"")}
 function wbDraw(){
   var b=whEff(),all=whCodes(b),inn=all.filter(function(c){return whIn(b,c)}),out=all.filter(function(c){return !whIn(b,c)}),q=$("wb_q").value;
   $("wb_f").innerHTML=[["all","كل الألوان",all],["in","داخلة",inn],["no","لسا ما دخلت",out]].map(function(x){return '<button type="button" data-f="'+x[0]+'" class="'+(whs.filt===x[0]?"on":"")+'">'+x[1]+" ("+x[2].length+")</button>"}).join("");
   var l=whFind(whs.filt==="in"?inn:whs.filt==="no"?out:inn.concat(out),q);
-  if(!q&&inn.length)$("wb_sum").innerHTML='<div class="whc"><div class="h"><span>مجموع الألوان الداخلة</span></div><div class="g">'+wh.names.map(function(n){var r=0,g=0;inn.forEach(function(c){var x=whCell(b,c,n[0]);if(x[0]){r+=x[1];g+=x[2]}});return "<span>"+WHL[n[0]]+"<b>"+r+" توب</b>"+whKg(g)+" كغ</span>"}).join("")+"</div></div>";else $("wb_sum").innerHTML="";
-  $("wb_l").innerHTML=l.map(function(c){return '<button type="button" class="whc'+(whIn(b,c)?"":" no")+'" data-c="'+c+'">'+whHead(b,c)+(whIn(b,c)||q||b[c]?whCells(b,c):"")+"</button>"}).join("")||'<div class="hint">ما في لون بهالكود أو الاسم.</div>';
+  $("wb_sum").innerHTML=!q?whSum(b,all):/\d/.test(dg(q))||l.length<2?"":whSum(b,l,q);
+  $("wb_l").innerHTML=l.map(function(c){return '<button type="button" class="'+whCls(b,c)+'" data-c="'+c+'">'+whHead(b,c)+(whIn(b,c)||q||b[c]?whCells(b,c):"")+"</button>"}).join("")||'<div class="hint">ما في لون بهالكود أو الاسم.</div>';
 }
 $("wb_q").addEventListener("input",function(){var v=dg(this.value).replace(/\s/g,"");if(/^\d{13}$/.test(v))this.value=String(parseInt(v.substr(1,6),10));wbDraw()});
 $("wb_f").addEventListener("click",function(e){var b=e.target.closest("button");if(b){whs.filt=b.getAttribute("data-f");wbDraw()}});
@@ -937,7 +960,7 @@ function whCode(c,again){
   whs.c=c;whs.esc=function(){whs.c=0};
   if(!again){whs.one=null;whs.want={c:c,lim:30};whSync()}
   var b=whEff(),h=whRows(whs.one&&whs.one.c===c?whs.one.l:[],function(o){return o.c===c});
-  $("whmb").innerHTML=whHead(b,c).replace('class="h"','class="h" style="display:flex;justify-content:space-between;font-size:20px;font-weight:800"')+'<div class="whc" style="border:0;padding:0;margin:0">'+whCells(b,c)+"</div>"
+  $("whmb").innerHTML='<div class="whc bare">'+whHead(b,c)+whCells(b,c)+"</div>"
     +(wh.f.in?'<button type="button" class="p" id="whm_in">📥 دخّل رصيده أو زيد وارد</button>':"")
     +'<div class="wrap whlog"><table><tbody>'+(h||'<tr><td class="hint">'+(whs.one?"ما في حركات بعد":"عم يجيب الحركات...")+"</td></tr>")+'</tbody></table></div><button type="button" id="whm_x">إغلاق</button>';
   $("whm_x").onclick=function(){whs.c=0;$("whm").hidden=true};
@@ -957,12 +980,12 @@ function wiCode(){
 function wiNum(id){var t=dg($(id).value).replace(/[٫,]/g,".").replace(/\s/g,"");return /^\d+(\.\d+)?$/.test(t)?+t:null}
 function wiInfo(){
   var b=whEff(),c=wi.c,x=c&&wh.w?whCell(b,c,wh.w):[0,0,0],n=wiNum("wi_n"),g=wiNum("wi_g"),h="",nm=esc(whAt(wh.w));
-  if(c){h='<div class="whc'+(whIn(b,c)?"":" no")+'" style="margin:0">'+whHead(b,c)+whCells(b,c)+"</div>";
+  if(c){h='<div class="'+whCls(b,c)+'" style="margin:0">'+whHead(b,c)+whCells(b,c)+"</div>";
     if(codes.c.indexOf(c)<0&&!(c in codes.s))h+='<div class="hint warn">⚠ هالكود مش بقائمة الأكواد</div>';
-    if(wh.w&&x[0])h+='<div class="hint warn">⚠ هاللون مسجّل من قبل ب'+nm+": "+x[1]+" توب · "+whKg(x[2])+" كغ</div>"}
+    if(wh.w&&x[0])h+='<div class="hint warn">⚠ هاللون مسجّل من قبل ب'+nm+": "+whN(x[1])+" توب · "+whKg(x[2])+" كغ</div>"}
   $("wi_i").innerHTML=h;
   var ok=n!==null&&g!==null,G=ok?Math.round(g*1000):0,a=ok&&n>0?g/n:0,s=$("wi_set"),d=$("wi_add");
-  $("wi_w").innerHTML=a&&(a<5||a>60)?'<div class="hint warn">⚠ معدّل التوب '+a.toFixed(1)+" كغ، تأكد من الأرقام</div>":"";
+  $("wi_w").innerHTML=ok&&n>0&&!g?'<div class="hint warn">⚠ الوزن صفر، تأكد منه</div>':a&&(a<5||a>60)?'<div class="hint warn">⚠ معدّل التوب '+a.toFixed(1)+" كغ، تأكد من الأرقام</div>":"";
   var big=function(t,sub){return t+"<small>"+sub+"</small>"};
   if(x[0]){
     s.innerHTML=big("هاد كل الموجود، بدّل الرصيد",ok?"بيصير "+n+" توب · "+whKg(G)+" كغ، بدل "+x[1]+" توب":"الرقم الجديد بيحل محل القديم");
