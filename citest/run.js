@@ -32,7 +32,7 @@ const bc=(c,g)=>{let v='9'+String(c).padStart(6,'0')+String(g).padStart(5,'0'),s
  // the scan screen: run weight, manual entry
  await js('pcShut();document.documentElement.setAttribute("data-theme","dark");whGo("out");1');await sleep(500);
  const bc=(c,g)=>{let v='9'+String(c).padStart(6,'0')+String(g).padStart(5,'0'),t=0;for(let i=0;i<12;i++)t+=+v[i]*(i%2?3:1);return v+(10-t%10)%10};
- await js(`$("cust").value="أحمد";$("cust").dispatchEvent(new Event("input"));["${bc(75,21500)}","${bc(3650,23050)}","${bc(3650,22400)}","${bc(3650,23700)}"].forEach(function(v){process(v,false,"cam")});toasts.slice().forEach(toastEnd);window.scrollTo(0,0);1`);await sleep(900);shot('9-run');
+ await js('[[75,30],[3650,40]].forEach(function(x,i){whPush({op:"add",id:"w-tryout-0000"+i,t:"set",c:x[0],w:1,n:x[1],g:x[1]*22000,at:Date.now()-9000})});1');await sleep(1200);await js(`$("cust").value="أحمد";$("cust").dispatchEvent(new Event("input"));["${bc(75,21500)}","${bc(3650,23050)}","${bc(3650,22400)}","${bc(3650,23700)}"].forEach(function(v){process(v,false,"cam")});toasts.slice().forEach(toastEnd);window.scrollTo(0,0);1`);await sleep(900);shot('9-run');
  ok(await js('$("last").querySelector(".rw").textContent==="69.15 كغ"'),'the run weighs 69.15');
  const man=async n=>{await js('$("manp").open=true;$("manp").scrollIntoView({block:"end"});1');await sleep(500);const r=JSON.parse(await js('(function(){var b=$("ma").getBoundingClientRect(),q=["mc","mq","mw"].map(function(i){return Math.round($(i).getBoundingClientRect().width)});return JSON.stringify({w:innerWidth,l:b.left,r:b.right,bw:b.width,sw:$("ma").scrollWidth-$("ma").clientWidth,q:q,over:document.documentElement.scrollWidth-innerWidth})})()'));ok(r.l>=0&&r.r<=r.w&&r.bw>r.w*.8&&r.sw<=0&&r.over<=0,'إضافة shows whole '+n,JSON.stringify(r));shot(n)};
  await man('10-manual');
@@ -40,7 +40,7 @@ const bc=(c,g)=>{let v='9'+String(c).padStart(6,'0')+String(g).padStart(5,'0'),s
  await js('var x=document.activeElement;x&&x.blur();toasts.slice().forEach(toastEnd);window.scrollTo(0,0);1');await sleep(900);shot('12-added');
  for(const [n,sz] of [['13-w360','720x1280'],['14-w320','640x1136']]){sh('wm size '+sz);sh('wm density 320');sh('settings put system font_scale 1.0');await sleep(3500);await link();await man(n)}
  sh('settings put system font_scale 1.3');await sleep(4000);if(!top()){sh('am start -n '+A);await sleep(3000)}await link();await man('15-w320-big');
- sh('wm size 720x1280');await sleep(3000);await link();await js('window.scrollTo(0,0);1');shot('16-w360-big-top');
+ sh('wm size 720x1280');await sleep(3000);await link();await js('window.scrollTo(0,0);1');shot('16-w360-big-top');sh('settings put system font_scale 1.0');await sleep(3500);await link();sh('wm size 1080x2340');sh('wm density 440');await sleep(3000);await link();await js('process("9003650228007".slice(0,12)+"0",false,"cam");window.scrollTo(0,0);1');await sleep(800);shot('18-more');sh('wm size 720x1280');sh('wm density 320');await sleep(3000);await link();
  // the calculator there
  await js('wp.open=true;whShow(true);whGo("in");wsGo("new");pfBox(0,"g").focus();1');await sleep(1800);const s2=JSON.parse(await js('JSON.stringify([pfBox(0,"g").getBoundingClientRect().bottom,$("pc").getBoundingClientRect().top,innerHeight,document.documentElement.scrollWidth-innerWidth,$("pc").hidden])'));ok(!s2[4]&&s2[0]<=s2[1]&&s2[3]<=0,'calculator fits a small phone with large text',s2.join(' '));shot('17-calc-small');
  ok(!crash(),'no crash',crash());console.log(bad?'FAILED '+bad:'ALL OK');process.exit(bad?1:0);
