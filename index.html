@@ -184,7 +184,7 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
 .whc.bare{border:0;padding:0;margin:0;background:none}.whc.bare .h{font-size:20px}
 .whf{display:flex;gap:6px;overflow-x:auto;margin:8px 0}.whf button{flex:none;border-radius:999px;font-size:14px;min-height:40px;padding:6px 12px}
 .whin{display:grid;gap:10px}.whin .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.whin label{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:700}.whin input{font-size:20px;font-weight:700}
-.whin .sv{white-space:normal;padding:12px;line-height:1.35}.whin .sv small{display:block;font-weight:400;font-size:13px;opacity:.9}
+.whin .sv{white-space:normal;padding:12px;line-height:1.35}/* replaces the whole balance: a warning yellow, dark text in both looks */.whin .sv.over{background:#fbbf24;border-color:#fbbf24;color:#1f1400}.whin .sv small{display:block;font-weight:400;font-size:13px;opacity:.9}
 .whlog td{font-size:14px}.whlog .off td{text-decoration:line-through;color:var(--mut)}.whlog small{color:var(--mut);display:block}
 #whm{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:15;display:flex;align-items:flex-end;justify-content:center}#whm[hidden]{display:none}
 #whmb{background:var(--card);border-radius:18px 18px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom,0px));width:100%;max-width:640px;max-height:88vh;overflow:auto;display:grid;gap:10px}
@@ -212,8 +212,8 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
     <div class="two"><label>عدد التوبات<input id="wi_n" inputmode="numeric" autocomplete="off" enterkeyhint="next"></label><label>الوزن (كغ)<input id="wi_g" inputmode="decimal" autocomplete="off" enterkeyhint="done"></label></div>
     <label>ملاحظة (اختياري)<input id="wi_t" autocomplete="off" style="font-size:16px;font-weight:400"></label>
     <div id="wi_w"></div>
-    <button type="button" class="sv" id="wi_set"></button>
-    <button type="button" class="sv" id="wi_add"></button>
+    <button type="button" class="sv p" id="wi_add"></button>
+    <button type="button" class="sv over" id="wi_set"></button>
   </div>
   <h2>آخر اللي دخل</h2>
   <div class="card wrap whlog"><table><tbody id="wi_log"></tbody></table></div>
@@ -1011,7 +1011,6 @@ function wiInfo(){
     s.innerHTML=big("احفظ: هاد كل الموجود من هاللون",ok?"رصيده بيصير "+n+" توب · "+whKg(G)+" كغ، وكل سحب بينقص منه":"بيصير رصيده، وكل سحب بينقص منه");
     d.innerHTML=big("وارد جديد بس",ok?"بيصير "+whN(v[0]+n)+" توب · "+whKg(v[1]+G)+" كغ":"بينضاف على اللي تسجّل من قبل");
   }
-  s.className=has?"sv":"sv p";d.className=has?"sv p":"sv";s.style.order=has?2:1;d.style.order=has?1:2;
 }
 function wiSave(t){
   var n=wiNum("wi_n"),g=wiNum("wi_g"),e=!wi.c?["wi_c","اكتب كود اللون، أو اختاره من القائمة"]:n===null||n%1?["wi_n","اكتب عدد التوبات"]:g===null?["wi_g","اكتب الوزن بالكيلو"]:t==="in"&&!n&&!g?["wi_n","العدد والوزن صفر"]:null;
