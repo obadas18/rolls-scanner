@@ -53,8 +53,9 @@ jobs:
           I="system-images;android-${{ matrix.api }};google_apis;x86_64"
           yes | sdkmanager --install "$I" emulator platform-tools > /dev/null
           echo no | avdmanager create avd -n t -k "$I" -d pixel_5
-          (emulator @t -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim -no-snapshot -camera-back emulated -memory 3072 > emu.log 2>&1 &)
-          timeout 300 adb wait-for-device
+          export ANDROID_AVD_HOME=$(dirname $(find $HOME -name t.avd -type d | head -1)); ls $ANDROID_AVD_HOME; ls -l /dev/kvm
+          ($ANDROID_HOME/emulator/emulator @t -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim -no-snapshot -camera-back emulated -memory 3072 > emu.log 2>&1 &)
+          timeout 240 adb wait-for-device || { tail -40 emu.log; exit 1; }
           for i in $(seq 1 100); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
           mkdir -p shots; node citest/run.js 2>&1 | tee shots/log.txt; exit ${PIPESTATUS[0]}
       - if: always()
