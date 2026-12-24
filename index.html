@@ -804,14 +804,16 @@ swipe($("tabs"),".tab:not(.add)","y",function(r){
 var WH_URL="https://script.google.com/macros/s/AKfycbzT_R6b6lxueJKPTNvv4zkWI0B42-67B6GHYLynij75BEWzzcVy_jNPgFH7wNjNse6TEg/exec";/* the script's address, once it is deployed; the password is typed on each phone and never kept here */
 var WH_KEY="rolls_wh",WH_BAL="rolls_wh_bal",WH_DEMO="rolls_wh_demo";
 var wh=(function(){var d={},b={},o;try{d=JSON.parse(localStorage.getItem(WH_KEY)||"{}")||{};b=JSON.parse(localStorage.getItem(WH_BAL)||"{}")||{}}catch(e){}
-  var f=d.f||{};o={on:!!d.on,url:d.url||"",pin:d.pin||"",who:d.who||"",w:+d.w||0,dev:d.dev||whRnd(5),key:d.key||whRnd(24),ask:d.ask||null,can:typeof d.can==="number"?d.can:null,bio:d.bio!==false,bad:d.bad||[],names:[[1,"مخزن"],[2,"محل"]],f:{out:f.out!==false,ret:f.ret!==false,in:f.in!==false,bal:f.bal!==false},low:{on:!d.low||d.low.on!==false,kg:d.low&&+d.low.kg>0&&(d.low.v===2||[200,100].indexOf(+d.low.kg)<0)?+d.low.kg:70,v:2}};
+  var f=d.f||{};o={on:!!d.on,url:d.url||"",pin:d.pin||"",who:d.who||"",w:+d.w||0,dev:d.dev||whRnd(5),key:d.key||whRnd(24),ask:d.ask||null,can:typeof d.can==="number"?d.can:null,bio:d.bio!==false,see:typeof d.see==="number"?d.see:null,gone:d.gone?1:0,bad:d.bad||[],names:[[1,"مخزن"],[2,"محل"]],f:{out:f.out!==false,ret:f.ret!==false,in:f.in!==false,bal:f.bal!==false},low:{on:!d.low||d.low.on!==false,kg:d.low&&+d.low.kg>0&&(d.low.v===2||[200,100].indexOf(+d.low.kg)<0)?+d.low.kg:70,v:2}};
   o.bal=b.bal||{};if(o.w!==2)o.w=1;o.t=+b.t||0;return o})();
 var whPage="out",whs={busy:false,again:false,timer:0,fail:0,err:"",want:null,log:[],one:null,seq:0,filt:"all",c:0};
 function whRnd(n){var a=new Uint8Array(n),s="";try{crypto.getRandomValues(a)}catch(e){for(var i=0;i<n;i++)a[i]=Math.random()*256}for(var j=0;j<n;j++)s+=(a[j]%36).toString(36);return s}
-function whSave(){try{localStorage.setItem(WH_KEY,JSON.stringify({on:wh.on,url:wh.url,pin:wh.pin,who:wh.who,w:wh.w,dev:wh.dev,key:wh.key,ask:wh.ask,can:wh.can,bio:wh.bio,bad:wh.bad,f:wh.f,low:wh.low}));localStorage.setItem(WH_BAL,JSON.stringify({bal:wh.bal,t:wh.t}))}catch(e){}}
+function whSave(){try{localStorage.setItem(WH_KEY,JSON.stringify({on:wh.on,url:wh.url,pin:wh.pin,who:wh.who,w:wh.w,dev:wh.dev,key:wh.key,ask:wh.ask,can:wh.can,see:wh.see,gone:wh.gone,bio:wh.bio,bad:wh.bad,f:wh.f,low:wh.low}));localStorage.setItem(WH_BAL,JSON.stringify({bal:wh.bal,t:wh.t}))}catch(e){}}
 function whUrl(){return wh.url==="demo"?"demo":wh.url||WH_URL}
 function whName(w){for(var i=0;i<wh.names.length;i++)if(wh.names[i][0]===+w)return wh.names[i][1];return "مخزن"}
 var WHL={1:"📦 مخزن",2:"🏪 محل"};/* the same words the order has always kept in its place (loc) */
+/* does the owner let this phone see the balance (column الرصيد in الموبايلات)? A hidden phone gets no figures from the script at all; it goes on taking out and returning */
+function whSee(){return wh.see!==0||whUrl()==="demo"}
 function whAt(w){return "ال"+whName(w)}
 /* numbers for the eye: the minus stays on the left of the number inside Arabic text, and a leftover under 50 g is a plain 0 */
 function whN(n){n=Math.round(n*10)/10||0;return (n<0?"\u200e-":"")+Math.abs(n).toLocaleString("en-US")}
@@ -857,14 +859,14 @@ var whPh=(function(){var u=navigator.userAgent||"",m=/iPhone|iPad/.exec(u)||/And
 try{navigator.userAgentData.getHighEntropyValues(["model"]).then(function(x){if(x.model)whPh=x.model},function(){})}catch(e){}
 function whBody(ops){return {pin:wh.pin,who:wh.who,dev:wh.dev,key:wh.key,ph:whPh,now:Date.now(),ops:ops,log:whs.want,prm:whPage==="in"&&wsCan()&&!wsLocked()?wp.sig:undefined}}
 function whSync(){
-  if(whs.busy){whs.again=true;return}
+  if(whs.dead)return;if(whs.busy){whs.again=true;return}
   if(!whUrl()||!(wh.pin||whUrl()==="demo")||!(wh.on||whQ.length||whs.chk))return;
   if(navigator.onLine===false&&whUrl()!=="demo"){whs.err="net";whStat();whLater(20000);return}
   whs.busy=true;whs.again=false;clearTimeout(whs.timer);
   var want=whs.want,batch=whQ.slice(0,100).map(function(x){return x.op});whStat();
   whPost(whBody(batch)).then(function(r){
     if(!r||typeof r!=="object")throw 0;
-    whs.chk=false;if(!r.ok){whs.err=r.error||"server";if(whs.err==="stop"){whStop();return}whFail();return}
+    whs.chk=false;if(r.v)whs.v=r.v;if(r.error==="wipe"){whWiped(r);return}if(!r.ok){whs.err=r.error||"server";if(whs.err==="stop"){whStop();return}whFail();return}
     whTake(r,want,batch);whs.fail=0;whs.err="";whs.busy=false;whDraw();
     if(whQ.length||whs.again)whLater(whQ.length?100:300);
   }).catch(function(){whs.err="net";whFail()});
@@ -875,6 +877,7 @@ function whTake(r,want,batch){
   (r.bad||[]).forEach(function(x){q[x[0]]=1;batch.forEach(function(o){if(o.q===x[0])wh.bad.push({op:o,err:x[1]})})});
   whDrop(q);wh.bal=r.bal||{};wh.t=Date.now();whs.warn=r.warn||[];
   if(r.log&&want){if(want.c)whs.one={c:want.c,l:r.log};else whs.log=r.log;if(whs.want===want)whs.want=null}
+  var see=whUrl()!=="demo"&&typeof r.see==="number"?r.see:null;if(see!==wh.see){wh.see=see;whs.one=null;setTimeout(function(){whShow(true);renderTabs()},0)}
   wsTake(r,q,batch);whSave();
 }
 
@@ -914,11 +917,11 @@ function whLine(s){
   if(!s.x)return whType(curOrder())?"":'<div class="whl"><span>إيقاف السحب من الرصيد: هالتوب ما انسحب</span></div>';
   var x=whCell(whEff(),s.c,s.xw),t,has=whHas(x),v=whVal(x);
   if(!has)t="هاللون لسا ما انجرد ب"+whAt(s.xw);else t="باقي "+whN(v[0])+" توب · "+whKg(v[1])+" كغ";
-  return '<div class="whl"><span>'+(s.xt==="ret"?"↩ رجع على ":"📤 انسحب من ")+esc(whAt(s.xw))+"<br>"+(has&&whNeg(v[0],v[1])?'<span class="warn">⚠ '+t+"، راجع رصيده</span>":t)+'</span><button type="button" data-whu="'+s.x+'">↩ إلغاء</button></div>';
+  return '<div class="whl"><span>'+(s.xt==="ret"?"↩ رجع على ":"📤 انسحب من ")+esc(whAt(s.xw))+(!whSee()?"":"<br>"+(has&&whNeg(v[0],v[1])?'<span class="warn">⚠ '+t+"، راجع رصيده</span>":t))+'</span><button type="button" data-whu="'+s.x+'">↩ إلغاء</button></div>';
 }
 /* the name of the colour just scanned goes by its balance in the place on the order's button, this roll counted: a minus red, under the limit yellow, anything else the usual blue */
 function whTint(){
-  var L=$("last"),e=L.querySelector("div.big"),v=wh.on&&e?whVal(whCell(whEff(),parseInt(e.textContent,10),whPlace(curOrder()))):null,b=L.querySelector("[data-whu]"),s;
+  var L=$("last"),e=L.querySelector("div.big"),v=wh.on&&e&&whSee()?whVal(whCell(whEff(),parseInt(e.textContent,10),whPlace(curOrder()))):null,b=L.querySelector("[data-whu]"),s;
   if(e)e.className="big"+(!v?"":whNeg(v[0],v[1])?" neg":whFew(v[0],v[1])?" few":"");
   if(b&&(s=scans.filter(function(x){return x.x===b.getAttribute("data-whu")})[0]))b.parentNode.outerHTML=whLine(s);
 }
@@ -972,10 +975,11 @@ function whShow(keep){
   var on=wh.on,o=curOrder();
   if(!on)whPage="out";
   else if(!keep&&(whPage==="out"||whPage==="ret")){var p=o&&o.mv==="ret"&&wh.f.ret?"ret":"out";if(p!==whPage){whPage=p;renderTabs()}}
-  if(whPage==="in"&&(!wh.f.in||wsCan()===0)||whPage==="bal"&&!wh.f.bal)whPage="out";
+  if(whPage==="in"&&(!wh.f.in||wsCan()===0)||whPage==="bal"&&(!wh.f.bal||!whSee()))whPage="out";
+  if(!whSee()){$("wb_l").innerHTML=$("wb_sum").innerHTML=$("wb_f").innerHTML="";if(whs.c){whs.c=0;$("whm").hidden=true}}
   var sc=whPage==="out"||whPage==="ret";
   $("whnav").hidden=!on;$("whs").hidden=!on;$("p_scan").hidden=!sc;$("p_in").hidden=whPage!=="in";$("p_bal").hidden=whPage!=="bal";$("tabs").style.display=sc?"":"none";$("cchip").style.display=sc?"":"none";
-  $("whnav").querySelectorAll("button").forEach(function(b){var k=b.getAttribute("data-p");b.style.display=k==="out"||wh.f[k]&&(k!=="in"||wsCan()!==0)?"":"none";b.classList.toggle("on",k===whPage)});
+  $("whnav").querySelectorAll("button").forEach(function(b){var k=b.getAttribute("data-p");b.style.display=k==="out"||wh.f[k]&&(k!=="in"||wsCan()!==0)&&(k!=="bal"||whSee())?"":"none";b.classList.toggle("on",k===whPage)});
   $("whmv").style.display=whPage==="ret"||!wh.f.out?"none":"";
   if(o)$("whmv").value=whType(o)?"out":"none";
   /* an order that moves stock always has a place; one with no place yet takes that of its rolls, or مخزن */
@@ -1080,8 +1084,8 @@ function wiCode(){
 }
 function wiNum(id){var t=dg($(id).value).replace(/[٫,]/g,".").replace(/\s/g,"");return /^\d+(\.\d+)?$/.test(t)?+t:null}
 function wiInfo(){
-  var b=whEff(),c=wi.c,x=c&&wh.w?whCell(b,c,wh.w):[0,0,0],n=wiNum("wi_n"),g=wiNum("wi_g"),h="",nm=esc(whAt(wh.w)),v=whVal(x)||[0,0],has=whHas(x);
-  if(c){h='<div class="'+whCls(b,c)+'" style="margin:0">'+whHead(b,c)+whCells(b,c)+"</div>";
+  var S=whSee(),b=S?whEff():{},c=wi.c,x=c&&wh.w?whCell(b,c,wh.w):[0,0,0],n=wiNum("wi_n"),g=wiNum("wi_g"),h="",nm=esc(whAt(wh.w)),v=whVal(x)||[0,0],has=whHas(x);
+  if(c){h=S?'<div class="'+whCls(b,c)+'" style="margin:0">'+whHead(b,c)+whCells(b,c)+"</div>":"<b>"+c+" "+esc(colorOf(c))+"</b>";
     if(codes.c.indexOf(c)<0&&!(c in codes.s))h+='<div class="hint warn">⚠ هالكود مش بقائمة الأكواد</div>';
     if(wh.w&&has)h+='<div class="hint warn">⚠ هاللون مسجّل من قبل ب'+nm+": "+whN(v[0])+" توب · "+whKg(v[1])+" كغ</div>"}
   $("wi_i").innerHTML=h;
@@ -1093,7 +1097,7 @@ function wiInfo(){
     d.innerHTML=big("زيد على الرصيد",ok?"بيصير "+whN(v[0]+n)+" توب · "+whKg(v[1]+G)+" كغ":"الرقم بينضاف على الموجود");
   }else{
     s.innerHTML=big("احفظ: هاد كل الموجود من هاللون",ok?"رصيده بيصير "+n+" توب · "+whKg(G)+" كغ، وكل سحب بينقص منه":"بيصير رصيده، وكل سحب بينقص منه");
-    d.innerHTML=big("وارد جديد بس",ok?"بيصير "+whN(v[0]+n)+" توب · "+whKg(v[1]+G)+" كغ":"بينضاف على اللي تسجّل من قبل");
+    d.innerHTML=big("وارد جديد بس",ok&&S?"بيصير "+whN(v[0]+n)+" توب · "+whKg(v[1]+G)+" كغ":"بينضاف على اللي تسجّل من قبل");
   }
 }
 function wiSave(t){
@@ -1102,7 +1106,7 @@ function wiSave(t){
   var c=wi.c,m={op:"add",id:"w-"+wh.dev+"-"+Date.now().toString(36)+"-"+whRnd(8),t:t,c:c,col:colorOf(c),n:n,g:Math.round(g*1000),w:wh.w,at:Date.now(),note:$("wi_t").value.trim(),who:wh.who};
   if(!whPush(m))return;beep(true);
   ["wi_c","wi_n","wi_g","wi_t"].forEach(function(i){$(i).value=""});wi.c=0;$("wi_s").innerHTML="";whs.want={t:"in",lim:25};whDraw();$("wi_c").focus();
-  var x=whCell(whEff(),c,m.w);
+  var x=whSee()?whCell(whEff(),c,m.w):[0,0,0];
   toast((t==="set"?"رصيد ":"وارد ")+c+" "+colorOf(c)+(whHas(x)?": صار "+whN(whVal(x)[0])+" توب ب":" انسجّل ب")+whAt(m.w),function(){whPush({op:"void",ids:[m.id],mv:[m]});whs.want={t:"in",lim:25};whDraw()});
 }
 $("wi_c").addEventListener("input",wiCode);["wi_n","wi_g"].forEach(function(i){$(i).addEventListener("input",wiInfo)});
@@ -1375,7 +1379,7 @@ function wsScan(c){
 }
 
 /* settings */
-function whUI(){$("wh_f_inr").style.display=wsCan()===0?"none":"";$("wh_bior").style.display=wsCan()?"":"none";$("wh_bio").checked=wh.bio;$("wh_on").checked=wh.on;$("wh_url").parentNode.style.display=WH_URL?"none":"";if(document.activeElement!==$("wh_url"))$("wh_url").value=wh.url==="demo"?"":wh.url;if(document.activeElement!==$("wh_pin"))$("wh_pin").value=wh.ask?wh.ask.p:wh.pin;if(document.activeElement!==$("wh_who"))$("wh_who").value=wh.ask?wh.ask.n:wh.who;["out","ret","in","bal"].forEach(function(k){$("wh_f_"+k).checked=wh.f[k]});$("wh_low").checked=wh.low.on;$("wh_lowr").style.display=wh.low.on?"":"none";if(document.activeElement!==$("wh_lowkg"))$("wh_lowkg").value=wh.low.kg;$("whp_b").textContent=wh.ask?"(ناطر موافقة)":!wh.on?"(مقفول)":whUrl()==="demo"?"(تجربة)":"(شغّال)"}
+function whUI(){$("wh_f_inr").style.display=wsCan()===0?"none":"";$("wh_bior").style.display=wsCan()?"":"none";$("wh_bio").checked=wh.bio;$("wh_on").checked=wh.on;$("wh_url").parentNode.style.display=WH_URL?"none":"";if(document.activeElement!==$("wh_url"))$("wh_url").value=wh.url==="demo"?"":wh.url;if(document.activeElement!==$("wh_pin"))$("wh_pin").value=wh.ask?wh.ask.p:wh.pin;if(document.activeElement!==$("wh_who"))$("wh_who").value=wh.ask?wh.ask.n:wh.who;["out","ret","in","bal"].forEach(function(k){$("wh_f_"+k).checked=wh.f[k]});["wh_f_bal","wh_low"].forEach(function(i){$(i).closest(".row").style.display=whSee()?"":"none"});$("wh_low").checked=wh.low.on;$("wh_lowr").style.display=wh.low.on&&whSee()?"":"none";if(document.activeElement!==$("wh_lowkg"))$("wh_lowkg").value=wh.low.kg;$("whp_b").textContent=wh.ask?"(ناطر موافقة)":!wh.on?"(مقفول)":whUrl()==="demo"?"(تجربة)":"(شغّال)"}
 function whBad(){$("wh_bad").innerHTML=(whs.warn&&whs.warn.length?'<div class="hint warn">أسطر بالجدول مش مفهومة وما انحسبت: '+esc(whs.warn.slice(0,10).join("، "))+"</div>":"")+(wh.bad.length?'<div class="hint bad">حركات ما انقبلت:</div>'+wh.bad.slice(-10).map(function(x){return '<div class="hint">'+esc((x.op.c?x.op.c+" · "+x.op.n+" توب · ":"")+x.err)+"</div>"}).join("")+'<div class="row"><button type="button" id="wh_re">جرّبهم تاني</button><button type="button" id="wh_rm">شيلهم</button></div>':"")}
 $("wh_bad").addEventListener("click",function(e){if(e.target.id==="wh_re"){var l=wh.bad;wh.bad=[];whSave();l.forEach(function(x){whPush(x.op)});whDraw()}if(e.target.id==="wh_rm"){wh.bad=[];whSave();whDraw()}});
 /* leaving the try-out: nothing recorded in it may reach the real sheet */
@@ -1396,11 +1400,12 @@ function whJoin(u,p,n,quiet){
   b.pin=p;b.who=n;b.log=null;whs.busy=true;btn.disabled=!quiet;
   whPost(b,u).then(function(r){
     var e=r&&r.ok?"":r&&r.error||"server",E={pin:"كلمة السر غلط",setpass:"كلمة السر لسا ما انحطت بالكود، أو أقصر من 6 أحرف",locked:"محاولات غلط كتير، جرّب بعد 5 دقايق",old:"نسخة قديمة، سكّر الصفحة وافتحها",who:"اكتب اسمك"};
+    if(r&&r.v)whs.v=r.v;if(e==="wipe"){end();if(wh.pin&&whUrl()!=="demo"&&whQ.length)whLater(100);else whWipe();return}
     if(e==="stop"){end();whStop();return}
     if(e==="wait"&&quiet){end();return}
     if(e==="wait"){if(wh.pin&&whUrl()!=="demo"){wh.pin=p;wh.who=n;wh.on=true;whs.err="wait";whLater(20000)}else wh.ask={u:u,p:p,n:n};whSave();end();whShow(true);whUI();whAskSay();return}
     if(e){end();if(quiet&&(e==="busy"||e==="server"||e==="locked"))return;if(wh.ask){wh.ask=null;whSave();whUI()}say("bad",E[e]||"الجدول رد بخطأ، جرّب تاني"+(r&&r.msg?": "+esc(r.msg):""));return}
-    if(wh.url==="demo"){wsWipe();wh.bio=true}whEndDemo();wh.ask=null;wh.url=u===WH_URL?"":u;wh.pin=p;wh.who=n;whTake(r,null,[]);whs.err="";whs.fail=0;wh.on=true;whSave();end();whOnNow();render();st.innerHTML="<b>✓ انربط وشغّال</b>";
+    if(wh.url==="demo"){wsWipe();wh.bio=true}whEndDemo();wh.gone=0;wh.ask=null;wh.url=u===WH_URL?"":u;wh.pin=p;wh.who=n;whTake(r,null,[]);whs.err="";whs.fail=0;wh.on=true;whSave();end();whOnNow();render();st.innerHTML="<b>✓ انربط وشغّال</b>";
     if(quiet)whAsk("✓ المخزن اشتغل على هالموبايل","انقبل اسمك: "+n+".",[["تمام",null,"p"]]);
   },function(){end();if(!quiet)say("bad","ما وصل للجدول. تأكد من النت، ومن إنو النشر لـ Anyone.")}).catch(function(){end()});
 }
@@ -1408,11 +1413,29 @@ function whAskSay(){$("wh_st").innerHTML='<b class="warn">⏳ ناطر مواف�
 function whAskAgain(){if(wh.ask&&!whs.busy&&!document.hidden&&navigator.onLine!==false)whJoin(wh.ask.u,wh.ask.p,wh.ask.n,true)}
 /* the owner stopped this phone: the balance, the movements still waiting here, the password and the name go; the plain scanner stays */
 function whStop(){
-  whClean();wsWipe();wh.can=null;wh.bio=true;wh.ask=null;wh.pin="";wh.who="";wh.on=false;whs.err="";whs.fail=0;whs.busy=whs.again=whs.chk=false;whs.warn=[];whs.want=null;whs.c=0;clearTimeout(whs.timer);whSave();
+  whClean();wsWipe();wh.can=wh.see=null;wh.gone=whs.v>=4?1:0;wh.bio=true;wh.ask=null;wh.pin="";wh.who="";wh.on=false;whs.err="";whs.fail=0;whs.busy=whs.again=whs.chk=false;whs.warn=[];whs.want=null;whs.c=0;clearTimeout(whs.timer);whSave();
   $("wi_log").innerHTML=$("wb_l").innerHTML=$("wb_sum").innerHTML="";$("last").innerHTML='<span class="hint">جاهز للمسح. أول توب بيظهر هنا.</span>';
   whShow();renderTabs();render();whUI();whBad();$("wh_st").innerHTML='<span class="bad">هالموبايل موقوف عن المخزن.</span>';
   whAsk("انوقف المخزن على هالموبايل","الرصيد والحركات انمسحوا من عليه. السكنر العادي لسا شغّال.",[["تمام",null,"p"]]);
 }
+/* «مسح كل شيء»: first what is still waiting here goes to the sheet, batch by batch, then this phone is emptied */
+function whWiped(r){
+  var q={},n=whQ.length;(r.done||[]).forEach(function(x){q[x]=1});(r.bad||[]).forEach(function(x){q[x[0]]=1});whDrop(q);
+  whs.busy=false;whs.fail=0;if(whQ.length&&whQ.length<n)whLater(100);else whWipe();
+}
+var whReload=function(){location.reload()};
+/* orders, customers, colours, settings, balance, permits, password, name: everything of the scanner goes (the dyehouse page shares this address, its keys are left). Only the phone's secret stays, so that it is still the same row in the list. Nothing can be written again until the page starts anew */
+function whWipe(){
+  if(whs.dead)return;whs.dead=true;clearTimeout(whs.timer);
+  try{if(cam.on||cam.busy)camStop(true)}catch(e){}
+  try{var l=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^(rolls|whq:)/.test(k))l.push(k)}l.forEach(function(k){localStorage.removeItem(k)});
+    localStorage.setItem(WH_KEY,JSON.stringify({key:wh.key,dev:wh.dev,gone:1}));localStorage.setItem("rolls_wiped","1");Storage.prototype.setItem=function(){}}catch(e){}
+  whs.c=0;whs.esc=null;$("whmb").innerHTML="<h3>عم ينمسح السكنر من هالموبايل...</h3>";$("whm").hidden=false;
+  var end=function(){if(end.x)return;end.x=1;whReload()};setTimeout(end,6000);whPost({chk:2,key:wh.key},WH_URL||undefined).then(end,end);
+}
+/* a stopped or emptied phone has no password any more: when it opens it only asks whether to be emptied */
+window.addEventListener("storage",function(e){if(e.key==="rolls_wiped"&&e.newValue&&!whs.dead){whs.dead=true;whReload()}});/* a second open page of the scanner on this phone */
+function whAskWipe(){if(!wh.gone||wh.pin||wh.ask||whs.dead||!WH_URL||navigator.onLine===false||wh.url==="demo")return;whPost({chk:1,key:wh.key},WH_URL).then(function(r){if(r&&r.error==="wipe"&&!wh.pin)whWipe()},function(){})}
 function whOnNow(){var o=curOrder();if(o&&!o.mv&&!(o.s&&o.s.length)){o.mv="out";save()}whShow();renderTabs();whSync()}
 $("wh_demo").onclick=function(){if(wh.pin&&wh.url!=="demo"&&whUrl()){$("wh_st").textContent="المخزن مربوط، ما في داعي للتجربة";return}wh.url="demo";wh.who=$("wh_who").value.trim();wh.on=true;whSave();$("wh_st").textContent="شغّال تجربة على هالموبايل بس.";whOnNow()};
 $("wh_on").onchange=function(){if(this.checked&&!(whUrl()&&(wh.pin||whUrl()==="demo"))){this.checked=false;$("wh_st").innerHTML='<span class="bad">اربطه أول، أو جرّبه بدون ربط</span>';return}if(!this.checked&&wh.url==="demo")whEndDemo();wh.on=this.checked;whSave();if(wh.on)whOnNow();else{whShow();renderTabs()}};
@@ -1422,8 +1445,9 @@ $("wh_bio").onchange=function(){var b=this;if(b.checked||whUrl()==="demo"){wh.bi
 $("wh_low").onchange=function(){wh.low.on=this.checked;whSave();whUI();whDraw()};
 $("wh_lowkg").onchange=function(){var v=wiNum("wh_lowkg");if(v>0){wh.low.kg=v;whSave()}this.value=wh.low.kg;whDraw()};
 $("wh_who").onchange=function(){wh.who=this.value.trim();whSave()};
-function whInit(){whSave();whShow();renderTabs();var chk=function(){if(!wh.on&&wh.pin&&whUrl()!=="demo")whs.chk=true;return wh.on||whQ.length||whs.chk};/* switched off here, but still asks once whether it was stopped */
-  if(chk())whLater(800);if(wh.ask){whUI();whAskSay();setTimeout(whAskAgain,1200)}setInterval(whAskAgain,15000);window.addEventListener("online",function(){whs.fail=0;whLater(200)});document.addEventListener("visibilitychange",function(){if(!document.hidden){if(chk())whLater(200);setTimeout(whAskAgain,300)}});setInterval(function(){if(wh.on&&!document.hidden&&!whs.fail)whSync()},60000)}
+function whInit(){try{if(localStorage.getItem("rolls_wiped")){localStorage.removeItem("rolls_wiped");whAsk("انمسح السكنر من هالموبايل","الطلبيات والزباين والمخزن انمسحوا. لترجع على المخزن، لازم صاحب الجدول يسمحلك من جديد.",[["تمام",null,"p"]])}}catch(e){}setTimeout(whAskWipe,900);
+  whSave();whShow();renderTabs();var chk=function(){if(!wh.on&&wh.pin&&whUrl()!=="demo")whs.chk=true;return wh.on||whQ.length||whs.chk};/* switched off here, but still asks once whether it was stopped */
+  if(chk())whLater(800);if(wh.ask){whUI();whAskSay();setTimeout(whAskAgain,1200)}setInterval(whAskAgain,15000);window.addEventListener("online",function(){whs.fail=0;whLater(200)});document.addEventListener("visibilitychange",function(){if(!document.hidden){if(chk())whLater(200);setTimeout(whAskAgain,300);whAskWipe()}});setInterval(function(){if(wh.on&&!document.hidden&&!whs.fail)whSync()},60000)}
 
 load();ordLoad();showOrder();
 if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)$("last").innerHTML='<div class="warn">'+esc(noCamText())+'</div>';

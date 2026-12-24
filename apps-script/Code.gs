@@ -15,8 +15,9 @@ const BAL_TAB = 'الرصيد';
 const PLACES = [[1, 'مخزن'], [2, 'محل']];   // المكانين، نفس الزر اللي بالسكنر. كل واحد إلو رصيدو
 const README_TAB = 'اقرأني';
 const DEV_TAB = 'الموبايلات';     // مين مسموح إلو يشتغل. إنت بتغيّر عمود الحالة، والكود ما بيشيل ولا سطر
-const ST_WAIT = 'ناطر موافقة', ST_OK = 'مسموح', ST_STOP = 'موقوف';
+const ST_WAIT = 'ناطر موافقة', ST_OK = 'مسموح', ST_STOP = 'موقوف', ST_WIPE = 'مسح كل شيء';
 const IN_REC = 'يسجّل', IN_VIEW = 'يشوف بس', IN_HIDE = 'مخفي';   // عمود الوارد: مين بيشوف خانة الوارد ومين بيسجّل فيها
+const SEE = 'يشوف', SEE_NO = 'مخفي';      // عمود الرصيد: مين بيشوف أرقام الرصيد. المخفي بيضل يسحب عادي
 const VOID = 'ملغي';
 const T_SET = 'رصيد أول', T_IN = 'وارد';
 
@@ -29,16 +30,19 @@ const TABS = {
   out: { name: 'صادر',  cols: ['at', 'b', 'c', 'kg', 'k', 'wn', 'col', 'n', 'who', 'm', 'st', 'id'] },
   ret: { name: 'مرتجع', cols: ['at', 'b', 'c', 'kg', 'k', 'wn', 'col', 'n', 'who', 'm', 'st', 'id'] }
 };
-const DCOL = { who: 'الاسم', st: 'الحالة', can: 'الوارد', ph: 'الموبايل', note: 'ملاحظة', first: 'أول مرة', last: 'آخر مرة', id: 'رمز الموبايل' };
+const DCOL = { who: 'الاسم', st: 'الحالة', can: 'الوارد', see: 'الرصيد', ph: 'الموبايل', note: 'ملاحظة', first: 'أول مرة', last: 'آخر مرة', id: 'رمز الموبايل' };
 const HOW = { cam: 'كاميرا', kb: 'سكنر بلوتوث', photo: 'صورة', man: 'يدوي' };
 
-function doGet() { return out_({ ok: true, app: 'jotex-warehouse', v: 3, ready: PASSWORD.length >= MIN_PASS }); }
+function doGet() { return out_({ ok: true, app: 'jotex-warehouse', v: 4, ready: PASSWORD.length >= MIN_PASS }); }
 
 function doPost(e) {
   let body = null;
   try { body = JSON.parse(e.postData.contents); } catch (err) {}
   if (!body || typeof body !== 'object') return out_({ ok: false, error: 'body' });
   if (PASSWORD.length < MIN_PASS) return out_({ ok: false, error: 'setpass' });
+  if (body.chk) {                                                  // موبايل موقوف أو ممسوح: ما عاد عليه كلمة السر، بيسأل بس إذا لازم ينمسح
+    try { return out_(chk_(SpreadsheetApp.getActive(), body)); } catch (err) { return out_({ ok: false, error: 'server' }); }
+  }
   const cache = CacheService.getScriptCache();
   const fails = Number(cache.get('fails') || 0);
   if (fails >= MAX_FAILS) return out_({ ok: false, error: 'locked' });
@@ -49,18 +53,25 @@ function doPost(e) {
   }
   try {
     const p = gate_(SpreadsheetApp.getActive(), body);              // كلمة السر صح، بس الموبايل لازم يكون مسموح كمان
-    return out_(p.no ? { ok: false, error: p.no } : handle_(body, p.can));
+    if (p.no === 'wipe' && p.was && Array.isArray(body.ops) && body.ops.length) {   // قبل ما ينمسح، السحوبات اللي ناطرة عليه بتتسجّل حتى ما يخرب الرصيد
+      const w = handle_(body, p.can, 0);
+      return out_(w.ok ? { ok: false, error: 'wipe', done: w.done, bad: w.bad } : w);
+    }
+    return out_(p.no ? { ok: false, error: p.no } : handle_(body, p.can, p.see));
   }
   catch (err) { return out_({ ok: false, error: 'server', msg: String(err && err.message || err).slice(0, 200) }); }
 }
 
-function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function out_(o) { o.v = 4; return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 /* ================= الموبايلات =================
  * كل موبايل إلو سطر: موبايل جديد أو اسم تغيّر = "ناطر موافقة"، وما بياخد ولا رقم لحد ما تكتب "مسموح".
  * "موقوف" بيوقّف هالموبايل لحالو وبيمسح المخزن من عليه أول ما يفتح ومعو نت. أي كلمة تانية بالحالة = ناطر.
  * عمود الوارد: "يسجّل" = بيسجّل أذونات ورصيد، "يشوف بس" = بيشوف بدون ما يسجّل، "مخفي" أو فاضي = ما بيوصلو شي عن الوارد.
- * بترجّع { no: سبب الرفض } أو { no: '', can: 0 مخفي، 1 يشوف، 2 يسجّل }. */
+ * عمود الرصيد: "يشوف" = بيوصلو الرصيد، "مخفي" أو فاضي = بيسحب وبيرجّع عادي وما بيوصلو ولا رقم رصيد.
+ * "مسح كل شيء" بيمسح السكنر كلو من على الموبايل (طلبيات وزباين ومخزن) أول ما يفتح ومعو نت، وبعدها الحالة بتصير "موقوف" لحالها.
+ * ليرجع يشتغل من جديد: "مسموح"، وبيكتب كلمة السر واسمو مرة تانية.
+ * بترجّع { no: سبب الرفض } أو { no: '', can: 0 مخفي، 1 يشوف، 2 يسجّل، see: 0 أو 1 }. */
 function gate_(ss, body) {
   const key = String(body.key || ''), who = text_(body.who).slice(0, 60);
   if (!/^[a-z0-9]{16,40}$/.test(key)) return { no: 'old' };                 // نسخة قديمة من السكنر
@@ -68,8 +79,13 @@ function gate_(ss, body) {
   const props = PropertiesService.getDocumentProperties(), pk = 'dev:' + key;
   let d = devs_(ss, key);
   const known = function () { const n = props.getProperty(pk); return n === null || n === norm_(who); };
-  const answer = function () { return d.st === ST_OK ? { no: '', can: d.can } : { no: d.st === ST_STOP ? 'stop' : 'wait' }; };
-  if (d.rows.length && (d.st === ST_STOP || known())) {
+  const answer = function () {
+    if (d.st === ST_WIPE) return { no: 'wipe', can: d.can, was: props.getProperty('ok:' + key) === '1' };
+    if (d.st !== ST_OK) return { no: d.st === ST_STOP ? 'stop' : 'wait' };
+    if (props.getProperty('ok:' + key) !== '1') props.setProperty('ok:' + key, '1');    // انسمحلو مرة، فاللي سجّلو بيتصدّق وقت المسح
+    return { no: '', can: d.can, see: d.see };
+  };
+  if (d.rows.length && (d.st === ST_STOP || d.st === ST_WIPE || known())) {
     if (d.fresh) return answer();
     const quick = LockService.getScriptLock();                      // بس لنكتب "آخر مرة"، وإذا مشغول مش مشكلة
     if (quick.tryLock(200)) {
@@ -87,7 +103,7 @@ function gate_(ss, body) {
   try {
     d = devs_(ss, key, true);
     const now = new Date(), put = function (i, k, v) { d.sh.getRange(i + 1, d.at[k] + 1).setValue(v); };
-    if (d.st === ST_STOP) return { no: 'stop' };
+    if (d.st === ST_STOP || d.st === ST_WIPE) return answer();
     if (d.rows.length) {
       if (known()) return answer();
       d.rows.forEach(function (i) {                                 // نفس الموبايل، اسم تاني
@@ -97,11 +113,10 @@ function gate_(ss, body) {
     } else {
       if (d.waiting >= 100) return { no: 'wait' };                          // حتى ما ينعبّى الجدول بطلبات
       const r = d.head.map(function () { return ''; }), i = d.data.length;
-      r[d.at.who] = safe_(who); r[d.at.st] = ST_WAIT; r[d.at.can] = IN_HIDE; r[d.at.ph] = safe_(text_(body.ph).slice(0, 40)); r[d.at.first] = now; r[d.at.last] = now; r[d.at.id] = key;
+      r[d.at.who] = safe_(who); r[d.at.st] = ST_WAIT; r[d.at.can] = IN_HIDE; r[d.at.see] = SEE_NO; r[d.at.ph] = safe_(text_(body.ph).slice(0, 40)); r[d.at.first] = now; r[d.at.last] = now; r[d.at.id] = key;
       if (d.sh.getMaxRows() < i + 1) d.sh.insertRowsAfter(d.sh.getMaxRows(), 50);
       d.sh.getRange(i + 1, 1, 1, r.length).setValues([r]);
-      d.sh.getRange(i + 1, d.at.st + 1).setDataValidation(pick_([ST_OK, ST_WAIT, ST_STOP]));
-      d.sh.getRange(i + 1, d.at.can + 1).setDataValidation(pick_([IN_HIDE, IN_VIEW, IN_REC]));
+      lists_(d.sh, d.at, i + 1, 1);
     }
     props.setProperty(pk, norm_(who));
     SpreadsheetApp.flush();
@@ -109,49 +124,94 @@ function gate_(ss, body) {
   } finally { lock.releaseLock(); }
 }
 
+/* بدون كلمة سر، برمز الموبايل السري بس، وما بترجّع غير "امسح" أو "لأ". chk 1 = سؤال، chk 2 = انمسح */
+function chk_(ss, body) {
+  const key = String(body.key || ''), no = { ok: false, error: 'no' };
+  if (!/^[a-z0-9]{16,40}$/.test(key)) return no;
+  let d = devs_(ss, key);
+  if (d.st !== ST_WIPE) return no;
+  if (body.chk !== 2) return { ok: false, error: 'wipe' };
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(25000)) return { ok: false, error: 'busy' };
+  try {
+    d = devs_(ss, key);
+    if (d.st !== ST_WIPE) return no;
+    d.rows.forEach(function (i) {
+      const was = text_(d.data[i][d.at.note]);
+      d.sh.getRange(i + 1, d.at.st + 1).setValue(ST_STOP);
+      d.sh.getRange(i + 1, d.at.note + 1).setValue(safe_((was ? was + ' · ' : '') + 'انمسح كل شيء ' + Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd')));
+      d.sh.getRange(i + 1, d.at.last + 1).setValue(new Date());
+    });
+    SpreadsheetApp.flush();
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+
+/* قوائم الاختيار لأسطر الموبايلات */
+function lists_(sh, at, row, n) {
+  sh.getRange(row, at.st + 1, n, 1).setDataValidation(pick_([ST_OK, ST_WAIT, ST_STOP, ST_WIPE]));
+  sh.getRange(row, at.can + 1, n, 1).setDataValidation(pick_([IN_HIDE, IN_VIEW, IN_REC]));
+  sh.getRange(row, at.see + 1, n, 1).setDataValidation(pick_([SEE_NO, SEE]));
+}
+
 function pick_(list) { return SpreadsheetApp.newDataValidation().requireValueInList(list, true).setAllowInvalid(true).build(); }
 
 /* تبويب الموبايلات متل ما هو هلأ، وأسطر هالموبايل. make = اعمله إذا مش موجود */
 function devs_(ss, key, make) {
-  const keys = Object.keys(DCOL), none = { rows: [], st: '', can: 0, fresh: false, waiting: 0 };
+  const keys = Object.keys(DCOL), none = { rows: [], st: '', can: 0, see: 0, fresh: false, waiting: 0 };
   let sh = ss.getSheetByName(DEV_TAB);
   if (!sh) {
     if (!make) return none;
     sh = ss.insertSheet(DEV_TAB, ss.getSheets().length); sh.setRightToLeft(true); sh.setFrozenRows(1);
   }
-  const data = sh.getDataRange().getValues(), head = data[0].map(text_), at = {};
+  let data = sh.getDataRange().getValues(), head = data[0].map(text_), at = {};
+  if (make && head.indexOf(DCOL.see) < 0 && head.indexOf(DCOL.can) >= 0) {      // عمود الرصيد بيجي جنب الوارد
+    const c = head.indexOf(DCOL.can) + 1;
+    sh.insertColumnAfter(c); sh.getRange(1, c + 1).setValue(DCOL.see).setFontWeight('bold'); sh.setColumnWidth(c + 1, 130);
+    data = sh.getDataRange().getValues(); head = data[0].map(text_); at.fill = true;
+  }
   while (head.length && !head[head.length - 1]) head.pop();
   const miss = keys.filter(function (k) { return head.indexOf(DCOL[k]) < 0; });
   if (miss.length) {
     if (!make) return none;
+    if (miss.indexOf('see') >= 0) at.fill = true;
     if (sh.getMaxColumns() < head.length + miss.length) sh.insertColumnsAfter(sh.getMaxColumns(), head.length + miss.length - sh.getMaxColumns());
     sh.getRange(1, head.length + 1, 1, miss.length).setValues([miss.map(function (k) { return DCOL[k]; })]).setFontWeight('bold');
     miss.forEach(function (k) {
       head.push(DCOL[k]);
       if (k === 'first' || k === 'last') sh.getRange(2, head.length, sh.getMaxRows() - 1, 1).setNumberFormat('yyyy-mm-dd hh:mm');
       if (k === 'id' || k === 'ph') sh.getRange(2, head.length, sh.getMaxRows() - 1, 1).setNumberFormat('@');
-      if (k === 'st' || k === 'can') sh.setColumnWidth(head.length, 130);
+      if (k === 'st' || k === 'can' || k === 'see') sh.setColumnWidth(head.length, 130);
     });
   }
   keys.forEach(function (k) { at[k] = head.indexOf(DCOL[k]); });
-  const out = { sh: sh, at: at, head: head, data: data, rows: [], st: '', can: 2, fresh: true, waiting: 0 }, seen = {};
+  const out = { sh: sh, at: at, head: head, data: data, rows: [], st: '', can: 2, see: 1, fresh: true, waiting: 0 }, seen = {};
   const bare = function (v) { return norm_(v).replace(/[\u064B-\u0652]/g, ''); };      // "يسجل" متل "يسجّل"
   const right = function (v) { const x = bare(v); return x === bare(IN_REC) ? 2 : x === bare(IN_VIEW) || x === 'يشوف' ? 1 : 0; };
-  const word = function (v) { const x = norm_(v); return x === norm_(ST_OK) ? ST_OK : x === norm_(ST_STOP) ? ST_STOP : ST_WAIT; };
+  const sees = function (v) { return /^يشوف/.test(bare(v)) ? 1 : 0; };
+  const word = function (v) { const x = norm_(v); return /^مسح كل شي[ءئ]?$/.test(x) ? ST_WIPE : x === norm_(ST_OK) ? ST_OK : x === norm_(ST_STOP) ? ST_STOP : ST_WAIT; };
+  if (at.fill && data.length > 1) {                                 // أول مرة بينضاف العمود: اللي إلو وارد بيشوف الرصيد، والباقي مخفي
+    lists_(sh, at, 2, data.length - 1);
+    data.forEach(function (r, i) {
+      while (r.length < head.length) r.push('');
+      if (i && text_(r[at.id]) && !text_(r[at.see])) { r[at.see] = right(r[at.can]) ? SEE : SEE_NO; sh.getRange(i + 1, at.see + 1).setValue(r[at.see]); }
+    });
+  }
   data.forEach(function (r, i) {
     if (!i) return;
     const st = word(r[at.st]);
     if (text_(r[at.id]) !== key) { if (st === ST_WAIT && text_(r[at.id])) out.waiting++; return; }
-    out.rows.push(i); seen[st] = true; out.can = Math.min(out.can, right(r[at.can]));
+    out.rows.push(i); seen[st] = true; out.can = Math.min(out.can, right(r[at.can])); out.see = Math.min(out.see, sees(r[at.see]));
     const l = r[at.last];
     if (!(l instanceof Date) || Date.now() - l.getTime() > 600000) out.fresh = false;
   });
-  if (!out.rows.length) out.can = 0;
-  out.st = seen[ST_STOP] ? ST_STOP : seen[ST_WAIT] ? ST_WAIT : seen[ST_OK] ? ST_OK : '';   // سطرين لنفس الموبايل: الأشد
+  if (!out.rows.length) out.can = out.see = 0;
+  out.st = seen[ST_WIPE] ? ST_WIPE : seen[ST_STOP] ? ST_STOP : seen[ST_WAIT] ? ST_WAIT : seen[ST_OK] ? ST_OK : '';   // سطرين لنفس الموبايل: الأشد
   return out;
 }
 
-function handle_(body, can) {
+/* see 0 = الرصيد مخفي: الحركات بتتسجّل والجدول بيتحدّث، بس الجواب بيرجع بدون ولا رقم رصيد */
+function handle_(body, can, see) {
   const ops = Array.isArray(body.ops) ? body.ops.slice(0, 200) : [];
   const ss = SpreadsheetApp.getActive();
   let lock = null;
@@ -171,8 +231,8 @@ function handle_(body, can) {
     if (lock) commit_(db);
     const bal = balances_(db);
     if (lock || ops.length) writeBalance_(ss, db, bal);
-    return { ok: true, now: Date.now(), bal: bal, done: res.done, bad: res.bad, warn: db.warn, can: can,
-      log: body.log ? log_(db, body.log, can) : null, prm: can && body.prm ? permits_(db, String(body.prm)) : null };
+    return { ok: true, now: Date.now(), bal: see ? bal : {}, done: res.done, bad: res.bad, warn: db.warn, can: can, see: see ? 1 : 0,
+      log: body.log && (see || (can && body.log.t === 'in')) ? log_(db, body.log, can) : null, prm: can && body.prm ? permits_(db, String(body.prm)) : null };
   } finally {
     if (lock) { SpreadsheetApp.flush(); lock.releaseLock(); }
   }
@@ -481,7 +541,9 @@ function writeReadme_(ss) {
     'خانة "محل / مخزن": من وين طلع التوب أو وين دخل. بتقبل كلمتين بس: مخزن أو محل، وكل واحد إلو رصيدو.',
     'الأكواد: قائمة الألوان، متل ما هي.',
     'الموبايلات: كل موبايل بسطر. بتكتب بالحالة "مسموح" ليشتغل، أو "موقوف" ليوقف وينمسح المخزن من عليه أول ما يفتح ومعه نت. لا تمسح السطر، غيّر الحالة.',
-    'وعمود الوارد جنبها: "يسجّل" أو "يشوف بس" أو "مخفي". المخفي ما بيوصل موبايله شي عن الوارد.', '',
+    'وعمود الوارد جنبها: "يسجّل" أو "يشوف بس" أو "مخفي". المخفي ما بيوصل موبايله شي عن الوارد.',
+    'وعمود الرصيد: "يشوف" أو "مخفي". المخفي بيسحب وبيرجّع عادي، بس ما بيشوف ولا رقم رصيد.',
+    '"مسح كل شيء" بالحالة: بيمسح السكنر كله من على الموبايل أول ما يفتح ومعه نت، وبعدها الحالة بتصير موقوف. ليرجع العامل: مسموح، وبيكتب كلمة السر واسمه من جديد.', '',
     'اللون اللي ما إلو "رصيد أول": الوارد والمرتجع بينحسبوا رصيدو. وإذا انسحب منو أكتر من اللي دخل بيضل "ما انجرد"، والسحب بيتسجّل بس ما بينقص من شي.',
     'بس تدخّل رصيدو الأول، كل حركة بعد هالوقت بتزيد أو بتنقص منو.',
     'الحركة الغلط ما منمسحها، منكتب بخانة الحالة "ملغي" وما بتنحسب.',
