@@ -15,19 +15,19 @@ const bc=(c,g)=>{let v='9'+String(c).padStart(6,'0')+String(g).padStart(5,'0'),s
  // the version the workers have today
  console.log(adb('install','old.apk').trim());sh('am start -W -n '+A);await sleep(4000);await link();console.log(await js('navigator.userAgent'));
  await js(`$("cust").value="زبون قديم";$("cust").dispatchEvent(new Event("input"));process("${bc(3650,23050)}",false,"cam");process("${bc(356,20000)}",false,"cam");newOrder();$("cust").value="تاني";$("cust").dispatchEvent(new Event("input"));process("${bc(74,21000)}",false,"cam");save();1`);
- const was=await js('JSON.stringify(orders.list.map(function(o){return [o.n,o.name,o.loc,o.s.map(function(s){return [s.b,s.c,s.w]})]}))');console.log(was);ok(/زبون قديم/.test(was),'orders recorded in the old version');await sleep(1500);shot('1-old');
+ const was=await js('JSON.stringify(orders.list.map(function(o){return [o.n,o.name,o.loc,o.s.map(function(s){return [s.b,s.c,s.w]})]}))');console.log(was);ok(/زبون قديم/.test(was),'orders recorded in the old version');ok(true,'old page wide: '+await js('document.documentElement.scrollWidth+"/"+innerWidth'));await sleep(3000);shot('1-old');
  // update over it
  const up=adb('install','-r','new.apk').trim();ok(/Success/.test(up),'installs over the old one',up);console.log(sh('dumpsys package '+P+' | grep -E "versionCode|versionName"').trim());
  adb('logcat','-c');sh('am start -W -n '+A);await sleep(4000);await link();
  const now=await js('JSON.stringify(orders.list.map(function(o){return [o.n,o.name,o.loc,o.s.map(function(s){return [s.b,s.c,s.w]})]}))');ok(now===was,'orders and customers kept',now===was?'':now);
- ok(await js('IS_APP&&typeof NativeScan.bio==="function"&&$("whnav").hidden&&!$("p_scan").hidden'),'opens as a plain scanner, not linked');shot('2-new');
+ ok(await js('IS_APP&&typeof NativeScan.bio==="function"&&$("whnav").hidden&&!$("p_scan").hidden'),'opens as a plain scanner, not linked');await sleep(2500);shot('2-new');ok(await js('document.documentElement.scrollWidth<=innerWidth'),'nothing hangs out sideways',await js('document.documentElement.scrollWidth+"/"+innerWidth'));
  // the script on the internet, from inside the app; a made-up phone key, nothing is recorded
  console.log('onLine',await js('navigator.onLine'));let r=await js(`fetch(WH_URL).then(function(r){return r.text()}).catch(function(e){return "net "+e})`);ok(/"v":4/.test(r),'reaches the script (GET)',r.slice(0,120));
  r=await js(`fetch(WH_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({chk:1,key:"zzzzzzzzzzzzzzzzzzzzzzzz"})}).then(function(r){return r.text()}).catch(function(e){return "net "+e})`);ok(/"error":"no"/.test(r),'reaches the script (POST)',r.slice(0,120));
  // back button
- await js('$("gear").click();1');await sleep(500);shot('3-settings');ok(await js('!$("setb").hidden'),'settings open');sh('input keyevent 4');await sleep(1200);ok(await js('$("setb").hidden')&&top(),'back closes the settings, stays in the app');
+ await js('$("gear").click();1');await sleep(2500);shot('3-settings');ok(await js('!$("setb").hidden'),'settings open');sh('input keyevent 4');await sleep(1200);ok(await js('$("setb").hidden')&&top(),'back closes the settings, stays in the app');
  // try-out: the warehouse pages, the lock without a fingerprint on the phone
- await js('$("wh_demo").onclick();whGo("bal");1');await sleep(900);shot('4-balance');sh('input keyevent 4');await sleep(1000);ok(await js('whPage==="out"')&&top(),'back goes from the balance to صادر');
+ await js('$("wh_demo").onclick();whGo("bal");1');await sleep(2500);shot('4-balance');sh('input keyevent 4');await sleep(1000);ok(await js('whPage==="out"')&&top(),'back goes from the balance to صادر');
  await js('whGo("in");1');await sleep(600);await js('$("wl_go").click();1');await sleep(2500);const t=await js('$("wl").textContent');ok(/ما في بصمة/.test(t),'no fingerprint enrolled: says so, stays shut',t.slice(0,60));shot('5-lock-none');
  // the phone's camera
  if(process.env.CAM!=='0'){ sh('pm grant '+P+' android.permission.CAMERA');await js('whGo("out");camStart();1');await sleep(6000);ok(await js('cam.on&&cam.native'),'native camera starts');shot('6-camera');sh('input keyevent 4');await sleep(1500);ok(await js('!cam.on')&&top(),'back closes the camera');}else await js('whGo("out");1');
@@ -47,7 +47,7 @@ const bc=(c,g)=>{let v='9'+String(c).padStart(6,'0')+String(g).padStart(5,'0'),s
   sh('input keyevent 3');await sleep(2000);sh('am start -n '+A);await sleep(2000);ok(await js('$("ws").hidden&&!$("wl").hidden'),'leaving the app locks it again');shot('10-relock');
  }else ok(false,'could not enrol a fingerprint on this emulator');
  // a permit in try-out mode, date box, and the wipe's own reload
- await js('wp.open=true;whShow(true);wsGo("new");1');await sleep(500);shot('11-permit');
+ await js('wp.open=true;whShow(true);wsGo("new");1');await sleep(2500);shot('11-permit');
  sh('am force-stop '+P);sh('am start -W -n '+A);await sleep(3500);await link();ok(await js('JSON.stringify(orders.list.map(function(o){return [o.n,o.name,o.loc,o.s.map(function(s){return [s.b,s.c,s.w]})]}))')===was,'orders still there after closing the app');
  await js('whUrlSaved=WH_URL;whPost=function(){return Promise.resolve({})};whWipe();1');await sleep(4000);await link();ok(await js('orders.list.length===1&&!orders.list[0].s.length&&!$("whm").hidden'),'wipe empties the app and it starts anew',(await js('$("whmb").textContent')).slice(0,60));shot('12-wiped');
  ok(!crash(),'no crash',crash());console.log(bad?'FAILED '+bad:'ALL OK');process.exit(bad?1:0);
