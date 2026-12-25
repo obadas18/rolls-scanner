@@ -16,7 +16,7 @@ const ime=()=>/mInputShown=true/.test(sh('dumpsys input_method'));
 async function round(name,isNew,pic){
  await place();const H=await js('visualViewport.height');
  await js('$("wh_demo").onclick();document.documentElement.setAttribute("data-theme","light");window.L=[];(visualViewport||window).addEventListener("resize",function(){L.push(Math.round(visualViewport.height))});1');await sleep(900);
- const up=[];const step=async(n,f)=>{await js('L.length=0;1');await f();const l=JSON.parse(await js('JSON.stringify([L,visualViewport.height])')),k=l[1]<H-120,j=!k&&l[0].some(h=>h<H-120);if(k||j){up.push(n+(j?' (moment)':''));return true}return false};
+ say(name+' boxes '+await js('JSON.stringify(["mc","mw","mq","scan"].map(function(i){var e=$(i);return i+":"+e.readOnly+":"+e.inputMode}))')+' '+(/config: (\S+)/.exec(sh('am get-config'))||['',''])[1]);const up=[];const step=async(n,f)=>{await js('L.length=0;1');await f();const l=JSON.parse(await js('JSON.stringify([L,visualViewport.height])')),k=l[1]<H-120,j=!k&&l[0].some(h=>h<H-120);if(k||j){up.push(n+(j?' (moment)':''));return true}return false};
  const see=async s=>{await js('$('+JSON.stringify(s)+').scrollIntoView({block:"center"});1');await sleep(350)},num=async s=>{for(const c of s)if(isNew||await js('!$("pc").hidden'))await tap('#pc_k [data-p="'+c+'"]',130);else sh('input text '+c)};
  for(const pg of ['out','ret']){
   const T=pg==='out'?'صادر: ':'مرتجع: ';await js('pcShut();whGo("'+pg+'");window.scrollTo(0,0);$("manp").open=false;1');await sleep(600);await see('manp');
