@@ -36,7 +36,7 @@ jobs:
   phone:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix: { api: [30, 34, 36] }
@@ -59,7 +59,7 @@ jobs:
           for i in $(seq 1 100); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
           sleep 80; adb logcat -d -b events | grep -E 'am_proc_died.*gms' || true
           mkdir -p srv; cp index.html icon-*.png manifest.webmanifest srv/ 2>/dev/null; cp index.html citest/old.html srv/; (cd srv; python3 -m http.server 8099 > /dev/null 2>&1 &)
-          mkdir -p shots; CAM=${{ matrix.api == 30 && '0' || '1' }} node citest/run.js 2>&1 | tee shots/log.txt; exit ${PIPESTATUS[0]}
+          mkdir -p shots; CAM=${{ matrix.api == 30 && '0' || '1' }} node citest/run.js 2>&1 | tee shots/log.txt; A=${PIPESTATUS[0]}; adb shell am force-stop com.android.chrome; adb shell pm clear com.obada.rollsscanner; mkdir -p keep; mv shots/*.png keep/; node citest/calc.js 2>&1 | tee -a shots/log.txt; B=${PIPESTATUS[0]}; for f in keep/*.png; do mv $f shots/9$(basename $f); done; exit $((A+B))
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "shots-${{ matrix.api }}", path: shots }
