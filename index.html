@@ -174,13 +174,15 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
 #clr{width:100%;margin-top:18px;color:var(--er);border-color:var(--er);background:transparent}
 .hint{color:var(--mut);font-size:13px;margin:6px 4px}
 /* the calculator: a sheet in the keyboard's place */
-#pc{--k:#eef2f8;--k2:#e2ecfa;--ks:rgba(15,27,45,.13);position:fixed;left:0;right:0;bottom:0;z-index:11;max-width:640px;margin:auto;background:var(--card);border-radius:26px 26px 0 0;padding:8px 14px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 40px rgba(8,16,32,.22);touch-action:manipulation;user-select:none;-webkit-user-select:none;animation:pcin .2s cubic-bezier(.2,.8,.2,1)}#pc[hidden]{display:none}@keyframes pcin{from{transform:translateY(45%);opacity:.4}}
+#pc{--k:#eef2f8;--k2:#e2ecfa;--ks:rgba(15,27,45,.13);position:fixed;left:0;right:0;bottom:0;z-index:11;max-width:640px;margin:auto;background:var(--card);border-radius:26px 26px 0 0;padding:8px 14px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 40px rgba(8,16,32,.22);touch-action:manipulation;user-select:none;-webkit-user-select:none;animation:pcin .2s cubic-bezier(.2,.8,.2,1)}#pc[hidden]{display:none}#pc:focus{outline:0}@keyframes pcin{from{transform:translateY(45%);opacity:.4}}
 :root[data-theme="dark"] #pc{--k:#1e2a40;--k2:#1b3354;--ks:rgba(0,0,0,.38)}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #pc{--k:#1e2a40;--k2:#1b3354;--ks:rgba(0,0,0,.38)}}
 .pch{display:flex;align-items:center;padding:0 4px}.pch b{flex:1;font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pch b span{font-weight:400;color:var(--mut)}#pc_x{width:44px;min-height:40px;padding:0;border:0;background:none;color:var(--mut);display:grid;place-items:center;margin-left:-6px}
 .pcd{direction:ltr;text-align:right;padding:0 6px 12px}#pc_e{height:24px;line-height:24px;font-size:17px;color:var(--mut);white-space:nowrap;overflow:hidden;display:flex;justify-content:flex-end;font-variant-numeric:tabular-nums}#pc_e span{white-space:pre}
 .pcr{direction:rtl;display:flex;align-items:baseline}#pc_u{margin:0 8px}#pc_n.bad{color:var(--er);font-weight:700}#pc_n{flex:1;text-align:left;font-size:13px;color:var(--mut)}#pc_t{font-size:42px;line-height:1.1;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}#pc_t.z{color:var(--mut);opacity:.5}#pc_u{font-size:16px;font-weight:700;color:var(--mut)}
 .pck{direction:ltr;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:36px;grid-auto-rows:54px;grid-gap:9px;gap:9px}.pco{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-gap:9px;gap:9px}.pck button{border:0;border-radius:17px;min-height:0;padding:0;background:var(--k);color:var(--tx);font-size:25px;font-weight:700;line-height:1;display:grid;place-items:center;box-shadow:0 1px 0 var(--ks);transition:transform .07s,filter .07s;touch-action:manipulation}
 .pck button.dn,.pck .go:active{transform:scale(.95);filter:brightness(.92)}:root[data-theme="dark"] .pck button.dn{filter:brightness(1.3)}.pck .f{background:var(--k2);color:var(--ac)}.pck .pl{grid-row:span 2;font-size:34px}.pck .pco button{border-radius:13px;color:var(--mut)}.pck .go{background:var(--ac);color:var(--acx);font-size:18px;font-weight:800}.pck button:disabled{opacity:.35;cursor:default}
+/* the code: figures only, and التالي where the plus is */
+.code .pco,.code .pck .pl,.code .pck [data-p="."]{display:none}.code .pck{grid-template-rows:none}.code .pck .go{grid-column:4;grid-row:2/span 3;font-size:20px}.code .pck [data-p="0"]{grid-column:span 2}
 input.pcon,input.pcon:focus,#ws_new .wf4 input.pcon{outline:0;background:var(--hl);box-shadow:inset 0 -3px 0 var(--ac)}@media(max-height:660px){.pck{grid-template-rows:30px;grid-auto-rows:44px;gap:6px}#pc_t{font-size:34px}}@media(max-height:560px){.pck{grid-template-rows:27px;grid-auto-rows:37px;gap:5px}.pcd{padding-bottom:7px}}
 /* warehouse (only visible when its switch is on) */
 .whnav{flex-basis:100%;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.whnav[hidden],.whs[hidden],.whpg[hidden],.whtype[hidden]{display:none}
@@ -218,6 +220,7 @@ input.pcon,input.pcon:focus,#ws_new .wf4 input.pcon{outline:0;background:var(--h
 .wday{display:flex;justify-content:space-between;align-items:baseline;margin:16px 4px 8px;font-weight:800}.wday span{font-weight:400;font-size:13px;color:var(--mut)}
 .wp{background:var(--card);border:1px solid var(--bd);border-radius:14px;margin-bottom:8px;overflow:hidden}.wp>button{display:block;width:100%;border:0;background:none;text-align:start;padding:12px;color:var(--tx);font-weight:400;white-space:normal}
 .wp .h,.wp .s{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.wp .h b{font-size:16px;font-weight:800}.wp .h i{font-style:normal;font-weight:800;font-size:17px;color:var(--ac);white-space:nowrap}.wp .s{font-size:13px;color:var(--mut);margin-top:4px}
+.wms{color:#124076;font-weight:600}:root[data-theme="dark"] .wms{color:#99c8fb}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wms{color:#99c8fb}}
 .wtag{display:inline-block;border-radius:99px;padding:1px 9px;font-weight:700;font-size:12px;background:var(--hl);color:var(--ac)}.wtag.p1{background:#7c3aed26;color:#6d28d9}:root[data-theme="dark"] .wtag.p1{color:#c4b5fd}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wtag.p1{color:#c4b5fd}}
 .wpb{padding:0 12px 12px;animation:wsin .2s ease-out}@keyframes wsin{from{opacity:0;transform:translateY(-6px)}}.wpb table{width:100%}.wpb td,.wpb th{font-size:14px;padding:7px 2px}.wpb td:first-child,.wpb th:first-child{text-align:start}#wp_q{background:var(--card)}.wpb .ok{color:var(--ok);font-weight:700;font-size:13px;margin:8px 0}
 .wch{display:flex;gap:7px;overflow-x:auto;margin:10px 0 0}.wch button{flex:none;border-radius:999px;font-size:14px;min-height:40px;padding:6px 14px}.wch button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
@@ -321,7 +324,7 @@ input.pcon,input.pcon:focus,#ws_new .wf4 input.pcon{outline:0;background:var(--h
 <button id="clr">مسح كل الطلبيات</button>
 <div class="hint" id="msg"></div>
 </div>
-<div id="pc" hidden role="group" aria-label="آلة حاسبة"><div class="pch"><b id="pc_h"></b><button type="button" id="pc_x" aria-label="سكّر الحاسبة"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button></div>
+<div id="pc" hidden tabindex="-1" role="group" aria-label="آلة حاسبة"><div class="pch"><b id="pc_h"></b><button type="button" id="pc_x" aria-label="سكّر الحاسبة"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button></div>
    <div class="pcd"><div id="pc_e"></div><div class="pcr"><span id="pc_t"></span><span id="pc_u"></span><span id="pc_n"></span></div></div>
    <div class="pck" id="pc_k"><div class="pco"><button type="button" data-p="/" aria-label="تقسيم"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M12 6v.01M12 18v.01"/></svg></button><button type="button" data-p="*" aria-label="ضرب"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><button type="button" data-p="-" aria-label="ناقص"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg></button></div><button type="button" data-p="7">7</button><button type="button" data-p="8">8</button><button type="button" data-p="9">9</button><button type="button" class="f" data-p="b" aria-label="امسح رقم"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.6 5.5H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H8.6L3 12z"/><path d="M11.6 9.7l4.6 4.6M16.2 9.7l-4.6 4.6"/></svg></button><button type="button" data-p="4">4</button><button type="button" data-p="5">5</button><button type="button" data-p="6">6</button><button type="button" class="f pl" data-p="+" aria-label="زائد"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-p="1">1</button><button type="button" data-p="2">2</button><button type="button" data-p="3">3</button><button type="button" data-p="c" style="font-size:17px;color:var(--er)">مسح</button><button type="button" data-p="0">0</button><button type="button" data-p=".">.</button><button type="button" class="go" data-p="n" id="pc_go">التالي</button></div></div>
 <div id="setb" hidden><div id="sets" role="dialog" aria-label="الإعدادات">
@@ -346,7 +349,7 @@ input.pcon,input.pcon:focus,#ws_new .wf4 input.pcon{outline:0;background:var(--h
     <div class="row"><label class="chk"><input type="checkbox" id="s_sharp"> تقليل الغباش وقت الحركة (في التطبيق)</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_line"> الخط الأحمر في نص مربع المسح</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_autoc"> اللون يظهر لوحده من قايمة الأكواد</label></div>
-    <div class="row"><label class="chk"><input type="checkbox" id="s_calc"> آلة حاسبة بخانات الوزن والعدد</label></div>
+    <div class="row"><label class="chk"><input type="checkbox" id="s_calc"> آلة حاسبة بخانات الوزن والعدد وكود اليدوي</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_run"> مجموع وزن اللون ورا بعض، جنب اسمه</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_manq"> خانة عدد التوبات بالإضافة اليدوية</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_snd"> صوت</label><label class="chk"><input type="checkbox" id="s_vib"> اهتزاز</label></div>
@@ -453,8 +456,8 @@ var sc=$("scan");
 sc.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();var v=sc.value;sc.value="";process(v,false,"kb")}});
 sc.addEventListener("input",function(){var v=dg(sc.value).replace(/\D/g,"");if(v.length>=13){sc.value="";process(v,false,"kb")}});
 var kbuf="",kt=0;
-document.addEventListener("keydown",function(e){var a=document.activeElement;if(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"))return;var now=Date.now();if(now-kt>120)kbuf="";kt=now;if(e.key==="Enter"){if(kbuf.length>=8){e.preventDefault();var v=kbuf;kbuf="";setShut();process(v,false,"kb")}return}var d=dg(e.key||"");if(/^\d$/.test(d))kbuf+=d});
-document.addEventListener("click",function(e){var t=e.target;if(!t.isConnected||pc.el)return;/* the calculator opened under the finger: this tap was for its box */if(t.closest&&t.closest("#cw,#cam,#kb,#pic,#tor,#th,#gear,#pc,#setb,#manp,.cust,.tabs,#clr,#toasts,#whtype,#whm,#whnav,.whpg,a"))return;if(t.tagName!=="INPUT"&&t.tagName!=="SELECT")sc.focus({preventScroll:true})});
+document.addEventListener("keydown",function(e){var a=document.activeElement;if(pc.el||a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"))return;var now=Date.now();if(now-kt>120)kbuf="";kt=now;if(e.key==="Enter"){if(kbuf.length>=8){e.preventDefault();var v=kbuf;kbuf="";setShut();process(v,false,"kb")}return}var d=dg(e.key||"");if(/^\d$/.test(d))kbuf+=d});
+document.addEventListener("click",function(e){var t=e.target;if(!t.isConnected||pc.el)return;/* the calculator opened under the finger: this tap was for its box */if(t.closest&&t.closest("#cw,#cam,#kb,#pic,#tor,#th,#gear,#pc,#setb,#manp,.cust,.tabs,#clr,#toasts,#whtype,#whm,#whnav,.whpg,a"))return;if(t.tagName!=="INPUT"&&t.tagName!=="SELECT")scGo()});
 /* settings sheet: the gear opens it; ✕, a tap outside, a pull down or the phone's back closes it */
 var SET={hist:false,skip:false};
 function setOpen(id){
@@ -463,7 +466,7 @@ function setOpen(id){
   whUI();if(id)$(id).open=true;$("setb").hidden=false;document.documentElement.classList.add("seton");
   if(!IS_APP)try{history.pushState({set:1},"");SET.hist=true}catch(e){}
 }
-function setHide(){$("setb").hidden=true;$("sets").style.transform="";document.documentElement.classList.remove("seton");var a=document.activeElement;if(a&&a.blur)a.blur();if(!cam.on&&!$("p_scan").hidden)sc.focus({preventScroll:true})}
+function setHide(){$("setb").hidden=true;$("sets").style.transform="";document.documentElement.classList.remove("seton");var a=document.activeElement;if(a&&a.blur)a.blur();if(!cam.on&&!$("p_scan").hidden)scGo()}
 function setShut(){if($("setb").hidden)return;setHide();if(SET.hist){SET.hist=false;SET.skip=true;try{history.back()}catch(e){SET.skip=false}}}
 $("gear").onclick=function(){setOpen(WH_URL&&(!wh.on||wh.ask)?"whp":"")};$("setx").onclick=setShut;
 $("setb").addEventListener("click",function(e){if(e.target===this)setShut()});
@@ -472,6 +475,9 @@ $("setb").addEventListener("click",function(e){if(e.target===this)setShut()});
   b.addEventListener("touchmove",function(e){if(y===null)return;var t=e.touches[0],m=t.clientY-y;if(!d&&(m<0||Math.abs(t.clientX-x)>Math.abs(m))){if(Math.abs(m)>6||Math.abs(t.clientX-x)>6)y=null;return}if(!d&&m<8)return;d=Math.max(1,m);b.style.transform="translateY("+d+"px)";if(e.cancelable)e.preventDefault()},{passive:false});
   function end(e){if(y===null)return;y=null;if(d>110&&e.type==="touchend")setShut();else b.style.transform="";d=0}
   b.addEventListener("touchend",end);b.addEventListener("touchcancel",end)})();
+/* the focus goes to the scan box. Read-only for a moment: old phones bring their keyboard up for it otherwise */
+var scT=0;function scGo(){if(sc.inputMode==="none"){sc.readOnly=true;clearTimeout(scT);scT=setTimeout(function(){sc.readOnly=false},400)}sc.focus({preventScroll:true})}
+sc.addEventListener("keydown",function(){sc.readOnly=false});
 $("kb").onclick=function(){sc.inputMode=sc.inputMode==="none"?"numeric":"none";sc.blur();sc.focus()};
 
 function copy(t,m,cb){
@@ -726,16 +732,16 @@ $("cx").onclick=function(){$("cust").value="";try{localStorage.setItem("rolls_cu
 function setLoc(v){loc=v;try{localStorage.setItem("rolls_loc",v)}catch(e){}$("lm").className=v==="🏪 محل"?"on":"";$("lk").className=v==="📦 مخزن"?"on":"";setGo();var o=curOrder();if(o&&o.loc!==v)save()}
 $("lm").onclick=function(){setLoc("🏪 محل")};$("lk").onclick=function(){if(whFlip())return;setLoc(loc==="📦 مخزن"?"":"📦 مخزن");whShow()};
 $("ma").onclick=function(){var c=parseInt(dg($("mc").value).replace(/\D/g,""),10),w=wsNum($("mw").value);
- if(!(c>0)||!(w>0)){beep("e");$("last").innerHTML='<div class="bad">اكتب رقم الكود والوزن بشكل صحيح</div>';$(c>0?"mw":"mc").focus();return}
+ if(!(c>0)||!(w>0)){beep("e");$("last").innerHTML='<div class="bad">اكتب رقم الكود والوزن بشكل صحيح</div>';pcAsk(c>0?"mw":"mc");return}
  var qt=cfg.manq===false?"":dg($("mq").value).trim();if(!/^\d{0,3}$/.test(qt)){beep("e");$("last").innerHTML='<div class="bad">اكتب عدد التوبات رقم صحيح: 0 أو 1 أو أكتر</div>';$("mq").focus();return}
  if(qt===""&&cfg.manq!==false){/* a sum with no answer in the count's box, or a weight whose sum doesn't say how many rolls: never taken as one */
   var oq=pcOf($("mq")),ow=pcOf($("mw")),bq=oq&&oq.get();
-  if(bq||ow&&/[-*\/]/.test(ow.get().replace(PCE,""))){beep("e");$("last").innerHTML='<div class="warn">'+(bq?"عدد التوبات مش مفهوم، راجعه":"كم توب؟ اكتب العدد وكمّل")+"</div>";pc.ask=!bq;$("mq").focus();return}}
+  if(bq||ow&&/[-*\/]/.test(ow.get().replace(PCE,""))){beep("e");$("last").innerHTML='<div class="warn">'+(bq?"عدد التوبات مش مفهوم، راجعه":"كم توب؟ اكتب العدد وكمّل")+"</div>";if(bq)$("mq").focus();else pcAsk("mq");return}}
  var chg=codeChanged(c);
  var wr=rec("m"+Date.now(),c,Math.round(w*1000)/1000,"man");if(qt!==""&&+qt!==1)wr.q=+qt;scans.push(wr);whAdd(wr);save();if(chg)chime();else beep(true);
  var n=sNs(scans.filter(function(s){return s.c===c}));
  $("last").innerHTML='<div class="big">'+c+(colorOf(c)?' · '+esc(colorOf(c)):'')+' <span class="rw"></span></div><div class="meta"><span>الوزن: <b>'+w.toFixed(3)+' كغ</b></span><span>'+(wr.q===undefined?'التوب رقم <b>'+n+'</b>':wr.q?'العدد: <b>'+wr.q+' توب</b>':'<b>قطاعي</b>')+' (يدوي)</span></div>'+whLine(wr);
- $("mc").value=$("mq").value=$("mw").value="";pc.auto=pc.ask=false;pc.x={};pcShut();render();if(cfg.calc===false)$("mc").focus();else sc.focus({preventScroll:true})};
+ $("mc").value=$("mq").value=$("mw").value="";pc.auto=false;pc.ask="";pc.x={};pcShut();render();if(cfg.calc===false)$("mc").focus();else scGo()};
 $("mc").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();if(this.value.trim())$("mw").focus()}});
 $("mq").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("ma").click()}});
 $("mw").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("ma").click()}});
@@ -759,7 +765,7 @@ function renderTabs(){
   var t=$("tabs");t.innerHTML=h;var a=t.querySelector(".tab.on");if(a&&a.scrollIntoView)try{a.scrollIntoView({block:"nearest",inline:"nearest"})}catch(e){}
 }
 function switchOrder(n){if(n===orders.cur)return;save();orders.cur=n;showOrder();$("last").innerHTML='<span class="hint">فتحت طلبية '+n+'.</span>'}
-function newOrder(){save();var m=0;orders.list.forEach(function(o){if(o.n>m)m=o.n});orders.list.push(whOrd({n:m+1,name:"",loc:loc,s:[],t:Date.now()}));orders.cur=m+1;showOrder();$("last").innerHTML='<span class="hint">طلبية جديدة رقم '+(m+1)+'. اكتب اسم العميل وابدأ المسح.</span>';$("cust").focus()}
+function newOrder(quiet){save();var m=0;orders.list.forEach(function(o){if(o.n>m)m=o.n});orders.list.push(whOrd({n:m+1,name:"",loc:loc,s:[],t:Date.now()}));orders.cur=m+1;showOrder();$("last").innerHTML='<span class="hint">طلبية جديدة رقم '+(m+1)+'. اكتب اسم العميل وابدأ المسح.</span>';if(quiet===true)pcBack();else $("cust").focus()}
 $("tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;if(b.id==="onew")newOrder();else switchOrder(+b.getAttribute("data-o"))});
 $("odel").onclick=function(){arm(this,function(){var o=curOrder();whGone(o,function(voided){ordDrop(o,voided)})})};
 function setTheme(t){document.documentElement.setAttribute("data-theme",t);try{localStorage.setItem("rolls_theme",t)}catch(e){}$("th").textContent=t==="dark"?"☀️":"🌙";var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"#0b1220":"#eef2f7"}
@@ -997,7 +1003,7 @@ $("whm").addEventListener("click",function(e){if(e.target===this){this.hidden=tr
 function whGo(p){
   if(p==="out"||p==="ret"){
     whPage=p;var o=curOrder();
-    if(wh.f.ret&&(o.mv==="ret")!==(p==="ret")){var m=null;orders.list.forEach(function(x){if((x.mv==="ret")===(p==="ret"))m=x});if(m)switchOrder(m.n);else newOrder()}
+    if(wh.f.ret&&(o.mv==="ret")!==(p==="ret")){var m=null;orders.list.forEach(function(x){if((x.mv==="ret")===(p==="ret"))m=x});if(m)switchOrder(m.n);else newOrder(true)/* he only changed the page: the name box doesn't bring the keyboard up by itself */}
     renderTabs();
   }else{if(cam.on||cam.busy)camStop(true);whPage=p;whs.want=p==="in"?{t:"in",lim:25}:whs.want}
   whShow(true);window.scrollTo&&window.scrollTo(0,0);whSync();
@@ -1306,38 +1312,45 @@ $("ws_new").addEventListener("click",function(e){var t=e.target,c=t.getAttribute
   else if(t.id==="wf_go")pfSave();
   else if(t.id==="wf_no"){pf=pfNew(pf);pfKeep();$("ws_new").innerHTML="";wsGo("list")}
   else if(t.id==="wf_del")pfVoid()});
-/* the calculator: takes the phone keyboard's place in every box of a weight or a number of rolls: the permit's four, رصيد لون, and the manual entry of صادر and مرتجع. Codes and permit numbers keep the keyboard. The box shows the total and keeps the whole sum he typed (250+248.5), so one figure in it can still be corrected */
-var pc={el:null,x:{}},PCN={raw:"خام",n:"أتواب",g:"جاهز ستيكر",pap:"جاهز ورقة"},PCB={wi_n:["عدد التوبات",1],wi_g:["الوزن",0],mw:["الوزن",0],mq:["عدد التوبات",1]};
+/* the calculator: takes the phone keyboard's place in every box of a weight or a number of rolls: the permit's four, رصيد لون, and the manual entry of صادر and مرتجع. There the colour's code gets it too, with figures only. Boxes that may need letters (a colour's name, the customer, a permit) keep the keyboard. The box shows the total and keeps the whole sum he typed (250+248.5), so one figure in it can still be corrected */
+var pc={el:null,x:{},ask:""},PCN={raw:"خام",n:"أتواب",g:"جاهز ستيكر",pap:"جاهز ورقة"},PCB={wi_n:["عدد التوبات",1],wi_g:["الوزن",0],mw:["الوزن",0],mq:["عدد التوبات",1],mc:["رقم الكود",1]},PCA={mc:"اكتب رقم الكود",mw:"اكتب الوزن",mq:"اكتب كم توب"};
 var PCO=/[-+*\/]/,PCE=/[-+*\/.]+$/,PCW={zero:"ما بتنقسم على صفر",neg:"الناتج تحت الصفر",big:"الرقم كبير كتير",bad:"الحسبة مش مفهومة",part:"العدد لازم يطلع بدون كسور"};
 /* only a finished answer goes into a box: never ÷ 0, under zero, or part of a roll */
 function pcShow(v,n){if(cfg.calc===false||!PCO.test(v))return v;var x=n?wsInt(v):wsNum(v);return x===null||isNaN(x)?"":String(Math.round(x*1000)/1000)}
 function pcBad(){var c=wsCalc(pcVal());return c.e||(pc.o.n&&c.x%1?"part":"")}
 function pcBoxes(){for(var i in PCB){var e=$(i);e.readOnly=cfg.calc!==false;e.inputMode=cfg.calc!==false?"none":PCB[i][1]?"numeric":"decimal"}}
+pcBoxes();/* setUI at the top of the page ran before these names had their values */
 /* one box: its name, the colour it is for, whether it counts rolls, its sum, and the box after it */
 function pcOf(el){
   if(cfg.calc===false||!el||el.tagName!=="INPUT")return null;var k=el.getAttribute("data-k"),i=+el.getAttribute("data-r"),id=el.id,b=PCB[id];
   if(PCN[k]&&el.closest("#ws_new"))return {t:PCN[k],n:k==="n",c:function(){return pfCode(pf.rows[i].c)||-1-i},get:function(){return pf.rows[i]?pf.rows[i][k]:""},set:function(v){if(!pf.rows[i])return;pf.rows[i][k]=v;$("wf_m").innerHTML="";pfKeep();pfLive()},
     next:function(){var a=["raw","n","g","pap"],j=a.indexOf(k),r=pf.rows[i+1];return j<3?pfBox(i,a[j+1]):r?pfBox(i+1,r.c?"raw":"c"):null}};
   if(!b)return null;
+  if(id==="mc")return {t:b[0],n:true,code:true,c:function(){var c=pfCode(el.value);return colorOf(c)?c:0},get:function(){return el.value.replace(/\s/g,"")},set:function(v){pc.ask="";el.value=v},next:function(){return $("mw")}};
   return {t:b[0],n:!!b[1],c:function(){return id.charAt(0)==="w"?wi.c:pfCode($("mc").value)},
     get:function(){var v=pc.x[id]||"";return pcShow(v.replace(PCE,""),!!b[1])===el.value.replace(PCE,"")?v:el.value},
-    set:function(v){pc.x[id]=v;el.value=pcShow(v,!!b[1]);pcCount(id,v);el.dispatchEvent(new Event("input",{bubbles:true}))},
+    set:function(v){pc.ask="";pc.x[id]=v;el.value=pcShow(v,!!b[1]);pcCount(id,v);el.dispatchEvent(new Event("input",{bubbles:true}))},
     next:function(){return id==="wi_n"?$("wi_g"):null},add:id.charAt(0)==="m"};
 }
 /* manual entry: weights added up say how many rolls they are (25+24+26 = 3), until he types a count himself. With - × ÷ nobody can tell, so it stays empty and he is asked for it */
 function pcCount(id,v){
-  if(id==="mq"){pc.auto=pc.ask=false;return}if(id!=="mw"||cfg.manq===false||($("mq").value!==""&&!pc.auto))return;
+  if(id==="mq"){pc.auto=false;return}if(id!=="mw"||cfg.manq===false||($("mq").value!==""&&!pc.auto))return;
   var n=/[-*\/]/.test(v.replace(PCE,""))?0:v.split("+").filter(Boolean).length;pc.auto=n>1;$("mq").value=n>1?n:"";
 }
-function pcOpen(el){var o=pcOf(el);if(!o)return;if(pc.el&&pc.el!==el)pcLeave();pc.el=el;pc.o=o;el.classList.add("pcon");$("pc").hidden=false;document.body.style.paddingBottom=$("pc").offsetHeight+"px";pcDraw();pcSee();pcKb(true);if(!NS)setTimeout(function(){if(pc.el)pcKb(true)},120)}
-/* the phone's own keyboard stays out while the calculator has the screen (off), and comes back for the next box that needs it (show) */
-function pcKb(off,show){pc.nk=off;try{if(NS){if(NS.kbOff)NS.kbOff(off,!!show)}else if(off&&navigator.virtualKeyboard)navigator.virtualKeyboard.hide()}catch(e){}}
-function pcText(e){var t=e.target;if(!pc.nk||pc.bk||!t||!/^(INPUT|TEXTAREA)$/.test(t.tagName)||/^(checkbox|radio|range|button|file|date|color)$/.test(t.type)||pcOf(t))return;pcKb(false,t.inputMode!=="none"&&!t.readOnly)}
+/* a box he still has to fill: the calculator opens on it and says so, since the message on the page may be behind it */
+function pcAsk(id){pc.ask=id;$(id).focus();if(pc.el===$(id))pcDraw()}
+function pcOpen(el){var o=pcOf(el);if(!o)return;if(pc.el&&pc.el!==el)pcLeave();pc.el=el;pc.o=o;el.classList.add("pcon");$("pc").hidden=false;pcDraw();document.body.style.paddingBottom=$("pc").offsetHeight+"px";pcSee();$("pc").focus({preventScroll:true});pcKb()}
+/* the box itself never takes the page's focus, the calculator does: some phones and Chrome bring their keyboard up for any text box that has the focus, a read-only one too. So a tap on a box, or .focus() on it, opens the calculator instead */
+(function(P,f){P.focus=function(){if(pcOf(this))pcOpen(this);else f.apply(this,arguments)}})(HTMLInputElement.prototype,HTMLInputElement.prototype.focus);
+function pcTap(e){var t=e.target,l=t.closest&&t.closest("label"),b=pcOf(t)?t:l&&l.control&&pcOf(l.control)?l.control:null;if(!b||e.button>0)return;e.preventDefault();if(e.type==="mousedown"||pc.el!==b)pcOpen(b)}
+document.addEventListener("mousedown",pcTap);document.addEventListener("click",pcTap,true);
+/* a keyboard left open by the box before goes */
+function pcKb(){try{if(NS){if(NS.kbHide)NS.kbHide()}else if(navigator.virtualKeyboard)navigator.virtualKeyboard.hide()}catch(e){}}
 /* leaving a box: a plus or a point left hanging goes */
 function pcLeave(){var el=pc.el,o=pc.o,v;if(!el)return;pc.el=pc.o=null;el.classList.remove("pcon");if(!el.isConnected)return;v=o.get();if(PCE.test(v)){v=v.replace(PCE,"");o.set(v);el.value=pcShow(v,o.n)}}
-function pcShut(){var el=pc.el,a=el&&document.activeElement===el;pcLeave();$("pc").hidden=true;document.body.style.paddingBottom="";if(a){el.blur();pcBack()}}
+function pcShut(){var el=pc.el,a=el&&document.activeElement===$("pc");pcLeave();$("pc").hidden=true;document.body.style.paddingBottom="";if(a){$("pc").blur();pcBack()}}
 /* a Bluetooth scanner types into the scan box: it gets its place back */
-function pcBack(){if(cam.on||$("p_scan").hidden||!$("setb").hidden)return;pc.bk=true;sc.focus({preventScroll:true});pc.bk=false}
+function pcBack(){if(cam.on||$("p_scan").hidden||!$("setb").hidden)return;scGo()}
 function pcSane(){if(pc.el&&(!pc.el.isConnected||pc.el.closest("[hidden]")))pcShut()}
 /* the row he is filling stays in sight: under the page's header, above the calculator. Again when the phone's keyboard has gone and the page is tall again */
 function pcSee(){if(!pc.el)return;var b=(pc.el.closest(".wfr,#manp")||pc.el).getBoundingClientRect(),e=pc.el.getBoundingClientRect(),h=document.querySelector(".top").getBoundingClientRect().bottom+30,y=window.innerHeight-$("pc").offsetHeight-12,d=Math.max(e.bottom,Math.min(b.bottom,e.bottom+60))-y;
@@ -1345,26 +1358,27 @@ function pcSee(){if(!pc.el)return;var b=(pc.el.closest(".wfr,#manp")||pc.el).get
 window.addEventListener("resize",function(){if(pc.el)pcSee()});
 function pcVal(){return dg(pc.o.get()).replace(/[٫,]/g,".").replace(/\s/g,"")}
 function pcDraw(){
-  var o=pc.o,v=pcVal(),bad=pcBad(),x=bad?NaN:wsNum(v),c=o.c(),ops=PCO.test(v),l=/^[\d.+]+$/.test(v)?v.split("+").filter(Boolean).length:0;
-  $("pc_h").innerHTML=(c?esc(c>0?colorOf(c)||"كود "+c:"لون "+-c)+" <span>· "+o.t+"</span>":o.t);
+  var o=pc.o,v=pcVal(),bad=!o.code&&pcBad(),x=bad?NaN:wsNum(v),c=o.c(),ops=PCO.test(v),l=/^[\d.+]+$/.test(v)?v.split("+").filter(Boolean).length:0;
+  $("pc").classList.toggle("code",!!o.code);$("pc_h").innerHTML=(c?esc(c>0?colorOf(c)||"كود "+c:"لون "+-c)+" <span>· "+o.t+"</span>":o.t);
   $("pc_e").innerHTML="<span>"+(ops?esc(v.replace(/[-+*\/]/g,function(k){return " "+{"+":"+","-":"−","*":"×","/":"÷"}[k]+" "})):"")+"</span>";
-  $("pc_t").textContent=x===null?"0":isNaN(x)?"؟":x.toLocaleString("en-US",{maximumFractionDigits:3})+(!ops&&v.slice(-1)==="."?".":"");$("pc_t").className=x===null||bad?"z":"";
-  $("pc_u").textContent=o.n?"توب":"كغ";$("pc_n").className=bad?"bad":"";$("pc_n").textContent=bad?PCW[bad]:pc.ask&&pc.el.id==="mq"&&x===null?"اكتب كم توب":l>1?"مجموع "+l+(l>10?" رقم":" أرقام"):"";
+  $("pc_t").textContent=o.code?v||"0":x===null?"0":isNaN(x)?"؟":x.toLocaleString("en-US",{maximumFractionDigits:3})+(!ops&&v.slice(-1)==="."?".":"");$("pc_t").className=x===null||bad?"z":"";
+  $("pc_u").textContent=o.code?"":o.n?"توب":"كغ";$("pc_n").className=bad?"bad":"";$("pc_n").textContent=bad?PCW[bad]:pc.ask===pc.el.id&&x===null?PCA[pc.ask]:l>1?"مجموع "+l+(l>10?" رقم":" أرقام"):"";
   $("pc_k").querySelector('[data-p="."]').disabled=o.n;$("pc_go").textContent=o.next()?"التالي":o.add?"إضافة":"تمام";
 }
 function pcKey(k){
   if(!pc.el)return;var o=pc.o,el=pc.el,v=pcVal(),t=v.split(PCO).pop(),nx;
-  if(k==="n"){if(pcBad()){beep("e");return}nx=o.next();if(nx)nx.focus();else if(o.add)$("ma").click();else pcShut();return}
+  if(o.code){if(k==="n"&&!v){beep("e");pcAsk("mc");return}if(PCO.test(k)||k===".")return}
+  if(k==="n"){if(!o.code&&pcBad()){beep("e");return}nx=o.next();if(nx)nx.focus();else if(o.add)$("ma").click();else pcShut();return}
   if(k==="b")v=v.slice(0,-1);else if(k==="c")v="";
   else if(PCO.test(k)){v=v.replace(PCE,"");if(!v)return;v+=k}/* a second operation takes the place of the first */
   else if(k==="."){if(o.n||t.indexOf(".")>=0)return;v+=t?".":"0."}
-  else if(/^\d$/.test(k)){if(t.replace(".","").length>7)return;v=(t==="0"?v.slice(0,-1):v)+k}
+  else if(/^\d$/.test(k)){if(t.replace(".","").length>(o.code?12:7))return;v=(t==="0"?v.slice(0,-1):v)+k;if(o.code&&/^9\d{12}$/.test(v)){el.value="";pcShut();process(v,false,"kb");return}/* a scanner typed a whole sticker here: it is a scan */}
   o.set(v);el.value=pcShow(v,o.n);pcDraw();
 }
 /* a real keyboard still works in these boxes */
-document.addEventListener("keydown",function(e){if(!pc.el||e.target!==pc.el||e.ctrlKey||e.metaKey||e.altKey)return;var x=e.key||"",k=x==="Backspace"?"b":x==="Delete"?"c":x===","||x==="٫"?".":x==="×"||x==="x"||x==="X"?"*":x==="÷"?"/":x.length===1?dg(x):"";if(k==="b"&&x!=="Backspace"||k==="c"&&x!=="Delete")return;if(/^[\dbc.+*\/-]$/.test(k)){e.preventDefault();pcKey(k)}});
-document.addEventListener("focusin",function(e){pcOpen(e.target);pcText(e)});document.addEventListener("click",pcText);if(NS&&NS.kbOff)pcKb(false);
-document.addEventListener("focusout",function(){setTimeout(function(){if(pc.el&&document.activeElement!==pc.el&&!document.hidden){pcShut();if(document.activeElement===document.body)pcBack()}},0)});
+document.addEventListener("keydown",function(e){if(!pc.el||e.target!==$("pc")||e.ctrlKey||e.metaKey||e.altKey)return;var x=e.key||"",k=x==="Enter"?"n":x==="Backspace"?"b":x==="Delete"?"c":x===","||x==="٫"?".":x==="×"||x==="x"||x==="X"?"*":x==="÷"?"/":x.length===1?dg(x):"";if(k==="b"&&x!=="Backspace"||k==="c"&&x!=="Delete"||k==="n"&&x!=="Enter")return;if(/^[\dbcn.+*\/-]$/.test(k)){e.preventDefault();pcKey(k)}});
+document.addEventListener("focusin",function(e){pcOpen(e.target)});
+document.addEventListener("focusout",function(){setTimeout(function(){if(pc.el&&!$("pc").contains(document.activeElement)&&!document.hidden){pcShut();if(document.activeElement===document.body)pcBack()}},0)});
 /* a press on the calculator must not take the box's focus away. Digits, plus and ⌫ answer the moment they are touched; holding ⌫ empties the box */
 (function(){var h=0,on=null,k=$("pc"),key=function(e){var b=e.target.closest("#pc_k button");return b&&b.id!=="pc_go"&&!b.disabled?b:null};
   function up(){clearTimeout(h);if(on)on.classList.remove("dn");on=null}
@@ -1424,7 +1438,7 @@ function wpDraw(){
   F.slice(0,wp.cap).forEach(function(p){
     if(p.day!==day){day=p.day;h+='<div class="wday"><b>'+wsDayName(day)+"</b><span>"+whKg(sum[day])+" كغ</span></div>"}
     var op=wp.id===p.k;
-    h+='<div class="wp"><button type="button" data-p="'+esc(p.k)+'" aria-expanded="'+op+'"><div class="h"><b>'+esc(p.dy||"بدون مصبغة")+" · إذن "+esc(p.pn||"؟")+"</b><i>"+whKg(p.g)+' كغ</i></div><div class="s"><span><span class="wtag p'+p.w+'">'+esc(whName(p.w))+"</span>"+(p.ms?" · رسالة "+esc(p.ms):"")+"</span><span>"+(p.wait?"⏳ ":"")+p.n+" توب "+(op?"▴":"▾")+"</span></div></button>"+(op?wpBody(p,b):"")+"</div>"});
+    h+='<div class="wp"><button type="button" data-p="'+esc(p.k)+'" aria-expanded="'+op+'"><div class="h"><b>'+esc(p.dy||"بدون مصبغة")+" · إذن "+esc(p.pn||"؟")+"</b><i>"+whKg(p.g)+' كغ</i></div><div class="s"><span><span class="wtag p'+p.w+'">'+esc(whName(p.w))+"</span>"+(p.ms?' · <span class="wms">رسالة '+esc(p.ms)+"</span>":"")+"</span><span>"+(p.wait?"⏳ ":"")+p.n+" توب "+(op?"▴":"▾")+"</span></div></button>"+(op?wpBody(p,b):"")+"</div>"});
   if(F.length>wp.cap)h+='<button type="button" id="wp_more" style="width:100%">شوف أقدم ('+(F.length-wp.cap)+")</button>";
   $("wp_l").innerHTML=h;
 }
@@ -1566,7 +1580,7 @@ function whInit(){try{if(localStorage.getItem("rolls_wiped")){localStorage.remov
 
 load();ordLoad();showOrder();
 if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)$("last").innerHTML='<div class="warn">'+esc(noCamText())+'</div>';
-else try{if(localStorage.getItem("rolls_cam")==="1")camStart();else sc.focus({preventScroll:true})}catch(e){}
+else try{if(localStorage.getItem("rolls_cam")==="1")camStart();else scGo()}catch(e){}
 whInit();
 if("serviceWorker" in navigator&&/\.github\.io$/.test(location.hostname)){try{navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}}
 </script>
