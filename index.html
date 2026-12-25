@@ -1337,7 +1337,7 @@ function pcAsk(id){pc.ask=id;$(id).focus();if(pc.el===$(id))pcDraw()}
 function pcOpen(el){var o=pcOf(el);if(!o)return;if(pc.el&&pc.el!==el)pcLeave();pc.el=el;pc.o=o;el.classList.add("pcon");$("pc").hidden=false;pcDraw();document.body.style.paddingBottom=$("pc").offsetHeight+"px";pcSee();pcKb(true);if(!NS)setTimeout(function(){if(pc.el)pcKb(true)},120)}
 /* the phone's own keyboard stays out while the calculator has the screen (off), and comes back for the next box that needs it (show) */
 function pcKb(off,show){pc.nk=off;try{if(NS){if(NS.kbOff)NS.kbOff(off,!!show)}else if(off&&navigator.virtualKeyboard)navigator.virtualKeyboard.hide()}catch(e){}}
-function pcText(e){var t=e.target;if(!pc.nk||pc.bk||!t||!/^(INPUT|TEXTAREA)$/.test(t.tagName)||/^(checkbox|radio|range|button|file|date|color)$/.test(t.type)||pcOf(t))return;pcKb(false,t.inputMode!=="none"&&!t.readOnly)}
+function pcText(e){var t=e.target;if(!pc.nk||pc.bk||!t||!/^(INPUT|TEXTAREA)$/.test(t.tagName)||/^(checkbox|radio|range|button|file|date|color)$/.test(t.type)||t.readOnly||t.inputMode==="none"/* the scan box: old engines bring the keyboard up for it all the same */||pcOf(t))return;pcKb(false,true)}
 /* leaving a box: a plus or a point left hanging goes */
 function pcLeave(){var el=pc.el,o=pc.o,v;if(!el)return;pc.el=pc.o=null;el.classList.remove("pcon");if(!el.isConnected)return;v=o.get();if(PCE.test(v)){v=v.replace(PCE,"");o.set(v);el.value=pcShow(v,o.n)}}
 function pcShut(){var el=pc.el,a=el&&document.activeElement===el;pcLeave();$("pc").hidden=true;document.body.style.paddingBottom="";if(a){el.blur();pcBack()}}
