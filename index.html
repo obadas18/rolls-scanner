@@ -476,6 +476,7 @@ $("setb").addEventListener("click",function(e){if(e.target===this)setShut()});
   b.addEventListener("touchend",end);b.addEventListener("touchcancel",end)})();
 /* the focus goes to the scan box. Read-only for a moment: old phones bring their keyboard up for it otherwise */
 var scT=0;function scGo(){if(sc.inputMode==="none"){sc.readOnly=true;clearTimeout(scT);scT=setTimeout(function(){sc.readOnly=false},400)}sc.focus({preventScroll:true})}
+sc.addEventListener("keydown",function(){sc.readOnly=false});
 $("kb").onclick=function(){sc.inputMode=sc.inputMode==="none"?"numeric":"none";sc.blur();sc.focus()};
 
 function copy(t,m,cb){
@@ -1317,6 +1318,7 @@ var PCO=/[-+*\/]/,PCE=/[-+*\/.]+$/,PCW={zero:"ما بتنقسم على صفر",n
 function pcShow(v,n){if(cfg.calc===false||!PCO.test(v))return v;var x=n?wsInt(v):wsNum(v);return x===null||isNaN(x)?"":String(Math.round(x*1000)/1000)}
 function pcBad(){var c=wsCalc(pcVal());return c.e||(pc.o.n&&c.x%1?"part":"")}
 function pcBoxes(){for(var i in PCB){var e=$(i);e.readOnly=cfg.calc!==false;e.inputMode=cfg.calc!==false?"none":PCB[i][1]?"numeric":"decimal"}}
+pcBoxes();/* setUI at the top of the page ran before these names had their values */
 /* one box: its name, the colour it is for, whether it counts rolls, its sum, and the box after it */
 function pcOf(el){
   if(cfg.calc===false||!el||el.tagName!=="INPUT")return null;var k=el.getAttribute("data-k"),i=+el.getAttribute("data-r"),id=el.id,b=PCB[id];
