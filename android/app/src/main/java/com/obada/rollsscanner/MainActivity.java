@@ -25,7 +25,6 @@ import android.view.MotionEvent;
 import android.view.ScaleGestureDetector;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
@@ -64,8 +63,6 @@ import androidx.camera.core.resolutionselector.ResolutionStrategy;
 import androidx.camera.lifecycle.ProcessCameraProvider;
 import androidx.camera.view.PreviewView;
 import androidx.core.content.ContextCompat;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.FragmentActivity;
 import androidx.webkit.WebViewAssetLoader;
 
@@ -149,17 +146,6 @@ public class MainActivity extends FragmentActivity {
     private BarcodeScannerOptions.Builder optionsBase;
     private volatile long lastHit;
     private final Handler ui = new Handler(Looper.getMainLooper());
-    private int kbTries;
-    /** The window needs a moment before it takes the keyboard again, so the ask is repeated until the keyboard shows. */
-    private final Runnable kbShow = new Runnable() {
-        @Override public void run() {
-            WindowInsetsCompat in = web == null ? null : ViewCompat.getRootWindowInsets(web);
-            if (in == null || in.isVisible(WindowInsetsCompat.Type.ime()) || kbTries-- <= 0) return;
-            InputMethodManager m = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-            if (m != null) m.showSoftInput(web, 0);
-            ui.postDelayed(this, 90);
-        }
-    };
     /** Only for focus "auto2" (the old way): refocus on the centre every 2.5 s while nothing is read. */
     private final Runnable refocus = new Runnable() {
         @Override
@@ -386,20 +372,12 @@ public class MainActivity extends FragmentActivity {
             runOnUiThread(() -> askBio(title));
         }
 
-        /** off: the page's own calculator has the screen, so this window takes no keyboard at all (hiding it alone lets it jump up again
-         *  between two boxes, over the calculator's keys). Not off: a text box has the focus, and show brings the keyboard up for it. */
+        /** The page's own calculator opens: a keyboard left up by the box before goes. */
         @JavascriptInterface
-        public void kbOff(boolean off, boolean show) {
+        public void kbHide() {
             runOnUiThread(() -> {
-                ui.removeCallbacks(kbShow);
-                if (off) {
-                    InputMethodManager m = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-                    if (m != null) m.hideSoftInputFromWindow(web.getWindowToken(), 0);
-                    getWindow().addFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
-                } else {
-                    getWindow().clearFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
-                    if (show) { kbTries = 8; ui.postDelayed(kbShow, 40); }
-                }
+                InputMethodManager m = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+                if (m != null) m.hideSoftInputFromWindow(web.getWindowToken(), 0);
             });
         }
 
