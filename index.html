@@ -181,6 +181,8 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
 .pcr{direction:rtl;display:flex;align-items:baseline}#pc_u{margin:0 8px}#pc_n.bad{color:var(--er);font-weight:700}#pc_n{flex:1;text-align:left;font-size:13px;color:var(--mut)}#pc_t{font-size:42px;line-height:1.1;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}#pc_t.z{color:var(--mut);opacity:.5}#pc_u{font-size:16px;font-weight:700;color:var(--mut)}
 .pck{direction:ltr;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:36px;grid-auto-rows:54px;grid-gap:9px;gap:9px}.pco{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-gap:9px;gap:9px}.pck button{border:0;border-radius:17px;min-height:0;padding:0;background:var(--k);color:var(--tx);font-size:25px;font-weight:700;line-height:1;display:grid;place-items:center;box-shadow:0 1px 0 var(--ks);transition:transform .07s,filter .07s;touch-action:manipulation}
 .pck button.dn,.pck .go:active{transform:scale(.95);filter:brightness(.92)}:root[data-theme="dark"] .pck button.dn{filter:brightness(1.3)}.pck .f{background:var(--k2);color:var(--ac)}.pck .pl{grid-row:span 2;font-size:34px}.pck .pco button{border-radius:13px;color:var(--mut)}.pck .go{background:var(--ac);color:var(--acx);font-size:18px;font-weight:800}.pck button:disabled{opacity:.35;cursor:default}
+/* the code: figures only, and التالي where the plus is */
+.code .pco,.code .pck .pl,.code .pck [data-p="."]{display:none}.code .pck{grid-template-rows:none}.code .pck .go{grid-column:4;grid-row:2/span 3;font-size:20px}.code .pck [data-p="0"]{grid-column:span 2}
 input.pcon,input.pcon:focus,#ws_new .wf4 input.pcon{outline:0;background:var(--hl);box-shadow:inset 0 -3px 0 var(--ac)}@media(max-height:660px){.pck{grid-template-rows:30px;grid-auto-rows:44px;gap:6px}#pc_t{font-size:34px}}@media(max-height:560px){.pck{grid-template-rows:27px;grid-auto-rows:37px;gap:5px}.pcd{padding-bottom:7px}}
 /* warehouse (only visible when its switch is on) */
 .whnav{flex-basis:100%;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.whnav[hidden],.whs[hidden],.whpg[hidden],.whtype[hidden]{display:none}
@@ -346,7 +348,7 @@ input.pcon,input.pcon:focus,#ws_new .wf4 input.pcon{outline:0;background:var(--h
     <div class="row"><label class="chk"><input type="checkbox" id="s_sharp"> تقليل الغباش وقت الحركة (في التطبيق)</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_line"> الخط الأحمر في نص مربع المسح</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_autoc"> اللون يظهر لوحده من قايمة الأكواد</label></div>
-    <div class="row"><label class="chk"><input type="checkbox" id="s_calc"> آلة حاسبة بخانات الوزن والعدد</label></div>
+    <div class="row"><label class="chk"><input type="checkbox" id="s_calc"> آلة حاسبة بخانات الوزن والعدد وكود اليدوي</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_run"> مجموع وزن اللون ورا بعض، جنب اسمه</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_manq"> خانة عدد التوبات بالإضافة اليدوية</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_snd"> صوت</label><label class="chk"><input type="checkbox" id="s_vib"> اهتزاز</label></div>
@@ -726,16 +728,16 @@ $("cx").onclick=function(){$("cust").value="";try{localStorage.setItem("rolls_cu
 function setLoc(v){loc=v;try{localStorage.setItem("rolls_loc",v)}catch(e){}$("lm").className=v==="🏪 محل"?"on":"";$("lk").className=v==="📦 مخزن"?"on":"";setGo();var o=curOrder();if(o&&o.loc!==v)save()}
 $("lm").onclick=function(){setLoc("🏪 محل")};$("lk").onclick=function(){if(whFlip())return;setLoc(loc==="📦 مخزن"?"":"📦 مخزن");whShow()};
 $("ma").onclick=function(){var c=parseInt(dg($("mc").value).replace(/\D/g,""),10),w=wsNum($("mw").value);
- if(!(c>0)||!(w>0)){beep("e");$("last").innerHTML='<div class="bad">اكتب رقم الكود والوزن بشكل صحيح</div>';$(c>0?"mw":"mc").focus();return}
+ if(!(c>0)||!(w>0)){beep("e");$("last").innerHTML='<div class="bad">اكتب رقم الكود والوزن بشكل صحيح</div>';pcAsk(c>0?"mw":"mc");return}
  var qt=cfg.manq===false?"":dg($("mq").value).trim();if(!/^\d{0,3}$/.test(qt)){beep("e");$("last").innerHTML='<div class="bad">اكتب عدد التوبات رقم صحيح: 0 أو 1 أو أكتر</div>';$("mq").focus();return}
  if(qt===""&&cfg.manq!==false){/* a sum with no answer in the count's box, or a weight whose sum doesn't say how many rolls: never taken as one */
   var oq=pcOf($("mq")),ow=pcOf($("mw")),bq=oq&&oq.get();
-  if(bq||ow&&/[-*\/]/.test(ow.get().replace(PCE,""))){beep("e");$("last").innerHTML='<div class="warn">'+(bq?"عدد التوبات مش مفهوم، راجعه":"كم توب؟ اكتب العدد وكمّل")+"</div>";pc.ask=!bq;$("mq").focus();return}}
+  if(bq||ow&&/[-*\/]/.test(ow.get().replace(PCE,""))){beep("e");$("last").innerHTML='<div class="warn">'+(bq?"عدد التوبات مش مفهوم، راجعه":"كم توب؟ اكتب العدد وكمّل")+"</div>";if(bq)$("mq").focus();else pcAsk("mq");return}}
  var chg=codeChanged(c);
  var wr=rec("m"+Date.now(),c,Math.round(w*1000)/1000,"man");if(qt!==""&&+qt!==1)wr.q=+qt;scans.push(wr);whAdd(wr);save();if(chg)chime();else beep(true);
  var n=sNs(scans.filter(function(s){return s.c===c}));
  $("last").innerHTML='<div class="big">'+c+(colorOf(c)?' · '+esc(colorOf(c)):'')+' <span class="rw"></span></div><div class="meta"><span>الوزن: <b>'+w.toFixed(3)+' كغ</b></span><span>'+(wr.q===undefined?'التوب رقم <b>'+n+'</b>':wr.q?'العدد: <b>'+wr.q+' توب</b>':'<b>قطاعي</b>')+' (يدوي)</span></div>'+whLine(wr);
- $("mc").value=$("mq").value=$("mw").value="";pc.auto=pc.ask=false;pc.x={};pcShut();render();if(cfg.calc===false)$("mc").focus();else sc.focus({preventScroll:true})};
+ $("mc").value=$("mq").value=$("mw").value="";pc.auto=false;pc.ask="";pc.x={};pcShut();render();if(cfg.calc===false)$("mc").focus();else sc.focus({preventScroll:true})};
 $("mc").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();if(this.value.trim())$("mw").focus()}});
 $("mq").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("ma").click()}});
 $("mw").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("ma").click()}});
@@ -1306,8 +1308,8 @@ $("ws_new").addEventListener("click",function(e){var t=e.target,c=t.getAttribute
   else if(t.id==="wf_go")pfSave();
   else if(t.id==="wf_no"){pf=pfNew(pf);pfKeep();$("ws_new").innerHTML="";wsGo("list")}
   else if(t.id==="wf_del")pfVoid()});
-/* the calculator: takes the phone keyboard's place in every box of a weight or a number of rolls: the permit's four, رصيد لون, and the manual entry of صادر and مرتجع. Codes and permit numbers keep the keyboard. The box shows the total and keeps the whole sum he typed (250+248.5), so one figure in it can still be corrected */
-var pc={el:null,x:{}},PCN={raw:"خام",n:"أتواب",g:"جاهز ستيكر",pap:"جاهز ورقة"},PCB={wi_n:["عدد التوبات",1],wi_g:["الوزن",0],mw:["الوزن",0],mq:["عدد التوبات",1]};
+/* the calculator: takes the phone keyboard's place in every box of a weight or a number of rolls: the permit's four, رصيد لون, and the manual entry of صادر and مرتجع. There the colour's code gets it too, with figures only. Boxes that may need letters (a colour's name, the customer, a permit) keep the keyboard. The box shows the total and keeps the whole sum he typed (250+248.5), so one figure in it can still be corrected */
+var pc={el:null,x:{},ask:""},PCN={raw:"خام",n:"أتواب",g:"جاهز ستيكر",pap:"جاهز ورقة"},PCB={wi_n:["عدد التوبات",1],wi_g:["الوزن",0],mw:["الوزن",0],mq:["عدد التوبات",1],mc:["رقم الكود",1]},PCA={mc:"اكتب رقم الكود",mw:"اكتب الوزن",mq:"اكتب كم توب"};
 var PCO=/[-+*\/]/,PCE=/[-+*\/.]+$/,PCW={zero:"ما بتنقسم على صفر",neg:"الناتج تحت الصفر",big:"الرقم كبير كتير",bad:"الحسبة مش مفهومة",part:"العدد لازم يطلع بدون كسور"};
 /* only a finished answer goes into a box: never ÷ 0, under zero, or part of a roll */
 function pcShow(v,n){if(cfg.calc===false||!PCO.test(v))return v;var x=n?wsInt(v):wsNum(v);return x===null||isNaN(x)?"":String(Math.round(x*1000)/1000)}
@@ -1319,17 +1321,20 @@ function pcOf(el){
   if(PCN[k]&&el.closest("#ws_new"))return {t:PCN[k],n:k==="n",c:function(){return pfCode(pf.rows[i].c)||-1-i},get:function(){return pf.rows[i]?pf.rows[i][k]:""},set:function(v){if(!pf.rows[i])return;pf.rows[i][k]=v;$("wf_m").innerHTML="";pfKeep();pfLive()},
     next:function(){var a=["raw","n","g","pap"],j=a.indexOf(k),r=pf.rows[i+1];return j<3?pfBox(i,a[j+1]):r?pfBox(i+1,r.c?"raw":"c"):null}};
   if(!b)return null;
+  if(id==="mc")return {t:b[0],n:true,code:true,c:function(){var c=pfCode(el.value);return colorOf(c)?c:0},get:function(){return el.value.replace(/\s/g,"")},set:function(v){pc.ask="";el.value=v},next:function(){return $("mw")}};
   return {t:b[0],n:!!b[1],c:function(){return id.charAt(0)==="w"?wi.c:pfCode($("mc").value)},
     get:function(){var v=pc.x[id]||"";return pcShow(v.replace(PCE,""),!!b[1])===el.value.replace(PCE,"")?v:el.value},
-    set:function(v){pc.x[id]=v;el.value=pcShow(v,!!b[1]);pcCount(id,v);el.dispatchEvent(new Event("input",{bubbles:true}))},
+    set:function(v){pc.ask="";pc.x[id]=v;el.value=pcShow(v,!!b[1]);pcCount(id,v);el.dispatchEvent(new Event("input",{bubbles:true}))},
     next:function(){return id==="wi_n"?$("wi_g"):null},add:id.charAt(0)==="m"};
 }
 /* manual entry: weights added up say how many rolls they are (25+24+26 = 3), until he types a count himself. With - × ÷ nobody can tell, so it stays empty and he is asked for it */
 function pcCount(id,v){
-  if(id==="mq"){pc.auto=pc.ask=false;return}if(id!=="mw"||cfg.manq===false||($("mq").value!==""&&!pc.auto))return;
+  if(id==="mq"){pc.auto=false;return}if(id!=="mw"||cfg.manq===false||($("mq").value!==""&&!pc.auto))return;
   var n=/[-*\/]/.test(v.replace(PCE,""))?0:v.split("+").filter(Boolean).length;pc.auto=n>1;$("mq").value=n>1?n:"";
 }
-function pcOpen(el){var o=pcOf(el);if(!o)return;if(pc.el&&pc.el!==el)pcLeave();pc.el=el;pc.o=o;el.classList.add("pcon");$("pc").hidden=false;document.body.style.paddingBottom=$("pc").offsetHeight+"px";pcDraw();pcSee();pcKb(true);if(!NS)setTimeout(function(){if(pc.el)pcKb(true)},120)}
+/* a box he still has to fill: the calculator opens on it and says so, since the message on the page may be behind it */
+function pcAsk(id){pc.ask=id;$(id).focus();if(pc.el===$(id))pcDraw()}
+function pcOpen(el){var o=pcOf(el);if(!o)return;if(pc.el&&pc.el!==el)pcLeave();pc.el=el;pc.o=o;el.classList.add("pcon");$("pc").hidden=false;pcDraw();document.body.style.paddingBottom=$("pc").offsetHeight+"px";pcSee();pcKb(true);if(!NS)setTimeout(function(){if(pc.el)pcKb(true)},120)}
 /* the phone's own keyboard stays out while the calculator has the screen (off), and comes back for the next box that needs it (show) */
 function pcKb(off,show){pc.nk=off;try{if(NS){if(NS.kbOff)NS.kbOff(off,!!show)}else if(off&&navigator.virtualKeyboard)navigator.virtualKeyboard.hide()}catch(e){}}
 function pcText(e){var t=e.target;if(!pc.nk||pc.bk||!t||!/^(INPUT|TEXTAREA)$/.test(t.tagName)||/^(checkbox|radio|range|button|file|date|color)$/.test(t.type)||pcOf(t))return;pcKb(false,t.inputMode!=="none"&&!t.readOnly)}
@@ -1345,20 +1350,21 @@ function pcSee(){if(!pc.el)return;var b=(pc.el.closest(".wfr,#manp")||pc.el).get
 window.addEventListener("resize",function(){if(pc.el)pcSee()});
 function pcVal(){return dg(pc.o.get()).replace(/[٫,]/g,".").replace(/\s/g,"")}
 function pcDraw(){
-  var o=pc.o,v=pcVal(),bad=pcBad(),x=bad?NaN:wsNum(v),c=o.c(),ops=PCO.test(v),l=/^[\d.+]+$/.test(v)?v.split("+").filter(Boolean).length:0;
-  $("pc_h").innerHTML=(c?esc(c>0?colorOf(c)||"كود "+c:"لون "+-c)+" <span>· "+o.t+"</span>":o.t);
+  var o=pc.o,v=pcVal(),bad=!o.code&&pcBad(),x=bad?NaN:wsNum(v),c=o.c(),ops=PCO.test(v),l=/^[\d.+]+$/.test(v)?v.split("+").filter(Boolean).length:0;
+  $("pc").classList.toggle("code",!!o.code);$("pc_h").innerHTML=(c?esc(c>0?colorOf(c)||"كود "+c:"لون "+-c)+" <span>· "+o.t+"</span>":o.t);
   $("pc_e").innerHTML="<span>"+(ops?esc(v.replace(/[-+*\/]/g,function(k){return " "+{"+":"+","-":"−","*":"×","/":"÷"}[k]+" "})):"")+"</span>";
-  $("pc_t").textContent=x===null?"0":isNaN(x)?"؟":x.toLocaleString("en-US",{maximumFractionDigits:3})+(!ops&&v.slice(-1)==="."?".":"");$("pc_t").className=x===null||bad?"z":"";
-  $("pc_u").textContent=o.n?"توب":"كغ";$("pc_n").className=bad?"bad":"";$("pc_n").textContent=bad?PCW[bad]:pc.ask&&pc.el.id==="mq"&&x===null?"اكتب كم توب":l>1?"مجموع "+l+(l>10?" رقم":" أرقام"):"";
+  $("pc_t").textContent=o.code?v||"0":x===null?"0":isNaN(x)?"؟":x.toLocaleString("en-US",{maximumFractionDigits:3})+(!ops&&v.slice(-1)==="."?".":"");$("pc_t").className=x===null||bad?"z":"";
+  $("pc_u").textContent=o.code?"":o.n?"توب":"كغ";$("pc_n").className=bad?"bad":"";$("pc_n").textContent=bad?PCW[bad]:pc.ask===pc.el.id&&x===null?PCA[pc.ask]:l>1?"مجموع "+l+(l>10?" رقم":" أرقام"):"";
   $("pc_k").querySelector('[data-p="."]').disabled=o.n;$("pc_go").textContent=o.next()?"التالي":o.add?"إضافة":"تمام";
 }
 function pcKey(k){
   if(!pc.el)return;var o=pc.o,el=pc.el,v=pcVal(),t=v.split(PCO).pop(),nx;
-  if(k==="n"){if(pcBad()){beep("e");return}nx=o.next();if(nx)nx.focus();else if(o.add)$("ma").click();else pcShut();return}
+  if(o.code){if(k==="n"&&!v){beep("e");pcAsk("mc");return}if(PCO.test(k)||k===".")return}
+  if(k==="n"){if(!o.code&&pcBad()){beep("e");return}nx=o.next();if(nx)nx.focus();else if(o.add)$("ma").click();else pcShut();return}
   if(k==="b")v=v.slice(0,-1);else if(k==="c")v="";
   else if(PCO.test(k)){v=v.replace(PCE,"");if(!v)return;v+=k}/* a second operation takes the place of the first */
   else if(k==="."){if(o.n||t.indexOf(".")>=0)return;v+=t?".":"0."}
-  else if(/^\d$/.test(k)){if(t.replace(".","").length>7)return;v=(t==="0"?v.slice(0,-1):v)+k}
+  else if(/^\d$/.test(k)){if(t.replace(".","").length>(o.code?12:7))return;v=(t==="0"?v.slice(0,-1):v)+k;if(o.code&&/^9\d{12}$/.test(v)){el.value="";pcShut();process(v,false,"kb");return}/* a scanner typed a whole sticker here: it is a scan */}
   o.set(v);el.value=pcShow(v,o.n);pcDraw();
 }
 /* a real keyboard still works in these boxes */
