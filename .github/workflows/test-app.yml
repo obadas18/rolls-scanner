@@ -5,47 +5,16 @@ on:
 permissions:
   contents: read
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
-        with: { distribution: temurin, java-version: "17" }
-      - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: "8.9" }
-      - run: mkdir -p android/app/src/main/assets && cp index.html android/app/src/main/assets/index.html
-      - env:
-          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
-        run: |
-          if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
-            echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
-          fi
-      - env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          VERSION_CODE: "75"
-        run: gradle -p android assembleRelease --no-daemon
-      - run: |
-          cp android/app/build/outputs/apk/release/app-release.apk new.apk
-          curl -sSLf -o old.apk https://github.com/obadas18/rolls-scanner/releases/latest/download/rolls-scanner.apk
-          S=$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner
-          for f in old new; do echo "== $f"; $S verify --print-certs $f.apk | grep 'SHA-256' | head -1; $(dirname $S)/aapt2 dump badging $f.apk | grep -E "^package|uses-permission"; ls -l $f.apk; done
-      - uses: actions/upload-artifact@v4
-        with: { name: apks, path: "*.apk" }
   phone:
-    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      matrix: { api: [30, 34, 36] }
+      matrix: { api: [34, 36], hw: ["no", "yes"] }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
-      - uses: actions/download-artifact@v4
-        with: { name: apks }
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
@@ -53,16 +22,17 @@ jobs:
           I="system-images;android-${{ matrix.api }};google_apis;x86_64"
           yes | sdkmanager --install "$I" emulator platform-tools > /dev/null
           echo no | avdmanager create avd -n t -k "$I" -d pixel_5
+          C=$(find $HOME -name config.ini -path "*t.avd*"); grep -i keyboard $C; sed -i "/hw.keyboard=/d" $C; echo "hw.keyboard=${{ matrix.hw }}" >> $C
           export ANDROID_AVD_HOME=$(dirname $(find $HOME -name t.avd -type d | head -1)); ls $ANDROID_AVD_HOME; ls -l /dev/kvm
           ($ANDROID_HOME/emulator/emulator @t -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim -no-snapshot -camera-back emulated -memory 3072 > emu.log 2>&1 &)
           timeout 240 adb wait-for-device || { tail -40 emu.log; exit 1; }
           for i in $(seq 1 100); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
           sleep 80; adb logcat -d -b events | grep -E 'am_proc_died.*gms' || true
-          mkdir -p srv; cp index.html icon-*.png manifest.webmanifest srv/ 2>/dev/null; cp index.html citest/old.html srv/; (cd srv; python3 -m http.server 8099 > /dev/null 2>&1 &)
-          mkdir -p shots; CAM=${{ matrix.api == 30 && '0' || '1' }} node citest/run.js 2>&1 | tee shots/log.txt; exit ${PIPESTATUS[0]}
+          mkdir -p srv; cp index.html icon-*.png manifest.webmanifest srv/ 2>/dev/null; cp index.html citest/old.html citest/probe.html srv/; (cd srv; python3 -m http.server 8099 > /dev/null 2>&1 &)
+          mkdir -p shots; CAM=${{ matrix.api == 30 && '0' || '1' }} node citest/probe.js 2>&1 | tee shots/log.txt; exit ${PIPESTATUS[0]}
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: "shots-${{ matrix.api }}", path: shots }
+        with: { name: "shots-${{ matrix.api }}-${{ matrix.hw }}", path: shots }
       - if: always()
         run: |
           pip install -q --break-system-packages pillow || pip install -q pillow
