@@ -220,6 +220,7 @@ input.pcon,input.pcon:focus,#ws_new .wf4 input.pcon{outline:0;background:var(--h
 .wday{display:flex;justify-content:space-between;align-items:baseline;margin:16px 4px 8px;font-weight:800}.wday span{font-weight:400;font-size:13px;color:var(--mut)}
 .wp{background:var(--card);border:1px solid var(--bd);border-radius:14px;margin-bottom:8px;overflow:hidden}.wp>button{display:block;width:100%;border:0;background:none;text-align:start;padding:12px;color:var(--tx);font-weight:400;white-space:normal}
 .wp .h,.wp .s{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.wp .h b{font-size:16px;font-weight:800}.wp .h i{font-style:normal;font-weight:800;font-size:17px;color:var(--ac);white-space:nowrap}.wp .s{font-size:13px;color:var(--mut);margin-top:4px}
+.wms{color:#124076;font-weight:600}:root[data-theme="dark"] .wms{color:#99c8fb}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wms{color:#99c8fb}}
 .wtag{display:inline-block;border-radius:99px;padding:1px 9px;font-weight:700;font-size:12px;background:var(--hl);color:var(--ac)}.wtag.p1{background:#7c3aed26;color:#6d28d9}:root[data-theme="dark"] .wtag.p1{color:#c4b5fd}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wtag.p1{color:#c4b5fd}}
 .wpb{padding:0 12px 12px;animation:wsin .2s ease-out}@keyframes wsin{from{opacity:0;transform:translateY(-6px)}}.wpb table{width:100%}.wpb td,.wpb th{font-size:14px;padding:7px 2px}.wpb td:first-child,.wpb th:first-child{text-align:start}#wp_q{background:var(--card)}.wpb .ok{color:var(--ok);font-weight:700;font-size:13px;margin:8px 0}
 .wch{display:flex;gap:7px;overflow-x:auto;margin:10px 0 0}.wch button{flex:none;border-radius:999px;font-size:14px;min-height:40px;padding:6px 14px}.wch button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
@@ -764,7 +765,7 @@ function renderTabs(){
   var t=$("tabs");t.innerHTML=h;var a=t.querySelector(".tab.on");if(a&&a.scrollIntoView)try{a.scrollIntoView({block:"nearest",inline:"nearest"})}catch(e){}
 }
 function switchOrder(n){if(n===orders.cur)return;save();orders.cur=n;showOrder();$("last").innerHTML='<span class="hint">فتحت طلبية '+n+'.</span>'}
-function newOrder(){save();var m=0;orders.list.forEach(function(o){if(o.n>m)m=o.n});orders.list.push(whOrd({n:m+1,name:"",loc:loc,s:[],t:Date.now()}));orders.cur=m+1;showOrder();$("last").innerHTML='<span class="hint">طلبية جديدة رقم '+(m+1)+'. اكتب اسم العميل وابدأ المسح.</span>';$("cust").focus()}
+function newOrder(quiet){save();var m=0;orders.list.forEach(function(o){if(o.n>m)m=o.n});orders.list.push(whOrd({n:m+1,name:"",loc:loc,s:[],t:Date.now()}));orders.cur=m+1;showOrder();$("last").innerHTML='<span class="hint">طلبية جديدة رقم '+(m+1)+'. اكتب اسم العميل وابدأ المسح.</span>';if(quiet===true)pcBack();else $("cust").focus()}
 $("tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;if(b.id==="onew")newOrder();else switchOrder(+b.getAttribute("data-o"))});
 $("odel").onclick=function(){arm(this,function(){var o=curOrder();whGone(o,function(voided){ordDrop(o,voided)})})};
 function setTheme(t){document.documentElement.setAttribute("data-theme",t);try{localStorage.setItem("rolls_theme",t)}catch(e){}$("th").textContent=t==="dark"?"☀️":"🌙";var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"#0b1220":"#eef2f7"}
@@ -1002,7 +1003,7 @@ $("whm").addEventListener("click",function(e){if(e.target===this){this.hidden=tr
 function whGo(p){
   if(p==="out"||p==="ret"){
     whPage=p;var o=curOrder();
-    if(wh.f.ret&&(o.mv==="ret")!==(p==="ret")){var m=null;orders.list.forEach(function(x){if((x.mv==="ret")===(p==="ret"))m=x});if(m)switchOrder(m.n);else newOrder()}
+    if(wh.f.ret&&(o.mv==="ret")!==(p==="ret")){var m=null;orders.list.forEach(function(x){if((x.mv==="ret")===(p==="ret"))m=x});if(m)switchOrder(m.n);else newOrder(true)/* he only changed the page: the name box doesn't bring the keyboard up by itself */}
     renderTabs();
   }else{if(cam.on||cam.busy)camStop(true);whPage=p;whs.want=p==="in"?{t:"in",lim:25}:whs.want}
   whShow(true);window.scrollTo&&window.scrollTo(0,0);whSync();
@@ -1437,7 +1438,7 @@ function wpDraw(){
   F.slice(0,wp.cap).forEach(function(p){
     if(p.day!==day){day=p.day;h+='<div class="wday"><b>'+wsDayName(day)+"</b><span>"+whKg(sum[day])+" كغ</span></div>"}
     var op=wp.id===p.k;
-    h+='<div class="wp"><button type="button" data-p="'+esc(p.k)+'" aria-expanded="'+op+'"><div class="h"><b>'+esc(p.dy||"بدون مصبغة")+" · إذن "+esc(p.pn||"؟")+"</b><i>"+whKg(p.g)+' كغ</i></div><div class="s"><span><span class="wtag p'+p.w+'">'+esc(whName(p.w))+"</span>"+(p.ms?" · رسالة "+esc(p.ms):"")+"</span><span>"+(p.wait?"⏳ ":"")+p.n+" توب "+(op?"▴":"▾")+"</span></div></button>"+(op?wpBody(p,b):"")+"</div>"});
+    h+='<div class="wp"><button type="button" data-p="'+esc(p.k)+'" aria-expanded="'+op+'"><div class="h"><b>'+esc(p.dy||"بدون مصبغة")+" · إذن "+esc(p.pn||"؟")+"</b><i>"+whKg(p.g)+' كغ</i></div><div class="s"><span><span class="wtag p'+p.w+'">'+esc(whName(p.w))+"</span>"+(p.ms?' · <span class="wms">رسالة '+esc(p.ms)+"</span>":"")+"</span><span>"+(p.wait?"⏳ ":"")+p.n+" توب "+(op?"▴":"▾")+"</span></div></button>"+(op?wpBody(p,b):"")+"</div>"});
   if(F.length>wp.cap)h+='<button type="button" id="wp_more" style="width:100%">شوف أقدم ('+(F.length-wp.cap)+")</button>";
   $("wp_l").innerHTML=h;
 }
