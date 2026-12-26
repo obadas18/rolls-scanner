@@ -1316,7 +1316,10 @@ function pfMs(i,v){
   var R=pf.rows;if(!pfT||pfT.i!==i||pfT.f!==pf){pfT={i:i,f:pf,l:[]};for(var j=i+1;j<R.length;j++){var r=R[j];if(!r.mf||r.ms&&(r.c||r.raw||r.n||r.g||r.pap))break;pfT.l.push(j)}}
   R[i].ms=v;R[i].mf=false;pfT.l.forEach(function(j){if(R[j]){R[j].ms=v;var b=pfBox(j,"ms");if(b)b.value=v}});
 }
-$("ws_new").addEventListener("focusin",function(e){if(e.target.getAttribute("data-k")==="ms")pfT=null});
+/* stepping into the box marks the number that is there, so typing replaces it (302 over 300, never 300302); a second tap puts the cursor inside it */
+var pfS=null;
+$("ws_new").addEventListener("focusin",function(e){var t=e.target;pfS=null;if(t.getAttribute("data-k")!=="ms")return;pfT=null;pfS=t;setTimeout(function(){if(document.activeElement===t)t.select()},0)});
+$("ws_new").addEventListener("click",function(e){if(pfS&&e.target===pfS)pfS.select();pfS=null});
 $("ws_new").addEventListener("input",function(e){var t=e.target,f=t.getAttribute("data-f"),k=t.getAttribute("data-k");
   if(f){pf[f]=f==="w"?+t.value:t.value;if(f==="dy"){pfKeep();pfDraw();var o=$("ws_new").querySelector('[data-f="o"]');if(o)o.focus();return}}
   else if(k==="ms")pfMs(+t.getAttribute("data-r"),t.value);
