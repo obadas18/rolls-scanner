@@ -494,12 +494,13 @@ function copy(t,m,cb){
 $("cs").onclick=function(){copy(groups().map(function(x){return [x.c,colorOf(x.c),x.n,x.w.toFixed(3)].join("\t")}).join("\n"),"اننسخ الملخص، الصقه بالإكسل")};
 $("ca").onclick=function(){var q=seqs();copy(scans.map(function(s,i){return [s.b,s.c,colorOf(s.c),s.w.toFixed(3),q[i]].join("\t")}).join("\n"),"اننسخت كل المسحات")};
 var loc="";try{loc=localStorage.getItem("rolls_loc")||""}catch(e){}
-function waBuild(){var cn=($("cust").value||"").trim(),g=groups(),c=0,w=0,t=(whRet()?"*مرتجع*\n":"")+(whLoc()?whLoc()+"\n":"")+(cn?"*"+cn+"*\n":"");g.forEach(function(x){c+=x.n;w+=x.w;t+="• "+x.c+(colorOf(x.c)?" ("+colorOf(x.c)+")":"")+": "+(x.n?x.n+" توب — ":"")+x.w.toFixed(3)+" كغ\n"});return g.length>1?t+"\n*الإجمالي:* "+(c?c+" توب — ":"")+w.toFixed(3)+" كغ":t.replace(/\n$/,"")}
+/* a return opens with the word, then the customer, then the place. صادر: the place, then the customer. محل is the usual place and isn't written; an order with rolls from both names both */
+function waBuild(){var cn=($("cust").value||"").trim(),g=groups(),c=0,w=0,l=whLoc(),t;if(l===WHL[2])l="";t=whRet()?"*مرتجع*\n"+(cn?"*"+cn+"*\n":"")+(l?l+"\n":""):(l?l+"\n":"")+(cn?"*"+cn+"*\n":"");g.forEach(function(x){c+=x.n;w+=x.w;t+="• "+x.c+(colorOf(x.c)?" ("+colorOf(x.c)+")":"")+": "+(x.n?x.n+" توب — ":"")+x.w.toFixed(3)+" كغ\n"});return g.length>1?t+"\n*الإجمالي:* "+(c?c+" توب — ":"")+w.toFixed(3)+" كغ":t.replace(/\n$/,"")}
 function setGo(){$("go").href="https://wa.me/?text="+encodeURIComponent(waBuild())}
 $("wa").onclick=function(){copy(waBuild(),"اننسخ، الصقه بالواتساب")};
 $("go").addEventListener("click",function(){setGo();try{copy(waBuild(),"اننسخت الرسالة. إذا ما انفتح الواتساب، افتحه والصق.")}catch(e){}});
 function arm(btn,fn){if(btn.dataset.armed){clearTimeout(+btn.dataset.armed);delete btn.dataset.armed;btn.textContent=btn.dataset.label;btn.classList.remove("armed");fn();return}btn.dataset.label=btn.textContent;btn.textContent="اضغط تاني للتأكيد";btn.classList.add("armed");btn.dataset.armed=setTimeout(function(){delete btn.dataset.armed;btn.textContent=btn.dataset.label;btn.classList.remove("armed")},3000)}
-$("clr").onclick=function(){arm(this,function(){whClear(function(){orders={cur:1,list:[{n:1,name:"",loc:loc,s:[],t:Date.now()}]};colors={};showOrder();$("last").innerHTML='<span class="hint">اتمسحت كل الطلبيات.</span>'})})};
+$("clr").onclick=function(){arm(this,function(){whClear(function(){var o={n:1,name:"",loc:loc,s:[],t:Date.now()};orders={cur:1,list:[whRet()?whOrd(o):o]};/* he stays on the return page: the next rolls are a return too */colors={};showOrder();$("last").innerHTML='<span class="hint">اتمسحت كل الطلبيات.</span>'})})};
 
 /* offline barcode library: only started when the phone has no built-in reader */
 function loadZX(){if(window.ZXing)return true;try{var t=$("zxlib");if(t){var s=document.createElement("script");s.text=t.textContent;document.head.appendChild(s)}}catch(e){}return !!window.ZXing}
