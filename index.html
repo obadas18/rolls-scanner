@@ -213,6 +213,8 @@ input.pcon,input.pcon:focus,#ws_new .wf4 input.pcon{outline:0;background:var(--h
 :root[data-theme="dark"] #ws_new{color-scheme:dark}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #ws_new{color-scheme:dark}}
 .wf2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 8px}
 .wfr{border-top:1px solid var(--bd);padding:12px 0}.wfr:first-child{border:0;padding-top:0}.wfr .h{display:flex;align-items:center;gap:8px;margin-bottom:8px}.wfr .h input{width:112px;flex:none}.wfr .h b{font-size:17px;font-weight:800;flex:1}.wfr .h b small{display:block;font-weight:400;font-size:12px;color:var(--mut)}.wfr .h button{min-height:38px;padding:4px 10px;border:0;background:none;color:var(--mut)}
+.wfr{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.wfr input{-webkit-user-select:text;user-select:text}
+.wfr.mv{transition:transform .16s}.wfr.up{position:relative;z-index:5;background:var(--card);border-radius:14px;border-color:transparent;box-shadow:0 10px 26px rgba(8,18,36,.22);will-change:transform}
 .wfm{display:flex;align-items:center;gap:10px;margin:0 0 8px}#ws_new .wfm label{display:flex;align-items:center;gap:8px}#ws_new .wfm input{width:112px;padding:6px 10px;color:#9a7200}:root[data-theme="dark"] #ws_new .wfm input{color:#e8cf7a}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #ws_new .wfm input{color:#e8cf7a}}.wfm small{font-size:12px;color:var(--mut)}
 .wf4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#ws_new .wf4 label{font-size:12px}#ws_new .wf4 input{text-align:center;padding:9px 2px;font-size:17px}
 .wsw{color:var(--wn);font-size:14px;font-weight:700;margin-top:7px;line-height:1.5}
@@ -351,6 +353,7 @@ input.pcon,input.pcon:focus,#ws_new .wf4 input.pcon{outline:0;background:var(--h
     <div class="row"><label class="chk"><input type="checkbox" id="s_line"> الخط الأحمر في نص مربع المسح</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_autoc"> اللون يظهر لوحده من قايمة الأكواد</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_calc"> آلة حاسبة بخانات الوزن والعدد وكود اليدوي</label></div>
+    <div class="row"><label class="chk"><input type="checkbox" id="s_drag"> ترتيب ألوان الإذن بكبسة طويلة وسحب</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_run"> مجموع وزن اللون ورا بعض، جنب اسمه</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_manq"> خانة عدد التوبات بالإضافة اليدوية</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_snd"> صوت</label><label class="chk"><input type="checkbox" id="s_vib"> اهتزاز</label></div>
@@ -504,7 +507,7 @@ function zxReader(){var r=new ZXing.MultiFormatReader(),h=new Map();var F=ZXing.
 
 /* camera settings, kept on this phone */
 var IS_APP=false;try{IS_APP=!!window.NativeScan}catch(e){}
-var CFG_DEF={v:4,res:"1080",zoom:0,box:"m",focus:"auto",conf:IS_APP?1:2,dup:1,gap:0.4,mode:"auto",eng:"both",pfx:true,vote:true,autoc:true,line:true,tapf:true,aexp:true,sharp:true,tauto:true,fmt:"all",calc:true,run:true,manq:true,snd:true,vib:true};
+var CFG_DEF={v:4,res:"1080",zoom:0,box:"m",focus:"auto",conf:IS_APP?1:2,dup:1,gap:0.4,mode:"auto",eng:"both",pfx:true,vote:true,autoc:true,line:true,tapf:true,aexp:true,sharp:true,tauto:true,fmt:"all",calc:true,drag:true,run:true,manq:true,snd:true,vib:true};
 var cfg=(function(){var c={};try{c=JSON.parse(localStorage.getItem("rolls_cfg")||"{}")||{}}catch(e){}if((+c.v||1)<2&&IS_APP)delete c.res;if((+c.v||1)<3&&c.box==="f")delete c.box;if((+c.v||1)<4&&IS_APP&&c.res==="max")delete c.res;var o={};for(var k in CFG_DEF)o[k]=(k in c)?c[k]:CFG_DEF[k];return o})();
 function cfgSave(){try{localStorage.setItem("rolls_cfg",JSON.stringify(cfg))}catch(e){}}
 var BOX={s:[.6,.3],m:[.86,.5],l:[.96,.7],f:[1,1]};
@@ -639,7 +642,7 @@ document.addEventListener("visibilitychange",function(){if(document.hidden){if(c
 $("vid").addEventListener("click",function(e){tapArm();if(!cam.track||cfg.tapf===false)return;var r=this.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;cam.track.applyConstraints({advanced:[{pointsOfInterest:[{x:x,y:y}],focusMode:cfg.focus==="tap"?"single-shot":"continuous"}]}).catch(function(){})});
 
 /* settings panel */
-function setUI(){$("czoom").value=cfg.zoom;$("s_res").value=cfg.res;$("s_box").value=cfg.box;$("s_focus").value=cfg.focus;$("s_conf").value=String(cfg.conf);$("s_dup").value=String(cfg.dup);$("s_mode").value=cfg.mode||"auto";$("s_gap").value=cfg.gap;gapTxt();$("s_fmt").value=cfg.fmt;$("s_eng").value=cfg.eng||"both";$("s_pfx").checked=cfg.pfx!==false;$("s_vote").checked=cfg.vote!==false;$("s_run").checked=cfg.run!==false;$("s_calc").checked=cfg.calc!==false;pcBoxes();$("s_manq").checked=cfg.manq!==false;$("mq").hidden=$("mqh").hidden=cfg.manq===false;$("s_autoc").checked=cfg.autoc!==false;$("s_line").checked=cfg.line!==false;$("s_tapf").checked=cfg.tapf!==false;$("s_aexp").checked=cfg.aexp!==false;$("s_sharp").checked=cfg.sharp!==false;$("s_tauto").checked=cfg.tauto!==false;$("s_snd").checked=!!cfg.snd;$("s_vib").checked=!!cfg.vib;boxCss()}
+function setUI(){$("czoom").value=cfg.zoom;$("s_res").value=cfg.res;$("s_box").value=cfg.box;$("s_focus").value=cfg.focus;$("s_conf").value=String(cfg.conf);$("s_dup").value=String(cfg.dup);$("s_mode").value=cfg.mode||"auto";$("s_gap").value=cfg.gap;gapTxt();$("s_fmt").value=cfg.fmt;$("s_eng").value=cfg.eng||"both";$("s_pfx").checked=cfg.pfx!==false;$("s_vote").checked=cfg.vote!==false;$("s_run").checked=cfg.run!==false;$("s_calc").checked=cfg.calc!==false;$("s_drag").checked=cfg.drag!==false;pcBoxes();$("s_manq").checked=cfg.manq!==false;$("mq").hidden=$("mqh").hidden=cfg.manq===false;$("s_autoc").checked=cfg.autoc!==false;$("s_line").checked=cfg.line!==false;$("s_tapf").checked=cfg.tapf!==false;$("s_aexp").checked=cfg.aexp!==false;$("s_sharp").checked=cfg.sharp!==false;$("s_tauto").checked=cfg.tauto!==false;$("s_snd").checked=!!cfg.snd;$("s_vib").checked=!!cfg.vib;boxCss()}
 $("setp").addEventListener("change",function(e){var id=e.target.id;
   if(id==="s_res"){cfg.res=e.target.value;cfgSave();camRestart()}
   else if(id==="s_box"){cfg.box=e.target.value;cfgSave();boxCss();if(cam.native)camRestart()}
@@ -656,6 +659,7 @@ $("setp").addEventListener("change",function(e){var id=e.target.id;
   else if(id==="s_tauto"){cfg.tauto=e.target.checked;cfgSave();if(cam.native)camRestart()}
   else if(id==="s_sharp"){cfg.sharp=e.target.checked;cfgSave();if(cam.native)camRestart()}
   else if(id==="s_line"){cfg.line=e.target.checked;cfgSave();boxCss();if(cam.native)camRestart()}
+  else if(id==="s_drag"){cfg.drag=e.target.checked;cfgSave()}
   else if(id==="s_calc"){cfg.calc=e.target.checked;cfgSave();setUI();if($("ws_new").firstChild)pfDraw()}
   else if(id==="s_run"){cfg.run=e.target.checked;cfgSave();render()}
   else if(id==="s_manq"){cfg.manq=e.target.checked;cfgSave();setUI()}
@@ -1296,7 +1300,8 @@ function pfLive(){
     if(p>0&&g>0&&Math.abs(g-p)/p>.02)w.push("الستيكر "+(g<p?"أقل":"أكتر")+" من الورقة بـ "+whN(Math.abs(g-p))+" كغ");
     if(raw>0&&g>0&&Math.abs(g-raw)/raw>tol)w.push("الجاهز "+(g<raw?"أقل":"أكتر")+" من الخام بـ "+whN(Math.abs(g-raw)/raw*100)+"%");
     if(n>0&&g>0&&(eq?g/n<19||g/n>26:g/n<5||g/n>60))w.push("متوسط التوب "+whN(g/n)+" كغ، تأكد من العدد والوزن");
-    if(anyMs&&!String(r.ms||"").trim()&&(c||g>0))w.push("هالحوض بلا رقم رسالة");$("wf_f"+i).textContent=i&&r.mf&&r.ms&&r.ms===pf.rows[i-1].ms?"متل اللي فوقه":"";
+    var ms=pfMsOf(i),up=i?pfMsOf(i-1):"";if(anyMs&&!ms&&(c||g>0))w.push("هالحوض بلا رقم رسالة");else if(c===1&&up&&ms!==up)w.push("الدرجة على رسالة "+ms+" واللون اللي فوقها على "+up);
+    $("wf_f"+i).textContent=i&&r.mf&&ms&&ms===up?"متل اللي فوقه":"";
     if(c&&!colorOf(c)&&codes.c.indexOf(c)<0&&!(c in codes.s))w.push("هالكود مش بقائمة الأكواد");
     var x=c?whCell(b,c,pf.w):[0];if(c&&x[0]&&Math.floor(at/1000)<Math.floor(x[0]/1000)&&!pf.edit)w.push("هاللون انعدّ رصيده بعد هالتاريخ، فالإذن بينسجّل بس ما بيزيد الرصيد");
     else if(c&&x[0]&&!pf.edit&&pf.date<wsDay(Date.now())&&wsDay(x[0])===pf.date)w.push("هاللون انعدّ رصيده بنفس هاليوم. إذا الإذن كان داخل قبل العدّ بيصير محسوب مرتين");
@@ -1310,10 +1315,13 @@ function pfHint(i){var r=pf.rows[i],e=$("wf_s"+i),v=dg(r.c).trim(),c=pfCode(r.c)
 /* after the code: its message number if the first bath has none yet, else straight to خام */
 function pfNext(i){return pfBox(i,!i&&!pf.rows[i].ms?"ms":"raw")}
 function pfBox(i,k){return $("ws_new").querySelector('[data-r="'+i+'"][data-k="'+k+'"]')}
+/* a درجة is code 1: the rest of the colour right above it, on the same message. So it goes with that colour, and with no number of its own it has the colour's */
+function pfSub(i){return !!pf.rows[i]&&pfCode(pf.rows[i].c)===1}
+function pfMsOf(i){for(var v;(v=dg(pf.rows[i].ms||"").trim())===""&&i&&pfSub(i);)i--;return v}
 /* typing a bath's message number: the baths under it that nobody filled yet go with it. One that already has its figures and a number never changes behind his back */
 var pfT=null;
 function pfMs(i,v){
-  var R=pf.rows;if(!pfT||pfT.i!==i||pfT.f!==pf){pfT={i:i,f:pf,l:[]};for(var j=i+1;j<R.length;j++){var r=R[j];if(!r.mf||r.ms&&(r.c||r.raw||r.n||r.g||r.pap))break;pfT.l.push(j)}}
+  var R=pf.rows;if(!pfT||pfT.i!==i||pfT.f!==pf){pfT={i:i,f:pf,l:[]};for(var j=i+1;j<R.length;j++){var r=R[j];if(!r.mf||r.ms&&!pfSub(j)&&(r.c||r.raw||r.n||r.g||r.pap))break;pfT.l.push(j)}}
   R[i].ms=v;R[i].mf=false;pfT.l.forEach(function(j){if(R[j]){R[j].ms=v;var b=pfBox(j,"ms");if(b)b.value=v}});
 }
 /* stepping into the box marks the number that is there, so typing replaces it (302 over 300, never 300302); a second tap puts the cursor inside it */
@@ -1335,6 +1343,47 @@ $("ws_new").addEventListener("click",function(e){var t=e.target,c=t.getAttribute
   else if(t.id==="wf_go")pfSave();
   else if(t.id==="wf_no"){pf=pfNew(pf);pfKeep();$("ws_new").innerHTML="";wsGo("list")}
   else if(t.id==="wf_del")pfVoid()});
+/* a long press on a colour (its name, or anywhere that isn't a box) lifts it, and he drops it where it belongs: a درجة under its own colour. A colour takes its درجات with it, and nothing lands between them. The boxes, the ✕ and the scrolling stay as they were */
+function pfMove(a,n,to){/* n rows from a, to the place `to` among the others */
+  var R=pf.rows,g=R.splice(a,n);R.splice.apply(R,[to,0].concat(g));pfT=null;
+  if(n===1&&to&&pfSub(to)){var u=pfMsOf(to-1);if(u&&u!==pfMsOf(to)||!R[to].ms){R[to].ms=u;R[to].mf=true}}
+  pfKeep();pfDraw();
+}
+(function(){
+  var W=$("ws_new"),st=null,HOLD=380;
+  function box(){return $("wf_r").getBoundingClientRect().top}
+  function off(){if(!st)return;clearTimeout(st.h);cancelAnimationFrame(st.f);if(st.on&&st.E)st.E.forEach(function(e){e.style.transform="";e.classList.remove("up","mv")});st=null}
+  function eat(){var k=function(e){e.stopPropagation();e.preventDefault()};W.addEventListener("click",k,true);setTimeout(function(){W.removeEventListener("click",k,true)},350)}
+  function lift(){
+    var ae=document.activeElement;pcShut();if(ae&&ae.tagName==="INPUT")ae.blur();
+    var E=[].slice.call(W.querySelectorAll(".wfr")),a=E.indexOf(st.r),n=1;if(a<0||E.length!==pf.rows.length)return off();
+    if(!pfSub(a))while(pfSub(a+n))n++;
+    var H=E.map(function(e){return e.offsetHeight}),sum=function(l){return l.reduce(function(x,y){return x+y},0)};
+    st.E=E;st.a=a;st.n=n;st.to=a;st.H=sum(H.slice(a,a+n));st.y0=st.y-box();st.top=sum(H.slice(0,a));
+    var O=[];E.forEach(function(e,i){if(i<a||i>=a+n)O.push(i)});st.S=[];
+    for(var s=0,t=0;s<=O.length;s++){var sub=s<O.length&&pfSub(O[s]);if(s===a||(pfSub(a)?s>0:!sub))st.S.push([s,t]);t+=s<O.length?H[O[s]]:0}
+    st.O=O;st.on=true;E.forEach(function(e,i){e.classList.add(i>=a&&i<a+n?"up":"mv")});if(cfg.vib)try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}
+    tick();
+  }
+  function tick(){
+    if(!st||!st.on)return;if(!st.r.isConnected)return off();
+    var t=document.querySelector(".top").getBoundingClientRect().bottom+50,b=window.innerHeight-60,v=st.y<t?st.y-t:st.y>b?st.y-b:0;if(v&&st.moved)window.scrollBy(0,Math.max(-14,Math.min(14,v/4)));
+    var d=st.y-box()-st.y0,best=null;st.S.forEach(function(s){var x=Math.abs(s[1]-st.top-d);if(best===null||x<best){best=x;st.to=s[0]}});
+    st.O.forEach(function(i,s){st.E[i].style.transform=s>=st.to&&i<st.a?"translateY("+st.H+"px)":s<st.to&&i>st.a?"translateY(-"+st.H+"px)":""});
+    for(var i=st.a;i<st.a+st.n;i++)st.E[i].style.transform="translateY("+d+"px)";
+    st.f=requestAnimationFrame(tick);
+  }
+  function down(t,x,y,id){off();if(cfg.drag===false||pf.rows.length<2||!t.closest||t.closest("input,button,select"))return;var r=t.closest(".wfr");if(!r)return;st={r:r,x:x,y:y,id:id,on:false};st.h=setTimeout(lift,HOLD)}
+  function move(x,y,e){if(!st)return;if(!st.on){if(Math.abs(x-st.x)>9||Math.abs(y-st.y)>9)off();return}st.moved=true;st.x=x;st.y=y;if(e.cancelable)e.preventDefault()}
+  function up(){if(!st)return;if(!st.on)return off();var a=st.a,n=st.n,to=st.to;off();eat();if(to!==a)pfMove(a,n,to)}
+  W.addEventListener("touchstart",function(e){if(e.touches.length!==1)return off();var t=e.touches[0];down(e.target,t.clientX,t.clientY)},{passive:true});
+  W.addEventListener("touchmove",function(e){var t=e.touches[0];move(t.clientX,t.clientY,e)},{passive:false});
+  W.addEventListener("touchend",function(e){if(st&&st.on&&e.cancelable)e.preventDefault();up()},{passive:false});W.addEventListener("touchcancel",off);
+  W.addEventListener("contextmenu",function(e){if(e.target.closest(".wfr")&&!e.target.closest("input"))e.preventDefault()});
+  W.addEventListener("mousedown",function(e){if(!e.button)down(e.target,e.clientX,e.clientY)});
+  window.addEventListener("mousemove",function(e){move(e.clientX,e.clientY,e)});window.addEventListener("mouseup",up);
+  document.addEventListener("visibilitychange",off);
+})();
 /* the calculator: takes the phone keyboard's place in every box of a weight or a number of rolls: the permit's four, رصيد لون, and the manual entry of صادر and مرتجع. There the colour's code gets it too, with figures only. Boxes that may need letters (a colour's name, the customer, a permit) keep the keyboard. The box shows the total and keeps the whole sum he typed (250+248.5), so one figure in it can still be corrected */
 var pc={el:null,x:{},ask:"",done:null},PCN={raw:"خام",n:"أتواب",g:"جاهز ستيكر",pap:"جاهز ورقة"},PCB={wi_n:["عدد التوبات",1],wi_g:["الوزن",0],mw:["الوزن",0],mq:["عدد التوبات",1],mc:["رقم الكود",1]},PCA={mc:"اكتب رقم الكود",mw:"اكتب الوزن",mq:"اكتب كم توب"};
 var PCO=/[-+*\/]/,PCE=/[-+*\/.]+$/,PCW={zero:"ما بتنقسم على صفر",neg:"الناتج تحت الصفر",big:"الرقم كبير كتير",bad:"الحسبة مش مفهومة",part:"العدد لازم يطلع بدون كسور"};
@@ -1432,7 +1481,7 @@ function pfSave(){
     if(!(n>=1)||n%1)return pfBad(nm+"اكتب عدد الأتواب",pfBox(i,"n"));
     if(!(g>0))return pfBad(nm+"اكتب الجاهز من الستيكر",pfBox(i,"g"));
     if(raw!==null&&isNaN(raw))return pfBad(nm+"الخام مش مفهوم",pfBox(i,"raw"));if(p!==null&&isNaN(p))return pfBad(nm+"وزن الورقة مش مفهوم",pfBox(i,"pap"));
-    rows.push({c:c,ms:dg(r.ms||"").trim(),n:n,g:Math.round(g*1000),raw:Math.round((raw||0)*1000),pap:Math.round((p||0)*1000)})}
+    rows.push({c:c,ms:pfMsOf(i),n:n,g:Math.round(g*1000),raw:Math.round((raw||0)*1000),pap:Math.round((p||0)*1000)})}
   if(!rows.length)return pfBad("ضيف لون واحد عالأقل",pfBox(0,"c"));
   var old=prmAll().filter(function(x){return x.dy===dy&&x.pn===pn&&!(pf.edit&&pf.edit.k===x.k)})[0],go=function(){pfDo(dy,pn,rows)};
   if(old)whAsk("إذن "+pn+" من "+dy+" مسجّل من قبل","يوم "+wsShort(old.day)+"، "+whKg(old.g)+" كغ و"+old.n+" توب. بدك تسجله مرة تانية؟",[["إي، سجّله كمان",go],["لأ، ارجع للإذن",null,"p"]]);else go();
