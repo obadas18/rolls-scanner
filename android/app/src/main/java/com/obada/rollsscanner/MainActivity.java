@@ -975,10 +975,13 @@ public class MainActivity extends FragmentActivity {
     @SuppressWarnings("deprecation")
     @Override
     public void onBackPressed() {
-        // Back closes the camera first (through the page, so its buttons and settings stay in step)
+        // Over a running camera: the manual entry if it is open, else the camera (through the page, so its buttons and settings stay in step)
         if (scanning) {
-            web.evaluateJavascript("window.camStop?camStop(true):0", null);
-            stopScan();
+            web.evaluateJavascript("!!(window.__nativeBack&&__nativeBack(true))", v -> {
+                if ("true".equals(v)) return;
+                web.evaluateJavascript("window.camStop?camStop(true):0", null);
+                stopScan();
+            });
             return;
         }
         // then whatever the page has open (settings, a sheet, another page of the warehouse); only then it leaves the app
