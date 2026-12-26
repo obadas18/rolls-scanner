@@ -1,0 +1,78 @@
+name: Try the app
+on:
+  push:
+    branches: ["claude/project-thread-w1klmi"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.9" }
+      - run: mkdir -p android/app/src/main/assets && cp index.html android/app/src/main/assets/index.html
+      - env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          fi
+      - env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          VERSION_CODE: "75"
+        run: gradle -p android assembleRelease --no-daemon
+      - run: |
+          cp android/app/build/outputs/apk/release/app-release.apk new.apk
+          curl -sSLf -o old.apk https://github.com/obadas18/rolls-scanner/releases/latest/download/rolls-scanner.apk
+          S=$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner
+          for f in old new; do echo "== $f"; $S verify --print-certs $f.apk | grep 'SHA-256' | head -1; $(dirname $S)/aapt2 dump badging $f.apk | grep -E "^package|uses-permission"; ls -l $f.apk; done
+      - uses: actions/upload-artifact@v4
+        with: { name: apks, path: "*.apk" }
+  phone:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix: { api: [34, 36], part: [ms] }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - uses: actions/download-artifact@v4
+        with: { name: apks }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator
+          I="system-images;android-${{ matrix.api }};google_apis;x86_64"
+          yes | sdkmanager --install "$I" emulator platform-tools > /dev/null
+          echo no | avdmanager create avd -n t -k "$I" -d pixel_5
+          export ANDROID_AVD_HOME=$(dirname $(find $HOME -name t.avd -type d | head -1)); ls $ANDROID_AVD_HOME; ls -l /dev/kvm
+          ($ANDROID_HOME/emulator/emulator @t -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim -no-snapshot -camera-back emulated -memory 3072 > emu.log 2>&1 &)
+          timeout 240 adb wait-for-device || { tail -40 emu.log; exit 1; }
+          for i in $(seq 1 100); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
+          sleep 80; adb logcat -d -b events | grep -E 'am_proc_died.*gms' || true
+          mkdir -p srv; cp index.html icon-*.png manifest.webmanifest srv/ 2>/dev/null; cp index.html srv/; (cd srv; python3 -m http.server 8099 > /dev/null 2>&1 &)
+          mkdir -p shots; CAM=${{ matrix.api == 30 && '0' || '1' }} node citest/${{ matrix.part }}.js 2>&1 | tee shots/log.txt; A=${PIPESTATUS[0]}; for f in shots/*.png; do [ ${{ matrix.part }} = run ] && mv $f shots/9$(basename $f); done; exit $A
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "shots-${{ matrix.part }}-${{ matrix.api }}", path: shots }
+      - if: always()
+        run: |
+          pip install -q --break-system-packages pillow || pip install -q pillow
+          python3 - <<'P'
+          import glob,io,base64,re
+          from PIL import Image
+          fs=sorted(glob.glob('shots/*.png'),key=lambda f:int((re.findall(r'(\d+)-',f) or [99])[0]))
+          for f in fs:
+              import os
+              if os.path.getsize(f)<1000: print('empty',f); continue
+              i=Image.open(f).convert('RGB');b=io.BytesIO();i.save(b,'WEBP',quality=82);t=base64.b64encode(b.getvalue()).decode()
+              for k in range(0,len(t),20000): print('IMG',f,k,t[k:k+20000],flush=True)
+          P
