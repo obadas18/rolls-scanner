@@ -439,7 +439,7 @@ function process(v,force,how){
 function runW(){var e=$("last").querySelector(".rw"),c=e&&parseInt(e.parentNode.textContent,10),g=0,i=scans.length-1;if(!e)return;
   for(;i>=0&&scans[i].c===c;i--)g+=Math.round(scans[i].w*1000);
   e.textContent=g&&cfg.run!==false?(g/1000).toLocaleString("en-US",{maximumFractionDigits:3})+" كغ":""}
-function groups(){var g={},o=[];scans.forEach(function(s){if(!g[s.c]){g[s.c]={c:s.c,n:0,w:0};o.push(g[s.c])}g[s.c].n+=sN(s);g[s.c].w+=s.w});return o}
+function groups(l){var g={},o=[];(l||scans).forEach(function(s){if(!g[s.c]){g[s.c]={c:s.c,n:0,w:0};o.push(g[s.c])}g[s.c].n+=sN(s);g[s.c].w+=s.w});return o}
 function render(){
   var g=groups(),h="",tc=0,tw=0;
   g.forEach(function(x){tc+=x.n;tw+=x.w;h+='<tr data-c="'+x.c+'"><td><b>'+x.c+'</b></td><td><input data-c="'+x.c+'" value="'+esc(colorOf(x.c))+'" placeholder="اللون"></td><td>'+x.n+'</td><td>'+x.w.toFixed(3)+'</td><td><button class="x" data-dc="'+x.c+'">✕</button></td></tr>'});
@@ -494,8 +494,13 @@ function copy(t,m,cb){
 $("cs").onclick=function(){copy(groups().map(function(x){return [x.c,colorOf(x.c),x.n,x.w.toFixed(3)].join("\t")}).join("\n"),"اننسخ الملخص، الصقه بالإكسل")};
 $("ca").onclick=function(){var q=seqs();copy(scans.map(function(s,i){return [s.b,s.c,colorOf(s.c),s.w.toFixed(3),q[i]].join("\t")}).join("\n"),"اننسخت كل المسحات")};
 var loc="";try{loc=localStorage.getItem("rolls_loc")||""}catch(e){}
-/* a return opens with the word, then the customer, then the place. صادر: the place, then the customer. محل is the usual place and isn't written; an order with rolls from both names both */
-function waBuild(){var cn=($("cust").value||"").trim(),g=groups(),c=0,w=0,l=whLoc(),t;if(l===WHL[2])l="";t=whRet()?"*مرتجع*\n"+(cn?"*"+cn+"*\n":"")+(l?l+"\n":""):(l?l+"\n":"")+(cn?"*"+cn+"*\n":"");g.forEach(function(x){c+=x.n;w+=x.w;t+="• "+x.c+(colorOf(x.c)?" ("+colorOf(x.c)+")":"")+": "+(x.n?x.n+" توب — ":"")+x.w.toFixed(3)+" كغ\n"});return g.length>1?t+"\n*الإجمالي:* "+(c?c+" توب — ":"")+w.toFixed(3)+" كغ":t.replace(/\n$/,"")}
+/* a return opens with the word, then the customer, then the place. صادر: the place, then the customer. محل is the usual place and isn't written, except in an order with rolls from both places: there each place stands over its own colours, مخزن first, and one total closes it all. A roll that took nothing off the balance goes under the place on the order's button */
+function waRows(l){return groups(l).map(function(x){return "• "+x.c+(colorOf(x.c)?" ("+colorOf(x.c)+")":"")+": "+(x.n?x.n+" توب — ":"")+x.w.toFixed(3)+" كغ\n"}).join("")}
+function waBuild(){
+  var cn=($("cust").value||"").trim(),l=whLoc(),mix=whMixed(),ret=whRet(),c=sNs(scans),w=0,t;scans.forEach(function(s){w+=s.w});cn=cn?"*"+cn+"*\n":"";
+  if(mix)l=WHL[1];else if(l===WHL[2])l="";if(l)l+="\n";t=ret?"*مرتجع*\n"+cn+l:l+cn;
+  if(mix){var p=whPlace(curOrder()),of=function(n){return waRows(scans.filter(function(s){return (s.xw||p)===n}))};t+=of(1)+"محل\n"+of(2)}else t+=waRows();
+  return mix||groups().length>1?t+"\n*الإجمالي:* "+(c?c+" توب — ":"")+w.toFixed(3)+" كغ":t.replace(/\n$/,"")}
 function setGo(){$("go").href="https://wa.me/?text="+encodeURIComponent(waBuild())}
 $("wa").onclick=function(){copy(waBuild(),"اننسخ، الصقه بالواتساب")};
 $("go").addEventListener("click",function(){setGo();try{copy(waBuild(),"اننسخت الرسالة. إذا ما انفتح الواتساب، افتحه والصق.")}catch(e){}});
