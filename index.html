@@ -352,7 +352,7 @@ input.pcon,input.pcon:focus,#ws_new .wf4 input.pcon{outline:0;background:var(--h
     <div class="row"><label class="chk"><input type="checkbox" id="s_sharp"> تقليل الغباش وقت الحركة (في التطبيق)</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_line"> الخط الأحمر في نص مربع المسح</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_autoc"> اللون يظهر لوحده من قايمة الأكواد</label></div>
-    <div class="row"><label class="chk"><input type="checkbox" id="s_calc"> آلة حاسبة بخانات الوزن والعدد وكود اليدوي</label></div>
+    <div class="row"><label class="chk"><input type="checkbox" id="s_calc"> آلة حاسبة بخانات الوزن والعدد وكود اليدوي ورقم الإذن</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_drag"> ترتيب ألوان الإذن بكبسة طويلة وسحب</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_run"> مجموع وزن اللون ورا بعض، جنب اسمه</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_manq"> خانة عدد التوبات بالإضافة اليدوية</label></div>
@@ -1286,7 +1286,7 @@ function pfDraw(){
   var D=prmDyes(wp.l.length?prmAll():[])[0],h;if(pf.dy!=="+"&&D.indexOf(pf.dy)<0)D.push(pf.dy);
   h=(pf.edit?'<div class="hint warn">عم تعدّل إذن '+esc(pf.edit.pn)+". الأرقام القديمة بتنشال من الرصيد وبتنحط الجديدة.</div>":"")+"<h2>رأس الإذن</h2><div class=\"card\"><div class=\"wf2\">"
    +'<label>المصبغة<select data-f="dy">'+D.map(function(x){return "<option"+(x===pf.dy?" selected":"")+">"+esc(x)+"</option>"}).join("")+'<option value="+"'+(pf.dy==="+"?" selected":"")+">غيرها...</option></select></label>"
-   +'<label>رقم الإذن<input data-f="pn" inputmode="numeric" autocomplete="off" enterkeyhint="next" value="'+esc(pf.pn)+'"></label>'
+   +'<label>رقم الإذن<input data-f="pn" '+(cfg.calc!==false?'readonly inputmode="none"':'inputmode="numeric"')+' autocomplete="off" enterkeyhint="next" value="'+esc(pf.pn)+'"></label>'
    +(pf.dy==="+"?'<label style="grid-column:1/-1">اسم المصبغة<input data-f="o" autocomplete="off" value="'+esc(pf.o)+'"></label>':"")
    +'<label>التاريخ<input data-f="date" type="date" max="'+wsDay(Date.now())+'" value="'+esc(pf.date)+'"></label>'
    +'<label>وين دخل<select data-f="w"><option value="1"'+(pf.w===1?" selected":"")+">📦 مخزن</option><option value=\"2\""+(pf.w===2?" selected":"")+">🏪 محل</option></select></label>"
@@ -1322,6 +1322,7 @@ function pfHint(i){var r=pf.rows[i],e=$("wf_s"+i),v=dg(r.c).trim(),c=pfCode(r.c)
   e.hidden=!l.length;e.innerHTML=l.map(function(x){return '<button type="button" data-c="'+x+'" data-i="'+i+'">'+x+" "+esc(colorOf(x))+"</button>"}).join("")}
 /* after the code: its message number if the first bath has none yet, else straight to خام */
 function pfNext(i){return pfBox(i,!i&&!pf.rows[i].ms?"ms":"raw")}
+function pfAfter(el){var a=[].slice.call($("ws_new").querySelectorAll("input"));return a[a.indexOf(el)+1]||null}
 function pfBox(i,k){return $("ws_new").querySelector('[data-r="'+i+'"][data-k="'+k+'"]')}
 /* a درجة is code 1: the rest of the colour right above it, on the same message. So it goes with that colour, and with no number of its own it has the colour's */
 function pfSub(i){return !!pf.rows[i]&&pfCode(pf.rows[i].c)===1}
@@ -1343,7 +1344,7 @@ $("ws_new").addEventListener("input",function(e){var t=e.target,f=t.getAttribute
   $("wf_m").innerHTML="";pfKeep();pfLive();if(pc.el)pcDraw()});
 $("ws_new").addEventListener("keydown",function(e){if(e.key!=="Enter"||e.target.tagName!=="INPUT")return;e.preventDefault();
   if(e.target.getAttribute("data-k")==="c"){var i=+e.target.getAttribute("data-r"),b=$("wf_s"+i).querySelector("button");if(!pfCode(pf.rows[i].c)&&b){b.click();return}pfNext(i).focus();return}
-  var a=[].slice.call($("ws_new").querySelectorAll("input")),n=a[a.indexOf(e.target)+1];if(n)n.focus();else e.target.blur()});
+  var n=pfAfter(e.target);if(n)n.focus();else e.target.blur()});
 $("ws_new").addEventListener("click",function(e){var t=e.target,c=t.getAttribute("data-c"),x=t.getAttribute("data-x");
   if(c){var i=+t.getAttribute("data-i");pf.rows[i].c=c;pfBox(i,"c").value=c;pfHint(i);pfKeep();pfLive();pfNext(i).focus()}
   else if(x!==null){pfT=null;pf.rows.splice(+x,1);pfKeep();pfDraw()}
@@ -1392,7 +1393,7 @@ function pfMove(a,n,to){/* n rows from a, to the place `to` among the others */
   window.addEventListener("mousemove",function(e){move(e.clientX,e.clientY,e)});window.addEventListener("mouseup",up);
   document.addEventListener("visibilitychange",off);
 })();
-/* the calculator: takes the phone keyboard's place in every box of a weight or a number of rolls: the permit's four, رصيد لون, and the manual entry of صادر and مرتجع. There the colour's code gets it too, with figures only. Boxes that may need letters (a colour's name, the customer, a permit) keep the keyboard. The box shows the total and keeps the whole sum he typed (250+248.5), so one figure in it can still be corrected */
+/* the calculator: takes the phone keyboard's place in every box of a weight or a number of rolls: the permit's four, رصيد لون, and the manual entry of صادر and مرتجع. There the colour's code gets it too, with figures only, and so does the permit's number, kept letter for letter as it is (txt): 0123 stays 0123. Boxes that may need letters (a colour's name, the customer) keep the keyboard. The box shows the total and keeps the whole sum he typed (250+248.5), so one figure in it can still be corrected */
 var pc={el:null,x:{},ask:"",done:null},PCN={raw:"خام",n:"أتواب",g:"جاهز ستيكر",pap:"جاهز ورقة"},PCB={wi_n:["عدد التوبات",1],wi_g:["الوزن",0],mw:["الوزن",0],mq:["عدد التوبات",1],mc:["رقم الكود",1]},PCA={mc:"اكتب رقم الكود",mw:"اكتب الوزن",mq:"اكتب كم توب"};
 var PCO=/[-+*\/]/,PCE=/[-+*\/.]+$/,PCW={zero:"ما بتنقسم على صفر",neg:"الناتج تحت الصفر",big:"الرقم كبير كتير",bad:"الحسبة مش مفهومة",part:"العدد لازم يطلع بدون كسور"};
 /* only a finished answer goes into a box: never ÷ 0, under zero, or part of a roll */
@@ -1405,6 +1406,7 @@ function pcOf(el){
   if(cfg.calc===false||!el||el.tagName!=="INPUT")return null;var k=el.getAttribute("data-k"),i=+el.getAttribute("data-r"),id=el.id,b=PCB[id];
   if(PCN[k]&&el.closest("#ws_new"))return {t:PCN[k],n:k==="n",c:function(){return pfCode(pf.rows[i].c)||-1-i},get:function(){return pf.rows[i]?pf.rows[i][k]:""},set:function(v){if(!pf.rows[i])return;pf.rows[i][k]=v;$("wf_m").innerHTML="";pfKeep();pfLive()},
     next:function(){var a=["raw","n","g","pap"],j=a.indexOf(k),r=pf.rows[i+1];return j<3?pfBox(i,a[j+1]):r?pfBox(i+1,r.c?"raw":"c"):null}};
+  if(el.getAttribute("data-f")==="pn"&&el.closest("#ws_new"))return {t:"رقم الإذن",n:true,code:true,txt:true,c:function(){return 0},get:function(){return pf.pn},set:function(v){pf.pn=v;$("wf_m").innerHTML="";pfKeep();pfLive()},next:function(){return pfAfter(el)}};
   if(!b)return null;
   if(id==="mc")return {t:b[0],n:true,code:true,c:function(){var c=pfCode(el.value);return colorOf(c)?c:0},get:function(){return el.value.replace(/\s/g,"")},set:function(v){pc.ask="";el.value=v},next:function(){return $("mw")}};
   return {t:b[0],n:!!b[1],c:function(){return id.charAt(0)==="w"?wi.c:pfCode($("mc").value)},
@@ -1429,7 +1431,7 @@ document.addEventListener("mousedown",pcTap);document.addEventListener("click",p
 /* a keyboard left open by the box before goes */
 function pcKb(){try{if(NS){if(NS.kbHide)NS.kbHide()}else if(navigator.virtualKeyboard)navigator.virtualKeyboard.hide()}catch(e){}}
 /* leaving a box: a plus or a point left hanging goes */
-function pcLeave(){var el=pc.el,o=pc.o,v;if(!el)return;pc.el=pc.o=null;el.classList.remove("pcon");if(!el.isConnected)return;v=o.get();if(PCE.test(v)){v=v.replace(PCE,"");o.set(v);el.value=pcShow(v,o.n)}}
+function pcLeave(){var el=pc.el,o=pc.o,v;if(!el)return;pc.el=pc.o=null;el.classList.remove("pcon");if(!el.isConnected||o.txt)return;v=o.get();if(PCE.test(v)){v=v.replace(PCE,"");o.set(v);el.value=pcShow(v,o.n)}}
 function pcShut(){pc.done=null;var el=pc.el,a=el&&document.activeElement===$("pc");pcLeave();$("pc").hidden=true;document.body.style.paddingBottom="";if(a){$("pc").blur();pcBack()}}
 /* a Bluetooth scanner types into the scan box: it gets its place back */
 function pcBack(){if(cam.on||$("p_scan").hidden||!$("setb").hidden)return;scGo()}
@@ -1438,24 +1440,24 @@ function pcSane(){if(pc.el&&(!pc.el.isConnected||pc.el.closest("[hidden]")))pcSh
 function pcSee(){if(!pc.el)return;var b=(pc.el.closest(".wfr,#manp")||pc.el).getBoundingClientRect(),e=pc.el.getBoundingClientRect(),h=document.querySelector(".top").getBoundingClientRect().bottom+30,y=window.innerHeight-$("pc").offsetHeight-12,d=Math.max(e.bottom,Math.min(b.bottom,e.bottom+60))-y;
   d=Math.max(Math.min(Math.max(d,0),e.top-h),e.bottom-y);if(d)window.scrollBy(0,d)}
 window.addEventListener("resize",function(){if(pc.el)pcSee()});
-function pcVal(){return dg(pc.o.get()).replace(/[٫,]/g,".").replace(/\s/g,"")}
+function pcVal(){return pc.o.txt?dg(pc.o.get()).trim():dg(pc.o.get()).replace(/[٫,]/g,".").replace(/\s/g,"")}
 function pcDraw(){
-  var o=pc.o,v=pcVal(),bad=!o.code&&pcBad(),x=bad?NaN:wsNum(v),c=o.c(),ops=PCO.test(v),l=/^[\d.+]+$/.test(v)?v.split("+").filter(Boolean).length:0;
+  var o=pc.o,v=pcVal(),bad=!o.code&&pcBad(),x=bad?NaN:wsNum(v),c=o.c(),ops=!o.txt&&PCO.test(v),l=/^[\d.+]+$/.test(v)?v.split("+").filter(Boolean).length:0;
   $("pc").classList.toggle("code",!!o.code);$("pc_h").innerHTML=(c?esc(c>0?colorOf(c)||"كود "+c:"لون "+-c)+" <span>· "+o.t+"</span>":o.t);
-  $("pc_e").innerHTML=o.code&&pc.done?'<span class="pdn '+pc.done.k+'" dir="rtl">'+esc(pc.done.t)+"</span>":"<span>"+(ops?esc(v.replace(/[-+*\/]/g,function(k){return " "+{"+":"+","-":"−","*":"×","/":"÷"}[k]+" "})):"")+"</span>";
+  $("pc_e").innerHTML=o.code&&!o.txt&&pc.done?'<span class="pdn '+pc.done.k+'" dir="rtl">'+esc(pc.done.t)+"</span>":"<span>"+(ops?esc(v.replace(/[-+*\/]/g,function(k){return " "+{"+":"+","-":"−","*":"×","/":"÷"}[k]+" "})):"")+"</span>";
   $("pc_t").textContent=o.code?v||"0":x===null?"0":isNaN(x)?"؟":x.toLocaleString("en-US",{maximumFractionDigits:3})+(!ops&&v.slice(-1)==="."?".":"");$("pc_t").className=x===null||bad?"z":"";
   $("pc_u").textContent=o.code?"":o.n?"توب":"كغ";$("pc_n").className=bad?"bad":"";$("pc_n").textContent=bad?PCW[bad]:pc.ask===pc.el.id&&x===null?PCA[pc.ask]:l>1?"مجموع "+l+(l>10?" رقم":" أرقام"):"";
   $("pc_k").querySelector('[data-p="."]').disabled=o.n;$("pc_go").textContent=o.next()?"التالي":o.add?"إضافة":"تمام";
 }
 function pcKey(k){
   if(!pc.el)return;var o=pc.o,el=pc.el,v=pcVal(),t=v.split(PCO).pop(),nx;
-  if(o.code){if(k==="n"&&!v){beep("e");pcAsk("mc");return}if(PCO.test(k)||k===".")return}
+  if(o.code){if(k==="n"&&!v&&!o.txt){beep("e");pcAsk("mc");return}if(PCO.test(k)||k===".")return}
   if(k==="n"){if(!o.code&&pcBad()){beep("e");return}nx=o.next();if(nx)nx.focus();else if(o.add)$("ma").click();else pcShut();return}
   if(k==="b")v=v.slice(0,-1);else if(k==="c")v="";
   else if(PCO.test(k)){v=v.replace(PCE,"");if(!v)return;v+=k}/* a second operation takes the place of the first */
   else if(k==="."){if(o.n||t.indexOf(".")>=0)return;v+=t?".":"0."}
-  else if(/^\d$/.test(k)){if(t.replace(".","").length>(o.code?12:7))return;v=(t==="0"?v.slice(0,-1):v)+k;if(o.code&&/^9\d{12}$/.test(v)){el.value="";pcShut();process(v,false,"kb");return}/* a scanner typed a whole sticker here: it is a scan */}
-  o.set(v);el.value=pcShow(v,o.n);pcDraw();
+  else if(/^\d$/.test(k)){if(t.replace(".","").length>(o.code?12:7))return;v=(t==="0"&&!o.txt?v.slice(0,-1):v)+k;if(o.code&&!o.txt&&/^9\d{12}$/.test(v)){el.value="";pcShut();process(v,false,"kb");return}/* a scanner typed a whole sticker here: it is a scan */}
+  o.set(v);el.value=o.txt?v:pcShow(v,o.n);pcDraw();
 }
 /* a Bluetooth scanner types a whole sticker faster than any hand: in a manual box it is a scan, and the box gets back what it had */
 var pcS={t:0,s:""};
