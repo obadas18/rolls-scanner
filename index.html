@@ -357,6 +357,7 @@ input.pcon,input.pcon:focus,#ws_new .wf4 input.pcon{outline:0;background:var(--h
     <div class="row"><label class="chk"><input type="checkbox" id="s_run"> مجموع وزن اللون ورا بعض، جنب اسمه</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_manq"> خانة عدد التوبات بالإضافة اليدوية</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_snd"> صوت</label><label class="chk"><input type="checkbox" id="s_vib"> اهتزاز</label></div>
+    <div class="row"><label class="chk"><input type="checkbox" id="s_fla"> وميض أخضر عند القراءة</label></div>
     <div class="hint" id="s_seen"></div>
     <div class="hint" id="s_speed"></div>
     <div class="row"><button id="s_reset" type="button" style="flex:1">رجوع للأصل</button></div>
@@ -513,7 +514,7 @@ function zxReader(){var r=new ZXing.MultiFormatReader(),h=new Map();var F=ZXing.
 
 /* camera settings, kept on this phone */
 var IS_APP=false;try{IS_APP=!!window.NativeScan}catch(e){}
-var CFG_DEF={v:4,res:"1080",zoom:0,box:"m",focus:"auto",conf:IS_APP?1:2,dup:1,gap:0.4,mode:"auto",eng:"both",pfx:true,vote:true,autoc:true,line:true,tapf:true,aexp:true,sharp:true,tauto:true,fmt:"all",calc:true,drag:true,run:true,manq:true,snd:true,vib:true};
+var CFG_DEF={v:4,res:"1080",zoom:0,box:"m",focus:"auto",conf:IS_APP?1:2,dup:1,gap:0.4,mode:"auto",eng:"both",pfx:true,vote:true,autoc:true,line:true,tapf:true,aexp:true,sharp:true,tauto:true,fmt:"all",calc:true,drag:true,run:true,manq:true,snd:true,vib:true,fla:true};
 var cfg=(function(){var c={};try{c=JSON.parse(localStorage.getItem("rolls_cfg")||"{}")||{}}catch(e){}if((+c.v||1)<2&&IS_APP)delete c.res;if((+c.v||1)<3&&c.box==="f")delete c.box;if((+c.v||1)<4&&IS_APP&&c.res==="max")delete c.res;var o={};for(var k in CFG_DEF)o[k]=(k in c)?c[k]:CFG_DEF[k];return o})();
 function cfgSave(){try{localStorage.setItem("rolls_cfg",JSON.stringify(cfg))}catch(e){}}
 var BOX={s:[.6,.3],m:[.86,.5],l:[.96,.7],f:[1,1]};
@@ -527,7 +528,7 @@ function nsCfg(){return JSON.stringify({res:cfg.res,zoom:cfg.zoom/100,box:BOX[cf
 var cam={armT:0,hit:0,zt:0,detErr:0,on:false,want:false,stream:null,track:null,det:null,zx:null,timer:0,cand:"",candT:0,candN:0,lastAdd:"",lastSeen:0,addT:0,torch:false,n:0,native:false,caps:{}};
 var zc=document.createElement("canvas"),zx2=zc.getContext("2d",{willReadFrequently:true});
 function msg(t){$("msg").textContent=t;$("cmsg").textContent=t;$("cmsg").hidden=!t||$("cw").hidden;if(t)$("last").innerHTML='<div class="bad">'+esc(t)+'</div>'}
-function flash(){if(cam.native){try{NS.flash()}catch(e){}}var f=$("fl");f.className="on";setTimeout(function(){f.className=""},1000)}
+function flash(){if(cfg.fla===false)return;if(cam.native){try{NS.flash()}catch(e){}}var f=$("fl");f.className="on";setTimeout(function(){f.className=""},1000)}
 var TAP_MS=1500;/* tap mode: after a tap, record the first sticker read within 1.5 s */
 function tapArm(){if(cfg.mode!=="tap"||!cam.on)return;var t=Date.now();cam.armT=t;cam.lastAdd="";cam.votes=[];cam.gv="";setTimeout(function(){if(cam.armT===t){cam.armT=0;msg("مقريتش الملصق، قرّب واضغط تاني")}},TAP_MS+50)}
 window.__nativeTap=function(){tapArm()};
@@ -648,7 +649,7 @@ document.addEventListener("visibilitychange",function(){if(document.hidden){if(c
 $("vid").addEventListener("click",function(e){tapArm();if(!cam.track||cfg.tapf===false)return;var r=this.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;cam.track.applyConstraints({advanced:[{pointsOfInterest:[{x:x,y:y}],focusMode:cfg.focus==="tap"?"single-shot":"continuous"}]}).catch(function(){})});
 
 /* settings panel */
-function setUI(){$("czoom").value=cfg.zoom;$("s_res").value=cfg.res;$("s_box").value=cfg.box;$("s_focus").value=cfg.focus;$("s_conf").value=String(cfg.conf);$("s_dup").value=String(cfg.dup);$("s_mode").value=cfg.mode||"auto";$("s_gap").value=cfg.gap;gapTxt();$("s_fmt").value=cfg.fmt;$("s_eng").value=cfg.eng||"both";$("s_pfx").checked=cfg.pfx!==false;$("s_vote").checked=cfg.vote!==false;$("s_run").checked=cfg.run!==false;$("s_calc").checked=cfg.calc!==false;$("s_drag").checked=cfg.drag!==false;pcBoxes();$("s_manq").checked=cfg.manq!==false;$("mq").hidden=$("mqh").hidden=cfg.manq===false;$("s_autoc").checked=cfg.autoc!==false;$("s_line").checked=cfg.line!==false;$("s_tapf").checked=cfg.tapf!==false;$("s_aexp").checked=cfg.aexp!==false;$("s_sharp").checked=cfg.sharp!==false;$("s_tauto").checked=cfg.tauto!==false;$("s_snd").checked=!!cfg.snd;$("s_vib").checked=!!cfg.vib;boxCss()}
+function setUI(){$("czoom").value=cfg.zoom;$("s_res").value=cfg.res;$("s_box").value=cfg.box;$("s_focus").value=cfg.focus;$("s_conf").value=String(cfg.conf);$("s_dup").value=String(cfg.dup);$("s_mode").value=cfg.mode||"auto";$("s_gap").value=cfg.gap;gapTxt();$("s_fmt").value=cfg.fmt;$("s_eng").value=cfg.eng||"both";$("s_pfx").checked=cfg.pfx!==false;$("s_vote").checked=cfg.vote!==false;$("s_run").checked=cfg.run!==false;$("s_calc").checked=cfg.calc!==false;$("s_drag").checked=cfg.drag!==false;pcBoxes();$("s_manq").checked=cfg.manq!==false;$("mq").hidden=$("mqh").hidden=cfg.manq===false;$("s_autoc").checked=cfg.autoc!==false;$("s_line").checked=cfg.line!==false;$("s_tapf").checked=cfg.tapf!==false;$("s_aexp").checked=cfg.aexp!==false;$("s_sharp").checked=cfg.sharp!==false;$("s_tauto").checked=cfg.tauto!==false;$("s_snd").checked=!!cfg.snd;$("s_vib").checked=!!cfg.vib;$("s_fla").checked=cfg.fla!==false;boxCss()}
 $("setp").addEventListener("change",function(e){var id=e.target.id;
   if(id==="s_res"){cfg.res=e.target.value;cfgSave();camRestart()}
   else if(id==="s_box"){cfg.box=e.target.value;cfgSave();boxCss();if(cam.native)camRestart()}
@@ -671,6 +672,7 @@ $("setp").addEventListener("change",function(e){var id=e.target.id;
   else if(id==="s_manq"){cfg.manq=e.target.checked;cfgSave();setUI()}
   else if(id==="s_autoc"){cfg.autoc=e.target.checked;cfgSave();render()}
   else if(id==="s_snd"){cfg.snd=e.target.checked;cfgSave()}
+  else if(id==="s_fla"){cfg.fla=e.target.checked;cfgSave()}
   else if(id==="s_vib"){cfg.vib=e.target.checked;cfgSave()}});
 function gapTxt(){$("s_gv").textContent=(+cfg.gap).toFixed(1)+" ثانية"}
 $("s_gap").addEventListener("input",function(){cfg.gap=+this.value;gapTxt();cfgSave()});
