@@ -1413,7 +1413,7 @@ function pcAt(m){return cfg.calc!==false?'readonly inputmode="none"':m?'inputmod
 pcBoxes();/* setUI at the top of the page ran before these names had their values */
 /* one box: its name, the colour it is for, whether it counts rolls, its sum, and the box after it */
 function pcOf(el){
-  if(cfg.calc===false||!el||el.tagName!=="INPUT"||el.getAttribute("data-abc"))return null;var k=el.getAttribute("data-k"),i=+el.getAttribute("data-r"),id=el.id,b=PCB[id];
+  if(cfg.calc===false||!el||el.tagName!=="INPUT")return null;if(el.getAttribute("data-abc")){if(document.activeElement===el)return null;pcAbc0(el)}var k=el.getAttribute("data-k"),i=+el.getAttribute("data-r"),id=el.id,b=PCB[id];
   if(PCN[k]&&el.closest("#ws_new"))return {t:PCN[k],n:k==="n",c:function(){return pfCode(pf.rows[i].c)||-1-i},get:function(){return pf.rows[i]?pf.rows[i][k]:""},set:function(v){if(!pf.rows[i])return;pf.rows[i][k]=v;$("wf_m").innerHTML="";pfKeep();pfLive()},
     next:function(){var a=["raw","n","g","pap"],j=a.indexOf(k),r=pf.rows[i+1];return j<3?pfBox(i,a[j+1]):r?pfBox(i+1,r.c?"raw":"c"):null}};
   if(el.getAttribute("data-f")==="pn"&&el.closest("#ws_new"))return {t:"رقم الإذن",n:true,code:true,txt:true,c:function(){return 0},get:function(){return pf.pn},set:function(v){el.value=pf.pn=v;$("wf_m").innerHTML="";pfKeep();pfLive()},next:function(){return pfAfter(el)}};
@@ -1444,10 +1444,11 @@ function pcOpen(el){var o=pcOf(el);if(!o)return;if(pc.el!==el){if(pc.el)pcLeave(
 /* room under the page, or under the settings, so the last box can still be seen over the calculator */
 function pcRoom(h){document.body.style.paddingBottom=h;$("setc").style.paddingBottom=h}
 /* the colour's name: this box takes the phone's keyboard until he leaves it */
-function pcAbc(){var el=pc.el;if(!el||!pc.o.abc)return;el.setAttribute("data-abc","1");pcShut();el.readOnly=false;el.inputMode="text";el.focus();var n=el.value.length;try{el.setSelectionRange(n,n)}catch(e){}
-  el.addEventListener("blur",function f(){setTimeout(function(){if(document.activeElement===el)return;el.removeEventListener("blur",f);el.removeAttribute("data-abc");pcBox1(el,"")},0)})}
+function pcAbc(){var el=pc.el;if(!el||!pc.o.abc)return;el.setAttribute("data-abc","1");pcShut();el.readOnly=false;el.inputMode="text";pc.nf.call(el);var n=el.value.length;try{el.setSelectionRange(n,n)}catch(e){}
+  el.addEventListener("blur",function f(){setTimeout(function(){if(document.activeElement===el)return;el.removeEventListener("blur",f);pcAbc0(el)},0)})}
+function pcAbc0(el){el.removeAttribute("data-abc");pcBox1(el,"")}
 /* the box itself never takes the page's focus, the calculator does: some phones and Chrome bring their keyboard up for any text box that has the focus, a read-only one too. So a tap on a box, or .focus() on it, opens the calculator instead */
-(function(P,f){P.focus=function(){if(pcOf(this))pcOpen(this);else f.apply(this,arguments)}})(HTMLInputElement.prototype,HTMLInputElement.prototype.focus);
+(function(P,f){pc.nf=f;P.focus=function(){if(pcOf(this))pcOpen(this);else f.apply(this,arguments)}})(HTMLInputElement.prototype,HTMLInputElement.prototype.focus);
 function pcTap(e){var t=e.target,l=t.closest&&t.closest("label"),b=pcOf(t)?t:l&&l.control&&pcOf(l.control)?l.control:null;if(!b||e.button>0)return;e.preventDefault();if(e.type==="mousedown"||pc.el!==b)pcOpen(b)}
 document.addEventListener("mousedown",pcTap);document.addEventListener("click",pcTap,true);
 /* a keyboard left open by the box before goes */
