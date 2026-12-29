@@ -33,7 +33,7 @@ const TABS = {
 const DCOL = { who: 'الاسم', st: 'الحالة', can: 'الوارد', see: 'الرصيد', ph: 'الموبايل', note: 'ملاحظة', first: 'أول مرة', last: 'آخر مرة', id: 'رمز الموبايل' };
 const HOW = { cam: 'كاميرا', kb: 'سكنر بلوتوث', photo: 'صورة', man: 'يدوي' };
 
-function doGet() { return out_({ ok: true, app: 'jotex-warehouse', v: 4, ready: PASSWORD.length >= MIN_PASS }); }
+function doGet() { return out_({ ok: true, app: 'jotex-warehouse', v: 5, ready: PASSWORD.length >= MIN_PASS }); }
 
 function doPost(e) {
   let body = null;
@@ -62,7 +62,7 @@ function doPost(e) {
   catch (err) { return out_({ ok: false, error: 'server', msg: String(err && err.message || err).slice(0, 200) }); }
 }
 
-function out_(o) { o.v = 4; return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function out_(o) { o.v = 5; return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 /* ================= الموبايلات =================
  * كل موبايل إلو سطر: موبايل جديد أو اسم تغيّر = "ناطر موافقة"، وما بياخد ولا رقم لحد ما تكتب "مسموح".
@@ -213,7 +213,7 @@ function devs_(ss, key, make) {
 /* see 0 = الرصيد مخفي: الحركات بتتسجّل والجدول بيتحدّث، بس الجواب بيرجع بدون ولا رقم رصيد */
 function handle_(body, can, see) {
   const ops = Array.isArray(body.ops) ? body.ops.slice(0, 200) : [];
-  const ss = SpreadsheetApp.getActive();
+  const ss = SpreadsheetApp.getActive(), xl = can && body.prm ? xl_(body) : undefined;
   let lock = null;
   try {
     let db = null;
@@ -232,7 +232,7 @@ function handle_(body, can, see) {
     const bal = balances_(db);
     if (lock || ops.length) writeBalance_(ss, db, bal);
     return { ok: true, now: Date.now(), bal: see ? bal : {}, done: res.done, bad: res.bad, warn: db.warn, can: can, see: see ? 1 : 0,
-      log: body.log && (see || (can && body.log.t === 'in')) ? log_(db, body.log, can) : null, prm: can && body.prm ? permits_(db, String(body.prm)) : null };
+      log: body.log && (see || (can && body.log.t === 'in')) ? log_(db, body.log, can) : null, prm: can && body.prm ? permits_(db, String(body.prm)) : null, xl: xl };
   } finally {
     if (lock) { SpreadsheetApp.flush(); lock.releaseLock(); }
   }
@@ -473,6 +473,31 @@ function log_(db, q, can) {
       return { id: text_(m.r[at.id]), t: m.t, at: m.s * 1000, c: m.c, w: m.w, n: m.n, g: m.g, off: m.off ? 1 : 0,
         k: at.k === undefined ? '' : text_(m.r[at.k]), who: text_(m.r[at.who]), note: at.note === undefined ? '' : text_(m.r[at.note]) };
     });
+}
+
+/* ليش الإذن ما انكتب بالإكسل: برنامج اللابتوب (رمزه بيبدا بـ ex) بيبعت حالته، والسكنر بيقراها مع الأذونات. ما بتلمس الجدول ولا الرصيد.
+ * { at: وقتها، no: [[رمز الإذن، السبب]]، ok: [رموز اللي انكتبوا] }. كل مرة الحالة كاملة، وبتحل محل اللي قبلها */
+function xl_(body) {
+  try {
+    const props = PropertiesService.getDocumentProperties(), cache = CacheService.getScriptCache(), x = body.xl;
+    if (x && typeof x === 'object' && /^ex/.test(String(body.key || ''))) {
+      const id = function (v) { return text_(v).slice(0, 120); };
+      const v = JSON.stringify({ at: Number(x.at) || Date.now(),
+        no: (Array.isArray(x.no) ? x.no : []).filter(Array.isArray).slice(0, 40).map(function (r) { return [id(r[0]), text_(r[1]).slice(0, 160)]; }),
+        ok: (Array.isArray(x.ok) ? x.ok : []).slice(0, 150).map(id) });
+      const put = { 'xl:n': String(Math.ceil(v.length / 3000)) };
+      for (let i = 0; i * 3000 < v.length; i++) put['xl:' + i] = v.slice(i * 3000, (i + 1) * 3000);
+      props.setProperties(put); cache.put('xl', v, 21600);
+      return JSON.parse(v);
+    }
+    let v = cache.get('xl');
+    if (!v) {
+      const n = Number(props.getProperty('xl:n') || 0); v = '';
+      for (let i = 0; i < n; i++) v += props.getProperty('xl:' + i) || '';
+      v = v || 'null'; cache.put('xl', v, 21600);
+    }
+    return JSON.parse(v);
+  } catch (err) { return null; }                                    // هالخانة زيادة: غلط فيها ما بيوقّف التسجيل
 }
 
 /* أذونات الوارد: سطر لكل لون. was = بصمة آخر نسخة عند الموبايل، وإذا ما تغيّر شي ما منبعت القائمة مرة تانية */
