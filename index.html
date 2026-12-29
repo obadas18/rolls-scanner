@@ -481,8 +481,10 @@ $("last").addEventListener("click",function(e){if(e.target.id==="addd"&&pend){va
 
 /* hardware / Bluetooth scanner (types like a keyboard) */
 var sc=$("scan");
-/* the digits of the Bluetooth scanner are added at the end by us, not at the caret of the phone: on Android 14 the caret could still be at the start, and a digit went in the wrong place */
-sc.addEventListener("keydown",function(e){var d=dg(e.key||"");if(/^\d$/.test(d)&&pc.el!==sc&&!e.ctrlKey&&!e.metaKey&&!e.isComposing){e.preventDefault();sc.value+=d;sc.dispatchEvent(new Event("input"));return}if(e.key==="Enter"){e.preventDefault();var v=sc.value;sc.value="";process(v,false,"kb")}});
+/* the box of the Bluetooth scanner is read-only while it waits, so the phone keeps no typing line open to it, and its digits are added here one after the other. With the line open Android 14 brought the first digit after the second now and then, and Android 16 mixed them up. A phone whose digits come without a name (Unidentified) goes back to the plain box. */
+var scIme=false;function scRO(){sc.readOnly=sc.inputMode==="none"&&!scIme}scRO();
+function scDig(e){var d=dg(e.key||""),m;if(/^\d$/.test(d))return d;m=(e.key==="Unidentified"||!e.key)&&/^(?:Digit|Numpad)(\d)$/.exec(e.code||"");return m?m[1]:""}
+sc.addEventListener("keydown",function(e){if(e.ctrlKey||e.metaKey||e.altKey)return;var d=scDig(e);if(d&&!e.isComposing){e.preventDefault();sc.value+=d;sc.dispatchEvent(new Event("input"));return}if(e.key==="Unidentified"||e.keyCode===229){if(sc.inputMode==="none"&&!scIme){scIme=true;scRO()}return}if(e.key==="Backspace"&&sc.readOnly){e.preventDefault();sc.value=sc.value.slice(0,-1);return}if(e.key==="Enter"){e.preventDefault();var v=sc.value;sc.value="";process(v,false,"kb")}});
 sc.addEventListener("input",function(){var v=dg(sc.value).replace(/\D/g,"");if(v.length>=13){sc.value="";process(v,false,"kb")}});
 var kbuf="",kt=0;
 document.addEventListener("keydown",function(e){var a=document.activeElement;if(pc.el||a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"))return;var now=Date.now();if(now-kt>120)kbuf="";kt=now;if(e.key==="Enter"){if(kbuf.length>=8){e.preventDefault();var v=kbuf;kbuf="";setShut();svShut();process(v,false,"kb")}return}var d=dg(e.key||"");if(/^\d$/.test(d))kbuf+=d});
@@ -507,11 +509,10 @@ $("setb").addEventListener("click",function(e){if(e.target===this)setShut()});
   function end(e){if(y===null)return;y=null;if(d>110&&e.type==="touchend")setShut();else b.style.transform="";d=0}
   b.addEventListener("touchend",end);b.addEventListener("touchcancel",end)})();
 /* the focus goes to the scan box. Read-only for a moment: old phones bring their keyboard up for it otherwise */
-var scT=0;function scGo(){if(sc.inputMode==="none"){sc.readOnly=true;clearTimeout(scT);scT=setTimeout(function(){sc.readOnly=false},400)}sc.focus({preventScroll:true})}
-sc.addEventListener("keydown",function(){sc.readOnly=false});
+function scGo(){scRO();sc.focus({preventScroll:true})}
 /* the sticker's number typed by hand: on the app's own pad */
 $("kb").onmousedown=function(e){if(pc.el===sc)e.preventDefault()};
-$("kb").onclick=function(){if(cfg.calc!==false){if(pc.el===sc)pcShut();else{pc.sc=true;pcOpen(sc);pc.sc=false}return}sc.inputMode=sc.inputMode==="none"?"numeric":"none";sc.blur();sc.focus()};
+$("kb").onclick=function(){if(cfg.calc!==false){if(pc.el===sc)pcShut();else{pc.sc=true;pcOpen(sc);pc.sc=false}return}sc.inputMode=sc.inputMode==="none"?"numeric":"none";scRO();sc.blur();sc.focus()};
 
 function copy(t,m,cb){
   var done=function(){$("msg").textContent=m;if(cb)cb(true)};
