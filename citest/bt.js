@@ -16,7 +16,7 @@ const bc=(c,g)=>{let v='9'+String(c).padStart(6,'0')+String(g).padStart(5,'0'),s
   let good=0,lost=0,wrong=[],moved=0;for(let i=0;i<32;i++){const r=JSON.parse(await js('(function(){window.scrollTo(0,0);if($("last").querySelector("button"))$("last").innerHTML="<span>x</span>";var r=document.querySelector('+JSON.stringify(btn)+').getBoundingClientRect();return JSON.stringify([r.left+r.width/2,r.top+r.height/2])})()'));for(let k=0;k<2;k++){sh('input tap '+Math.round(+q[1]+r[0]*dpr)+' '+Math.round(+q[2]+r[1]*dpr));await sleep(150)}await sleep(wait);const n=await js('scans.length'),b=bc([75,356,3650,2010][i%4],20000+i*137);sh('input text '+b);sh('input keyevent 66');await sleep(900);const l=JSON.parse(await js('JSON.stringify([scans.length,scans.length?scans[scans.length-1].b:"",scrollY])'));if(l[2])moved++;if(l[0]===n)lost++;else if(l[1]===b&&l[0]===n+1)good++;else wrong.push(b+'>'+l[1])}
   console.log((lost||wrong.length?'FAIL ':'ok   ')+name+' wait '+wait+': right '+good+', lost '+lost+', wrong '+JSON.stringify(wrong)+', page moved '+moved+', focus '+await js('document.activeElement.id||document.activeElement.tagName')+', keyboard '+/mInputShown=true/.test(sh('dumpsys input_method')))};
  const S='#last';
- console.log(adb('install','old.apk').trim());for(const w of [350])await round('79 box'',null,S,w);
+ console.log(adb('install','old.apk').trim());for(const w of [350])await round('79 box',null,S,w);
  console.log(adb('install','-r','new.apk').trim());for(const w of [350,900,350,900])await round('new box',null,S,w);
  await round('new, order with many colours, return on','for(var i=0;i<9;i++)process("'+bc(75,30000)+'",false,"cam");$("rtb").onclick();1',S,350);
  ok(!crash(),'no crash',crash());process.exit(0);
