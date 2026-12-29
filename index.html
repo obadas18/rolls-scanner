@@ -481,7 +481,8 @@ $("last").addEventListener("click",function(e){if(e.target.id==="addd"&&pend){va
 
 /* hardware / Bluetooth scanner (types like a keyboard) */
 var sc=$("scan");
-sc.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();var v=sc.value;sc.value="";process(v,false,"kb")}});
+/* the digits of the Bluetooth scanner are added at the end by us, not at the caret of the phone: on Android 14 the caret could still be at the start, and a digit went in the wrong place */
+sc.addEventListener("keydown",function(e){var d=dg(e.key||"");if(/^\d$/.test(d)&&pc.el!==sc&&!e.ctrlKey&&!e.metaKey&&!e.isComposing){e.preventDefault();sc.value+=d;sc.dispatchEvent(new Event("input"));return}if(e.key==="Enter"){e.preventDefault();var v=sc.value;sc.value="";process(v,false,"kb")}});
 sc.addEventListener("input",function(){var v=dg(sc.value).replace(/\D/g,"");if(v.length>=13){sc.value="";process(v,false,"kb")}});
 var kbuf="",kt=0;
 document.addEventListener("keydown",function(e){var a=document.activeElement;if(pc.el||a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"))return;var now=Date.now();if(now-kt>120)kbuf="";kt=now;if(e.key==="Enter"){if(kbuf.length>=8){e.preventDefault();var v=kbuf;kbuf="";setShut();svShut();process(v,false,"kb")}return}var d=dg(e.key||"");if(/^\d$/.test(d))kbuf+=d});
