@@ -123,7 +123,7 @@ button.big{flex:1;font-size:20px;padding:16px 12px;border-radius:12px}
 #last{margin-top:10px;min-height:92px;padding:12px;border-radius:12px;background:var(--hl)}
 #last .rw{white-space:nowrap;font-size:.76em}#last .rw:empty{display:none}#last .big{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px;font-size:32px;font-weight:800;line-height:1.1;color:var(--ac)}#last .big.few{color:var(--lot)}#last .big.neg{color:var(--er)}
 #last .meta{display:flex;justify-content:space-between;margin-top:6px;color:var(--mut)}
-.kbrow{margin-top:10px}/* under «المزيد». The box of the Bluetooth scanner is only out of sight, so that it goes on taking the scans */#p_scan:not(.mo) .mo1{display:none}/* fixed, so that typing in it never moves the page */#p_scan:not(.kbv) .kbrow{position:fixed;top:45%;right:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;margin:0}#moreb{display:block;margin:10px auto 0;border:0;background:none;color:var(--mut)}
+.kbrow{margin-top:8px}/* the box of the Bluetooth scanner stays in sight: with it hidden (1 px, see-through) Android 16 typed the digits out of order, and a wrong code was recorded */#kb{min-width:52px;margin-inline-start:8px}/* under «المزيد» */#p_scan:not(.mo) #more{display:none}#moreb{display:block;margin:10px auto 0;border:0;background:none;color:var(--mut)}
 #scan{font-size:16px;direction:ltr;text-align:center;letter-spacing:1px;padding:9px}
 .bad{color:var(--er);font-weight:700}.warn{color:var(--wn);font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chip{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--bd);border-radius:999px;padding:2px 4px 2px 10px;direction:ltr}.chip button{padding:2px 8px;border:0;background:none;color:var(--mut)}
@@ -317,6 +317,7 @@ input.pcon,input.pcon:focus,#ws_new .wf4 input.pcon{outline:0;background:var(--h
 </details>
 <input type="file" id="fi" accept="image/*" capture="environment" hidden>
 <div id="last"><span class="hint">جاهز للمسح. أول توب بيظهر هنا.</span></div>
+<div class="row kbrow"><input id="scan" inputmode="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="سكانر بلوتوث / كيبورد" autofocus><button id="kb" title="لوحة المفاتيح">⌨</button></div>
 
 <div class="card wrap" id="ordc"><table><tbody id="sum"></tbody></table></div>
 <section class="stats" id="stats"><div id="sto"><b id="so"></b><span id="son"></span></div><div id="str"><b id="sr"></b><span id="srn"></span></div><div id="stc"><b id="tc">0</b><span>عدد التوبات</span></div><div><b id="tw">0.000</b><span id="twn">الوزن (كغ)</span></div></section>
@@ -326,16 +327,10 @@ input.pcon,input.pcon:focus,#ws_new .wf4 input.pcon{outline:0;background:var(--h
 
 <button type="button" id="moreb" aria-expanded="false">المزيد ⌄</button>
 <div id="more">
-  <div class="row kbrow">
-    <input id="scan" inputmode="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="سكانر بلوتوث / كيبورد" autofocus>
-  </div>
-  <div class="mo1">
-  <button id="kb" type="button" style="width:100%">⌨ اكتب رقم الملصق</button>
   <h2>كل المسحات (الأحدث أولاً) · اسحب السطر يمين أو شمال للحذف</h2>
   <div class="card wrap"><table><thead><tr><th>الكود</th><th>اللون</th><th>الوزن</th><th>التوب</th><th></th></tr></thead><tbody id="list"></tbody></table></div>
   <button id="odel" type="button" class="del" style="width:100%;margin-top:14px">🗑 حذف الطلبية</button>
   <button id="clr">مسح كل الطلبيات</button>
-  </div>
 </div>
 <div class="hint" id="msg"></div>
 </div>
@@ -913,7 +908,7 @@ $("sv_l").addEventListener("click",function(e){
   var sn=+b.getAttribute("data-sn"),o=sav.l.filter(function(x){return x.sn===sn})[0];if(!o)return;svShut();if(whPage!=="out")whGo("out");if(orders.cur===o.n)return;
   save();if(orders.cur>0)orders.back=orders.cur;if(orders.list.indexOf(o)<0)orders.list.push(o);orders.cur=o.n;showOrder();$("last").innerHTML='<span class="hint">فتحت '+ordNo(o)+'. إذا عدّلت عليها بينحفظ التعديل لحاله.</span>'});
 /* «المزيد»: what is needed once in a while */
-function moreUI(t){var p=$("p_scan"),o=cfg.simp===false||(t===undefined?p.classList.contains("mo")&&!$("moreb").hidden:t);p.classList.toggle("mo",o);p.classList.toggle("kbv",o&&cfg.calc===false);$("moreb").hidden=cfg.simp===false;$("moreb").textContent=o?"أقل ⌃":"المزيد ⌄";$("moreb").setAttribute("aria-expanded",o)}
+function moreUI(t){var p=$("p_scan"),o=cfg.simp===false||(t===undefined?p.classList.contains("mo")&&!$("moreb").hidden:t);p.classList.toggle("mo",o);$("moreb").hidden=cfg.simp===false;$("moreb").textContent=o?"أقل ⌃":"المزيد ⌄";$("moreb").setAttribute("aria-expanded",o)}
 $("moreb").onclick=function(){moreUI(!$("p_scan").classList.contains("mo"))};
 $("manb").onclick=function(){var m=$("manp");if(m.open)manShut();else{m.open=true;$("mc").focus()}};
 /* the مرتجع button of the order */
@@ -1585,7 +1580,7 @@ function pcShut(){pc.done=null;var el=pc.el,a=el&&document.activeElement===$("pc
 function pcBack(){if(cam.on||$("p_scan").hidden||!$("setb").hidden)return;scGo()}
 function pcSane(){if(pc.el&&(!pc.el.isConnected||pc.el.closest("[hidden]")))pcShut()}
 /* the row he is filling stays in sight: under the page's header, above the calculator. Again when the phone's keyboard has gone and the page is tall again */
-function pcSee(){if(!pc.el||pc.el===sc)return;var S=pc.el.closest("#setc");if(S){var q=pc.el.getBoundingClientRect(),z=window.innerHeight-$("pc").offsetHeight-14,u=S.getBoundingClientRect().top+34;S.scrollTop+=q.bottom>z?Math.min(q.bottom-z,q.top-u):q.top<u?q.top-u:0;return}var b=(pc.el.closest(".wfr,#manp")||pc.el).getBoundingClientRect(),e=pc.el.getBoundingClientRect(),h=document.querySelector(".top").getBoundingClientRect().bottom+30,y=window.innerHeight-$("pc").offsetHeight-12,d=Math.max(e.bottom,Math.min(b.bottom,e.bottom+60))-y;
+function pcSee(){if(!pc.el)return;var S=pc.el.closest("#setc");if(S){var q=pc.el.getBoundingClientRect(),z=window.innerHeight-$("pc").offsetHeight-14,u=S.getBoundingClientRect().top+34;S.scrollTop+=q.bottom>z?Math.min(q.bottom-z,q.top-u):q.top<u?q.top-u:0;return}var b=(pc.el.closest(".wfr,#manp")||pc.el).getBoundingClientRect(),e=pc.el.getBoundingClientRect(),h=document.querySelector(".top").getBoundingClientRect().bottom+30,y=window.innerHeight-$("pc").offsetHeight-12,d=Math.max(e.bottom,Math.min(b.bottom,e.bottom+60))-y;
   d=Math.max(Math.min(Math.max(d,0),e.top-h),e.bottom-y);if(d)window.scrollBy(0,d)}
 window.addEventListener("resize",function(){if(pc.el)pcSee()});
 function pcVal(){return pc.o.sp?dg(pc.o.get()):pc.o.txt?dg(pc.o.get()).trim():dg(pc.o.get()).replace(/[٫,]/g,".").replace(/\s/g,"")}
