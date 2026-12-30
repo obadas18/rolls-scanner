@@ -1,0 +1,2 @@
+Text reader: tesseract.js 7.0.0, tesseract.js-core and the "eng" 4.0.0_best_int trained data (Tesseract OCR), Apache License 2.0, http://www.apache.org/licenses/LICENSE-2.0
+Everything here runs on the phone itself: no picture leaves it.
