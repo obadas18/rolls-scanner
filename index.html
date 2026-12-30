@@ -192,7 +192,7 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
 #pc{--k:#eef2f8;--k2:#e2ecfa;--ks:rgba(15,27,45,.13);position:fixed;left:0;right:0;bottom:0;z-index:13;max-width:640px;margin:auto;background:var(--card);border-radius:26px 26px 0 0;padding:8px 14px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 40px rgba(8,16,32,.22);touch-action:manipulation;user-select:none;-webkit-user-select:none;animation:pcin .2s cubic-bezier(.2,.8,.2,1)}#pc[hidden]{display:none}#pc:focus{outline:0}@keyframes pcin{from{transform:translateY(45%);opacity:.4}}
 :root[data-theme="dark"] #pc{--k:#1e2a40;--k2:#1b3354;--ks:rgba(0,0,0,.38)}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #pc{--k:#1e2a40;--k2:#1b3354;--ks:rgba(0,0,0,.38)}}
 .pch{display:flex;align-items:center;padding:0 4px}.pch b{flex:1;font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pch b span{font-weight:400;color:var(--mut)}#pc_x{width:44px;min-height:40px;padding:0;border:0;background:none;color:var(--mut);display:grid;place-items:center;margin-left:-6px}
-.pcd{direction:ltr;text-align:right;padding:0 6px 12px}#pc_e{height:24px;line-height:24px;font-size:17px;color:var(--mut);white-space:nowrap;overflow:hidden;display:flex;justify-content:flex-end;font-variant-numeric:tabular-nums}#pc_e span{white-space:pre}#pc_e .pdn{font-size:15px;font-weight:700;color:var(--ok);overflow:hidden;text-overflow:ellipsis}#pc_e .pdn.neg{color:var(--er)}
+#pc_v{min-height:40px;padding:0 14px;border:0;background:none;color:var(--ac);font-size:15px;font-weight:800}#pc_v[hidden]{display:none}.pcd{direction:ltr;text-align:right;padding:0 6px 12px}#pc_e{height:24px;line-height:24px;font-size:17px;color:var(--mut);white-space:nowrap;overflow:hidden;display:flex;justify-content:flex-end;font-variant-numeric:tabular-nums}#pc_e span{white-space:pre}#pc_e .pdn{font-size:15px;font-weight:700;color:var(--ok);overflow:hidden;text-overflow:ellipsis}#pc_e .pdn.neg{color:var(--er)}
 .pcr{direction:rtl;display:flex;align-items:baseline}#pc_u{margin:0 8px}#pc_n.bad{color:var(--er);font-weight:700}#pc_n{flex:1;text-align:left;font-size:13px;color:var(--mut)}#pc_t{font-size:42px;line-height:1.1;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}#pc_t.z{color:var(--mut);opacity:.5}#pc_u{font-size:16px;font-weight:700;color:var(--mut)}
 .pck{direction:ltr;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:36px;grid-auto-rows:54px;grid-gap:9px;gap:9px}.pco{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-gap:9px;gap:9px}.pck button{border:0;border-radius:17px;min-height:0;padding:0;background:var(--k);color:var(--tx);font-size:25px;font-weight:700;line-height:1;display:grid;place-items:center;box-shadow:0 1px 0 var(--ks);transition:transform .07s,filter .07s;touch-action:manipulation}
 .pck button.dn,.pck .go:active{transform:scale(.95);filter:brightness(.92)}:root[data-theme="dark"] .pck button.dn{filter:brightness(1.3)}.pck .f{background:var(--k2);color:var(--ac)}.pck .pl{grid-row:span 2;font-size:34px}.pck .pco button{border-radius:13px;color:var(--mut)}.pck .go{background:var(--ac);color:var(--acx);font-size:18px;font-weight:800}.pck button:disabled{opacity:.35;cursor:default}
@@ -344,7 +344,7 @@ input.pcon,input.pcon:focus,#ws_new .wf4 input.pcon{outline:0;background:var(--h
 </div>
 <div class="hint" id="msg"></div>
 </div>
-<div id="pc" hidden tabindex="-1" role="group" aria-label="آلة حاسبة"><div class="pch"><b id="pc_h"></b><button type="button" id="pc_x" aria-label="سكّر الحاسبة"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button></div>
+<div id="pc" hidden tabindex="-1" role="group" aria-label="آلة حاسبة"><div class="pch"><b id="pc_h"></b><button type="button" id="pc_v" hidden>لصق</button><button type="button" id="pc_x" aria-label="سكّر الحاسبة"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button></div>
    <div class="pcd"><div id="pc_e"></div><div class="pcr"><span id="pc_t"></span><span id="pc_u"></span><span id="pc_n"></span></div></div>
    <div class="pck" id="pc_k"><div class="pco"><button type="button" data-p="/" aria-label="تقسيم"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M12 6v.01M12 18v.01"/></svg></button><button type="button" data-p="*" aria-label="ضرب"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><button type="button" data-p="-" aria-label="ناقص"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg></button></div><button type="button" data-p="7">7</button><button type="button" data-p="8">8</button><button type="button" data-p="9">9</button><button type="button" class="f" data-p="b" aria-label="امسح رقم"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.6 5.5H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H8.6L3 12z"/><path d="M11.6 9.7l4.6 4.6M16.2 9.7l-4.6 4.6"/></svg></button><button type="button" data-p="4">4</button><button type="button" data-p="5">5</button><button type="button" data-p="6">6</button><button type="button" class="f pl" data-p="+" aria-label="زائد"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-p="1">1</button><button type="button" data-p="2">2</button><button type="button" data-p="3">3</button><button type="button" data-p="c" style="font-size:17px;color:var(--er)">مسح</button><button type="button" data-p="0">0</button><button type="button" data-p=".">.</button><button type="button" class="f" id="pc_l"></button><button type="button" class="go" data-p="n" id="pc_go">التالي</button></div></div>
 <div id="setb" hidden><div id="sets" role="dialog" aria-label="الإعدادات">
@@ -371,6 +371,7 @@ input.pcon,input.pcon:focus,#ws_new .wf4 input.pcon{outline:0;background:var(--h
     <div class="row"><label class="chk"><input type="checkbox" id="s_autoc"> اللون يظهر لوحده من قايمة الأكواد</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_calc"> لوحة أرقام التطبيق والحاسبة بكل خانات الأرقام، بدل كيبورد الموبايل</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_drag"> ترتيب ألوان الإذن بكبسة طويلة وسحب</label></div>
+    <div class="row"><label class="chk"><input type="checkbox" id="s_paste"> زر «لصق» بالحاسبة، للرقم اللي نسخته</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_ph"> صورة الإذن فوق الوارد، وقراءة رقم الإذن والستيكر منها</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_run"> مجموع وزن اللون ورا بعض، جنب اسمه</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_manq"> خانة عدد التوبات بالإضافة اليدوية</label></div>
@@ -698,7 +699,7 @@ document.addEventListener("visibilitychange",function(){if(document.hidden){if(c
 $("vid").addEventListener("click",function(e){tapArm();if(!cam.track||cfg.tapf===false)return;var r=this.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;cam.track.applyConstraints({advanced:[{pointsOfInterest:[{x:x,y:y}],focusMode:cfg.focus==="tap"?"single-shot":"continuous"}]}).catch(function(){})});
 
 /* settings panel */
-function setUI(){$("czoom").value=cfg.zoom;$("s_res").value=cfg.res;$("s_box").value=cfg.box;$("s_focus").value=cfg.focus;$("s_conf").value=String(cfg.conf);$("s_dup").value=String(cfg.dup);$("s_mode").value=cfg.mode||"auto";$("s_gap").value=cfg.gap;gapTxt();$("s_fmt").value=cfg.fmt;$("s_eng").value=cfg.eng||"both";$("s_pfx").checked=cfg.pfx!==false;$("s_vote").checked=cfg.vote!==false;$("s_run").checked=cfg.run!==false;$("s_calc").checked=cfg.calc!==false;$("s_drag").checked=cfg.drag!==false;$("s_ph").checked=cfg.ph!==false;pcBoxes();$("s_manq").checked=cfg.manq!==false;$("mq").hidden=$("mqh").hidden=cfg.manq===false;$("s_autoc").checked=cfg.autoc!==false;$("s_line").checked=cfg.line!==false;$("s_tapf").checked=cfg.tapf!==false;$("s_aexp").checked=cfg.aexp!==false;$("s_sharp").checked=cfg.sharp!==false;$("s_tauto").checked=cfg.tauto!==false;$("s_snd").checked=!!cfg.snd;$("s_vib").checked=!!cfg.vib;$("s_fla").checked=cfg.fla!==false;$("s_simp").checked=cfg.simp!==false;$("s_sv").checked=cfg.sv!==false;moreUI();boxCss()}
+function setUI(){$("czoom").value=cfg.zoom;$("s_res").value=cfg.res;$("s_box").value=cfg.box;$("s_focus").value=cfg.focus;$("s_conf").value=String(cfg.conf);$("s_dup").value=String(cfg.dup);$("s_mode").value=cfg.mode||"auto";$("s_gap").value=cfg.gap;gapTxt();$("s_fmt").value=cfg.fmt;$("s_eng").value=cfg.eng||"both";$("s_pfx").checked=cfg.pfx!==false;$("s_vote").checked=cfg.vote!==false;$("s_run").checked=cfg.run!==false;$("s_calc").checked=cfg.calc!==false;$("s_drag").checked=cfg.drag!==false;$("s_ph").checked=cfg.ph!==false;$("s_paste").checked=cfg.paste!==false;pcBoxes();$("s_manq").checked=cfg.manq!==false;$("mq").hidden=$("mqh").hidden=cfg.manq===false;$("s_autoc").checked=cfg.autoc!==false;$("s_line").checked=cfg.line!==false;$("s_tapf").checked=cfg.tapf!==false;$("s_aexp").checked=cfg.aexp!==false;$("s_sharp").checked=cfg.sharp!==false;$("s_tauto").checked=cfg.tauto!==false;$("s_snd").checked=!!cfg.snd;$("s_vib").checked=!!cfg.vib;$("s_fla").checked=cfg.fla!==false;$("s_simp").checked=cfg.simp!==false;$("s_sv").checked=cfg.sv!==false;moreUI();boxCss()}
 $("setp").addEventListener("change",function(e){var id=e.target.id;
   if(id==="s_res"){cfg.res=e.target.value;cfgSave();camRestart()}
   else if(id==="s_box"){cfg.box=e.target.value;cfgSave();boxCss();if(cam.native)camRestart()}
@@ -716,6 +717,7 @@ $("setp").addEventListener("change",function(e){var id=e.target.id;
   else if(id==="s_sharp"){cfg.sharp=e.target.checked;cfgSave();if(cam.native)camRestart()}
   else if(id==="s_line"){cfg.line=e.target.checked;cfgSave();boxCss();if(cam.native)camRestart()}
   else if(id==="s_drag"){cfg.drag=e.target.checked;cfgSave()}
+  else if(id==="s_paste"){cfg.paste=e.target.checked;cfgSave()}
   else if(id==="s_ph"){cfg.ph=e.target.checked;cfgSave();if(!cfg.ph)phStop();if($("ws_new").firstChild)pfDraw();phShow()}
   else if(id==="s_calc"){cfg.calc=e.target.checked;cfgSave();setUI();if($("ws_new").firstChild)pfDraw()}
   else if(id==="s_run"){cfg.run=e.target.checked;cfgSave();render()}
@@ -1605,7 +1607,7 @@ document.addEventListener("mousedown",pcTap);document.addEventListener("click",p
 /* a keyboard left open by the box before goes */
 function pcKb(){try{if(NS){if(NS.kbHide)NS.kbHide()}else if(navigator.virtualKeyboard)navigator.virtualKeyboard.hide()}catch(e){}}
 /* leaving a box: a plus or a point left hanging goes */
-function pcLeave(){var el=pc.el,o=pc.o,v;if(!el)return;pc.el=pc.o=null;el.classList.remove("pcon");if(!el.isConnected||o.txt)return;v=o.get();if(PCE.test(v)){v=v.replace(PCE,"");o.set(v);el.value=pcShow(v,o.n)}if(o.chg){delete pc.x[el.id];el.dispatchEvent(new Event("change",{bubbles:true}))}}
+function pcLeave(){var el=pc.el,o=pc.o,v;pc.note="";if(!el)return;pc.el=pc.o=null;el.classList.remove("pcon");if(!el.isConnected||o.txt)return;v=o.get();if(PCE.test(v)){v=v.replace(PCE,"");o.set(v);el.value=pcShow(v,o.n)}if(o.chg){delete pc.x[el.id];el.dispatchEvent(new Event("change",{bubbles:true}))}}
 function pcShut(){pc.done=null;var el=pc.el,a=el&&document.activeElement===$("pc");pcLeave();$("pc").hidden=true;pcRoom("");phType(null);if(a){$("pc").blur();pcBack()}}
 /* a Bluetooth scanner types into the scan box: it gets its place back */
 function pcBack(){if(cam.on||$("p_scan").hidden||!$("setb").hidden)return;scGo()}
@@ -1620,11 +1622,11 @@ function pcDraw(){
   $("pc").classList.toggle("code",!!o.code);$("pc").classList.toggle("k3",!!(o.abc||o.sp));$("pc_l").textContent=o.sp?"مسافة":"أ ب ت";$("pc_l").setAttribute("data-p",o.sp?"s":"a");$("pc_l").setAttribute("aria-label",o.sp?"مسافة":"اكتب الاسم بكيبورد الموبايل");$("pc_h").innerHTML=(c?esc(c>0?colorOf(c)||"كود "+c:"لون "+-c)+" <span>· "+o.t+"</span>":o.t);
   $("pc_e").innerHTML=o.code&&!o.txt&&pc.done?'<span class="pdn '+pc.done.k+'" dir="rtl">'+esc(pc.done.t)+"</span>":"<span>"+(ops?esc(v.replace(/[-+*\/]/g,function(k){return " "+{"+":"+","-":"−","*":"×","/":"÷"}[k]+" "})):"")+"</span>";
   $("pc_t").textContent=o.code?v||"0":x===null?"0":isNaN(x)?"؟":x.toLocaleString("en-US",{maximumFractionDigits:3})+(!ops&&v.slice(-1)==="."?".":"");$("pc_t").className=(o.txt?!v:x===null||bad)?"z":pc.mk?"mk":"";
-  $("pc_u").textContent=o.code?"":o.n?"توب":"كغ";$("pc_n").className=bad?"bad":"";$("pc_n").textContent=bad?PCW[bad]:pc.ask===pc.el.id&&x===null?PCA[pc.ask]:l>1?"مجموع "+l+(l>10?" رقم":" أرقام"):"";
+  $("pc_u").textContent=o.code?"":o.n?"توب":"كغ";$("pc_n").className=bad||pc.note?"bad":"";$("pc_v").hidden=cfg.paste===false||!pcCan();$("pc_n").textContent=bad?PCW[bad]:pc.note?pc.note:pc.ask===pc.el.id&&x===null?PCA[pc.ask]:l>1?"مجموع "+l+(l>10?" رقم":" أرقام"):"";
   $("pc_k").querySelector('[data-p="."]').disabled=o.n;$("pc_go").textContent=o.gl?o.gl:o.next()?"التالي":o.add?"إضافة":"تمام";
 }
 function pcKey(k){
-  if(!pc.el)return;var o=pc.o,el=pc.el,v=pcVal(),t=v.split(o.sp?" ":PCO).pop(),nx,mk=pc.mk;pc.mk=false;
+  pc.note="";if(!pc.el)return;var o=pc.o,el=pc.el,v=pcVal(),t=v.split(o.sp?" ":PCO).pop(),nx,mk=pc.mk;pc.mk=false;
   if(o.code){if(k==="n"&&!v&&!o.txt){beep("e");pcAsk("mc");return}if(PCO.test(k)||k===".")return}
   if(k==="n"){if(!o.code&&pcBad()){beep("e");return}if(o.go){o.go();return}nx=o.next();if(nx)nx.focus();else if(o.add)$("ma").click();else pcShut();return}
   if(k==="b")v=v.slice(0,-1);else if(k==="c")v="";
@@ -1634,6 +1636,31 @@ function pcKey(k){
   else if(/^\d$/.test(k)){if(mk||o.abc&&/\D/.test(v))v=t="";/* a figure after a name starts over */if(t.replace(".","").length>(o.code?12:7))return;v=(t==="0"&&!o.txt?v.slice(0,-1):v)+k;if(o.code&&!o.txt&&/^9\d{12}$/.test(v)){el.value="";pcShut();process(v,false,"kb");return}/* a scanner typed a whole sticker here: it is a scan */}
   o.set(v);if(!o.txt)el.value=pcShow(v,o.n);if(pc.el===el)pcDraw();
 }
+/* a figure he copied somewhere else. What is around it goes (spaces, «كيلو», thousands commas, Arabic digits); anything that isn't one figure, or a sum with plus, changes nothing and says so. Returns null for that */
+function pcClean(t,o){
+  t=dg(String(t)).replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,"").replace(/\u00a0/g," ").trim();if(!t||t.length>200)return null;
+  if(o.sp)return /^\d{1,13}([\s,،;؛]+\d{1,13})*$/.test(t)?t.replace(/[\s,،;؛]+/g," "):null;
+  var u=t.replace(/(كيلو\s*غ?ج?رام|كيلو|كغم|كجم|كغ|كج|kgs?|أتواب|اتواب|توب|رقم|إذن|اذن|رسالة|كود|لون)\.?/gi," ").replace(/^[\s#:•]+|[\s:.]+$/g,"");
+  if(o.code){if(/^\d{1,13}$/.test(u))return o.t==="رقم الإذن"?u.replace(/^0+(?=\d)/,""):u;return o.abc&&/^[^\d\n\r\t]{2,40}$/.test(t)?t.replace(/\s+/g," "):null}
+  u=u.replace(/٫/g,".").replace(/[٬،]/g,",").replace(/\s*\+\s*/g,"+");
+  var p=u.split("+").map(function(x){
+    if(/^\d{1,3}([ ,]\d{3})+(\.\d+)?$/.test(x)){var k=x.replace(/[ ,]/g,"");if(+k>=1e5&&/^\d+,\d+$/.test(x))k=x.replace(",",".");return k}/* 612,340 kg is no roll of cloth: that comma is the point */
+    return /^\d+([.,]\d+)?$/.test(x)?x.replace(",","."):null});
+  if(p.some(function(x){return x===null||x.replace(".","").length>9||+x>=1e6}))return null;
+  u=p.map(function(x){return x.replace(/^0+(?=\d)/,"").replace(/(\.\d*?)0+$/,"$1").replace(/\.$/,"")}).join("+");
+  return o.n&&/\./.test(u)?null:u;
+}
+function pcPaste(t,el){
+  if(!pc.el||el&&pc.el!==el)return;var o=pc.o,x=pcClean(t,o),v=pcVal();el=pc.el;pc.mk=false;
+  if(x===null){pc.note=String(t).trim()?"المنسوخ مش رقم واحد، وما تغيّر شي":"ما في شي منسوخ";beep("e");pcDraw();return}
+  pc.note="";if(!o.txt&&!o.code&&/[-+*\/]$/.test(v))x=v+x;o.set(x);if(!pc.el||pc.el!==el)return;if(!o.txt)el.value=pcShow(x,o.n);pcDraw();
+}
+function pcCan(){return NS?!!NS.clip:!!(navigator.clipboard&&navigator.clipboard.readText)}
+function pcClip(){
+  var el=pc.el;if(!el)return;if(NS){pcPaste(NS.clip()||"",el);return}
+  navigator.clipboard.readText().then(function(t){pcPaste(t,el)},function(){if(pc.el!==el)return;pc.note="المتصفح مانع اللصق. اسمحله من القفل جنب الرابط";pcDraw()});
+}
+document.addEventListener("paste",function(e){if(!pc.el||e.target!==$("pc")&&$("pc")!==document.activeElement)return;e.preventDefault();pcPaste((e.clipboardData||{getData:function(){return ""}}).getData("text"),pc.el)});
 /* a Bluetooth scanner types a whole sticker faster than any hand: in a manual box it is a scan, and the box gets back what it had */
 var pcS={t:0,s:""};
 function pcScan(x){
@@ -1652,11 +1679,11 @@ document.addEventListener("focusout",function(){setTimeout(function(){if(pc.el&&
 (function(){var h=0,on=null,k=$("pc"),key=function(e){var b=e.target.closest("#pc_k button");return b&&b.id!=="pc_go"&&b.getAttribute("data-p")!=="a"&&!b.disabled?b:null};
   function up(){clearTimeout(h);if(on)on.classList.remove("dn");on=null}
   k.addEventListener("mousedown",function(e){e.preventDefault()});
-  k.addEventListener("touchstart",function(e){if(!e.target.closest("#pc_x,#pc_go,[data-p=a]")&&e.cancelable)e.preventDefault()},{passive:false});
+  k.addEventListener("touchstart",function(e){if(!e.target.closest("#pc_x,#pc_v,#pc_go,[data-p=a]")&&e.cancelable)e.preventDefault()},{passive:false});
   k.addEventListener("pointerdown",function(e){var b=key(e);up();if(!b||e.button>0)return;on=b;b.classList.add("dn");pcKey(b.getAttribute("data-p"));if(b.getAttribute("data-p")==="b")h=setTimeout(function(){pcKey("c")},550)});
   ["pointerup","pointercancel"].forEach(function(n){window.addEventListener(n,up)});
   k.addEventListener("contextmenu",function(e){e.preventDefault()});
-  k.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||b.disabled)return;if(b.id==="pc_x")pcShut();else if(b.getAttribute("data-p")==="a")pcAbc();else if(b.id==="pc_go"||!e.detail)pcKey(b.getAttribute("data-p"))})})();
+  k.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||b.disabled)return;if(b.id==="pc_x")pcShut();else if(b.id==="pc_v")pcClip();else if(b.getAttribute("data-p")==="a")pcAbc();else if(b.id==="pc_go"||!e.detail)pcKey(b.getAttribute("data-p"))})})();
 /* the permit's picture. It stays on this phone, in the browser's own store, until the permit is recorded. read/1/work.js reads what is printed on it; he goes over it and records it himself */
 var PH={url:"",w:0,h:0,s:1,x:0,y:0,k:"all",keep:{},job:null,hide:false,say:"",on:function(){return !!PH.url&&cfg.ph!==false&&!$("ph").hidden&&!PH.hide}};
 var phReader="read/1/work.js";
@@ -1672,7 +1699,7 @@ $("ph_f").addEventListener("cancel",function(){wp.pick=0});
 function phNew(f){
   var go=function(fill){phStop();phStore(function(c){return c.put("photo",new Response(f,{headers:{"Content-Type":f.type||"image/jpeg"}}))}).catch(function(){});phOpen(f,fill)};
   if(!pfDirty()){go(true);return}
-  whAsk("في إذن عم تكتبه وما تسجّل"+(pf.pn?" ("+pf.pn+")":""),"الصورة الجديدة لإذن جديد، ولا لنفس اللي عم تكتبه؟",[["لنفس الإذن، وما يتغيّر شي كتبته",function(){go(false)},"p"],["لإذن جديد، وانسى اللي كتبته",function(){pf=pfNew(pf);pfKeep();$("ws_new").innerHTML="";go(true)},"del"],["تراجع",null]]);
+  whAsk("في إذن عم تكتبه وما تسجّل"+(pf.pn&&!wsLocked()?" ("+pf.pn+")":""),"الصورة الجديدة لإذن جديد، ولا لنفس اللي عم تكتبه؟",[["لنفس الإذن، وما يتغيّر شي كتبته",function(){go(false)},"p"],["لإذن جديد، وانسى اللي كتبته",function(){pf=pfNew(pf);pfKeep();$("ws_new").innerHTML="";go(true)},"del"],["تراجع",null]]);
 }
 function phOpen(blob,fill){
   var im=new Image(),u=URL.createObjectURL(blob);
@@ -1744,7 +1771,7 @@ function phCount(n){var e=$("wf_c");if(e)e.textContent=pf.ph&&pf.ph.n&&pf.rows.e
 function phFoot(){return PH.on()?$("ph").getBoundingClientRect().bottom:document.querySelector(".top").getBoundingClientRect().bottom}
 function phShow(){
   var on=!!PH.url&&cfg.ph!==false&&!pf.edit&&whPage==="in"&&wsTab()==="new"&&!$("ws").hidden,H=PH.hide;$("ph").hidden=!on;if(!on){document.body.classList.remove("phty");return}
-  $("ph_v").hidden=$("ph_b").hidden=H;$("ph_h").hidden=!H;$("ph_s").textContent=PH.say;$("ph").style.position=H?"static":"";phSize();
+  $("ph_v").hidden=$("ph_b").hidden=H;$("ph_h").hidden=!H;$("ph_s").textContent=PH.say;$("ph").style.position=H?"static":"";phSize();if(PH.due&&!H)phView(PH.k);
 }
 function phSize(){var ty=document.body.classList.contains("phty"),v=$("ph_v"),t=$("ph");t.style.top=(ty?0:document.querySelector(".top").offsetHeight)+"px";
   var h=ty?Math.max(110,Math.min(window.innerHeight*.42,window.innerHeight-$("pc").offsetHeight-176)):Math.max(150,Math.min(window.innerHeight*.32,400));v.style.height=Math.round(h)+"px";phFit()}
@@ -1754,7 +1781,7 @@ function phType(el){
 }
 /* where to look: the stickers, or the part of the paper's table that holds what he types. He moved it himself: it comes back to where he left it */
 function phView(k,again){
-  if(!PH.url)return;var v=$("ph_v"),W=v.clientWidth,H=v.clientHeight,B=pf.ph&&pf.ph.b||[],b;PH.k=k;if(!W)return;
+  if(!PH.url)return;var v=$("ph_v"),W=v.clientWidth,H=v.clientHeight,B=pf.ph&&pf.ph.b||[],b;PH.k=k;PH.due=!W;if(!W)return;
   if(PH.keep[k]&&!again){PH.s=PH.keep[k][0];PH.x=PH.keep[k][1];PH.y=PH.keep[k][2];phFit();return}
   if(k==="st"&&B.length){var x0=1,y0=1,x1=0;B.forEach(function(q){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]+q[2])});b=[Math.max(0,x0-.03),Math.max(0,y0-.01),Math.min(1,x1+.03)]}
   else b=k==="tb"?[0,.15,.66]:k==="nm"?[.34,.15,1]:k==="no"?[.1,0,.7]:k==="st"?[0,.5,1]:[0,0,1];
