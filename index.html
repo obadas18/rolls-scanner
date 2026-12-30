@@ -183,7 +183,7 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
 /* the calculator: a sheet in the keyboard's place */
 /* the permit's picture, over the boxes while he types */
 #ph{position:sticky;top:0;z-index:4;margin:0 -12px 8px;background:var(--bg)}#ph[hidden],#ph_b[hidden],#ph_h[hidden],#ph_v[hidden]{display:none}
-#ph_v{position:relative;height:36vh;overflow:hidden;background:#26303f;touch-action:none;user-select:none;-webkit-user-select:none}#ph_i{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;-webkit-user-drag:none;pointer-events:none}
+#ph_v{position:relative;height:32vh;overflow:hidden;background:#26303f;touch-action:none;user-select:none;-webkit-user-select:none}#ph_i{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;-webkit-user-drag:none;pointer-events:none}
 .phb{display:flex;gap:8px;padding:8px 12px 0}.phb button{flex:1;font-size:15px;padding:8px 2px;min-height:42px}#ph_s{padding:8px 14px 2px;text-align:center;font-size:14px;font-weight:700;color:var(--mut);line-height:1.5}#ph_s:empty{display:none}
 #ph_h{display:flex;gap:8px;padding:0 12px}#ph_h button{flex:1}.phnew{width:100%;margin:0 0 10px;font-size:17px;padding:13px}
 /* with the figures open the picture and the row he fills share what is left of the screen */
@@ -1747,7 +1747,7 @@ function phShow(){
   $("ph_v").hidden=$("ph_b").hidden=H;$("ph_h").hidden=!H;$("ph_s").textContent=PH.say;$("ph").style.position=H?"static":"";phSize();
 }
 function phSize(){var ty=document.body.classList.contains("phty"),v=$("ph_v"),t=$("ph");t.style.top=(ty?0:document.querySelector(".top").offsetHeight)+"px";
-  var h=ty?Math.max(110,Math.min(window.innerHeight*.42,window.innerHeight-$("pc").offsetHeight-176)):Math.max(150,Math.min(window.innerHeight*.36,420));v.style.height=Math.round(h)+"px";phFit()}
+  var h=ty?Math.max(110,Math.min(window.innerHeight*.42,window.innerHeight-$("pc").offsetHeight-176)):Math.max(150,Math.min(window.innerHeight*.32,400));v.style.height=Math.round(h)+"px";phFit()}
 function phType(el){
   var on=!!el&&PH.on()&&!!el.closest("#ws_new"),was=document.body.classList.contains("phty");if(!on&&!was)return;document.body.classList.toggle("phty",on);phSize();
   if(!on)return;var k=el.getAttribute("data-k"),M=pf.ph&&pf.ph.many;phView(el.getAttribute("data-f")==="pn"?"no":k==="g"?"st":k==="n"?(M?"nm":"st"):k==="c"?"nm":"tb");
