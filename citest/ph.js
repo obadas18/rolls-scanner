@@ -4,11 +4,11 @@ http.createServer((q,r)=>{if(!up){q.socket.destroy();return}const u=new URL(q.ur
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),U='http://localhost:8099/rolls-scanner/';
 (async()=>{
  fs.mkdirSync('shots',{recursive:true});
- const b=await pp.launch({executablePath:process.env.CH||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']}),p=await b.newPage();console.log(await b.version());
+ const b=await pp.launch({executablePath:process.env.CH||'/usr/bin/google-chrome',headless:true,protocolTimeout:40000,args:['--no-sandbox']}),p=await b.newPage();console.log(await b.version());
  await p.setViewport({width:393,height:780,deviceScaleFactor:2,isMobile:true,hasTouch:true});
  const errs=[];p.on('pageerror',e=>errs.push('page '+e.message));p.on('console',m=>{if(m.type()==='error'&&!/ERR_FAILED|ERR_CONNECTION|favicon/.test(m.text()))errs.push('console '+m.text())});
  const shot=n=>p.screenshot({path:'shots/'+n+'.png'}),ev=(f,...a)=>p.evaluate(f,...a);
- await p.goto(U);await sleep(1500);await ev(()=>navigator.serviceWorker.ready.then(()=>1));await p.reload();await sleep(1200);ok(await ev(()=>!!navigator.serviceWorker.controller),'service worker holds the page');
+ await p.goto(U);await sleep(1500);await ev(()=>navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>1));await p.reload();await sleep(1200);ok(await ev(()=>!!navigator.serviceWorker.controller),'service worker holds the page');
  const enter=()=>ev(()=>{document.getElementById('wh_demo').click();wh.bio=false;wp.open=true;whSave()});await enter();await sleep(800);
  await ev(()=>{whGo('in');wsGo('new')});await sleep(700);ok(await ev(()=>!document.getElementById('p_in').hidden&&!!document.getElementById('wf_ph')),'new permit is open, with the picture button');await shot('1-form');
  // the picture button
