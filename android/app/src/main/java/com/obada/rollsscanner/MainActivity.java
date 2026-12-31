@@ -2,6 +2,9 @@ package com.obada.rollsscanner;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.hardware.camera2.CameraCharacteristics;
 import android.hardware.camera2.CameraManager;
@@ -87,6 +90,7 @@ import com.google.zxing.common.HybridBinarizer;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
@@ -243,6 +247,10 @@ public class MainActivity extends FragmentActivity {
 
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .addPathHandler("/shared/", path -> {
+                    byte[] b = shared;
+                    return b == null ? null : new WebResourceResponse(sharedType, null, new ByteArrayInputStream(b));
+                })
                 .build();
 
         WebSettings s = web.getSettings();
@@ -305,6 +313,60 @@ public class MainActivity extends FragmentActivity {
 
         if (state != null) web.restoreState(state);
         else web.loadUrl(HOME);
+        // an old share comes back with the app when it is opened from the recent apps: only a fresh one counts
+        Intent first = getIntent();
+        if (state == null && first != null && (first.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) takeShare(first);
+    }
+
+    /** A picture shared from another app (a permit from WhatsApp): kept in memory until the page fetches it from /shared/. */
+    private static final int SHARE_MAX = 25_000_000;
+    private volatile byte[] shared;
+    private volatile String sharedType = "image/jpeg";
+    /** 0 nothing, above 0 a picture waits for the page, -1 it could not be read. */
+    private volatile int shareState;
+    private int shareCount;
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        takeShare(i);
+    }
+
+    private void takeShare(Intent i) {
+        if (!Intent.ACTION_SEND.equals(i.getAction()) || i.getType() == null || !i.getType().startsWith("image/")) return;
+        setIntent(new Intent(Intent.ACTION_MAIN));
+        Uri u = null;
+        try {
+            u = i.getParcelableExtra(Intent.EXTRA_STREAM);
+        } catch (Exception ignored) {
+        }
+        final Uri from = u;
+        final int n = ++shareCount;
+        new Thread(() -> {
+            byte[] got = null;
+            String type = null;
+            // only another app's content: never a file path, which could point at this app's own files
+            if (from != null && "content".equals(from.getScheme())) {
+                try (InputStream in = getContentResolver().openInputStream(from)) {
+                    ByteArrayOutputStream out = new ByteArrayOutputStream();
+                    byte[] buf = new byte[65536];
+                    int k;
+                    while (in != null && (k = in.read(buf)) > 0 && out.size() <= SHARE_MAX) out.write(buf, 0, k);
+                    if (out.size() > 0 && out.size() <= SHARE_MAX) got = out.toByteArray();
+                    type = getContentResolver().getType(from);
+                } catch (Exception | OutOfMemoryError ignored) {
+                }
+            }
+            final byte[] b = got;
+            final String t = type != null && type.startsWith("image/") ? type : "image/jpeg";
+            runOnUiThread(() -> {
+                if (n != shareCount || isFinishing()) return;
+                shared = b;
+                sharedType = t;
+                shareState = b == null ? -1 : n;
+                web.evaluateJavascript("window.__nativePhoto&&__nativePhoto()", null);
+            });
+        }).start();
     }
 
     private boolean hasCamera() {
@@ -379,6 +441,43 @@ public class MainActivity extends FragmentActivity {
                 InputMethodManager m = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
                 if (m != null) m.hideSoftInputFromWindow(web.getWindowToken(), 0);
             });
+        }
+
+        /** What was copied in another app, for the calculator's «لصق» key. */
+        @JavascriptInterface
+        public String clip() {
+            try {
+                ClipboardManager m = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                ClipData c = m == null ? null : m.getPrimaryClip();
+                CharSequence t = c == null || c.getItemCount() == 0 ? null : c.getItemAt(0).getText();
+                return t == null ? "" : t.length() > 300 ? t.toString().substring(0, 300) : t.toString();
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
+        /** A shared picture that waits, once: its number for /shared/, 0 for none, -1 when it could not be read. */
+        @JavascriptInterface
+        public int photo() {
+            int n = shareState;
+            shareState = 0;
+            return n;
+        }
+
+        /** The page has the picture now. */
+        @JavascriptInterface
+        public void photoDone() {
+            if (shareState == 0) shared = null;
+        }
+
+        /** The app stands in the phone's share list only where permits are recorded, never on the workers' phones. */
+        @JavascriptInterface
+        public void share(boolean on) {
+            try {
+                getPackageManager().setComponentEnabledSetting(new ComponentName(MainActivity.this, "com.obada.rollsscanner.SharePhoto"),
+                        on ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+            } catch (Exception ignored) {
+            }
         }
 
         @JavascriptInterface

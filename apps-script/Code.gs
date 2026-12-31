@@ -33,7 +33,7 @@ const TABS = {
 const DCOL = { who: 'الاسم', st: 'الحالة', can: 'الوارد', see: 'الرصيد', ph: 'الموبايل', note: 'ملاحظة', first: 'أول مرة', last: 'آخر مرة', id: 'رمز الموبايل' };
 const HOW = { cam: 'كاميرا', kb: 'سكنر بلوتوث', photo: 'صورة', man: 'يدوي' };
 
-function doGet() { return out_({ ok: true, app: 'jotex-warehouse', v: 5, ready: PASSWORD.length >= MIN_PASS }); }
+function doGet() { return out_({ ok: true, app: 'jotex-warehouse', v: 6, ready: PASSWORD.length >= MIN_PASS }); }
 
 function doPost(e) {
   let body = null;
@@ -62,7 +62,7 @@ function doPost(e) {
   catch (err) { return out_({ ok: false, error: 'server', msg: String(err && err.message || err).slice(0, 200) }); }
 }
 
-function out_(o) { o.v = 5; return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function out_(o) { o.v = 6; return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 /* ================= الموبايلات =================
  * كل موبايل إلو سطر: موبايل جديد أو اسم تغيّر = "ناطر موافقة"، وما بياخد ولا رقم لحد ما تكتب "مسموح".
@@ -214,10 +214,11 @@ function devs_(ss, key, make) {
 function handle_(body, can, see) {
   const ops = Array.isArray(body.ops) ? body.ops.slice(0, 200) : [];
   const ss = SpreadsheetApp.getActive(), xl = can && body.prm ? xl_(body) : undefined;
+  const marked = can === 2 && markTake_(body.mk);
   let lock = null;
   try {
     let db = null;
-    if (!ops.length && ss.getSheetByName(README_TAB)) {           // قراءة بس: بدون قفل، إلا إذا في أسطر مكتوبة بالإيد لسا ما ترقّمت
+    if (!ops.length && !marked && ss.getSheetByName(README_TAB)) {           // قراءة بس: بدون قفل، إلا إذا في أسطر مكتوبة بالإيد لسا ما ترقّمت
       db = open_(ss);
       if (db.loose) db = null;
     }
@@ -231,7 +232,7 @@ function handle_(body, can, see) {
     if (lock) commit_(db);
     const bal = balances_(db);
     if (lock || ops.length) writeBalance_(ss, db, bal);
-    return { ok: true, now: Date.now(), bal: see ? bal : {}, done: res.done, bad: res.bad, warn: db.warn, can: can, see: see ? 1 : 0,
+    return { ok: true, now: Date.now(), bal: see ? bal : {}, mk: see ? marks_() : undefined, done: res.done, bad: res.bad, warn: db.warn, can: can, see: see ? 1 : 0,
       log: body.log && (see || (can && body.log.t === 'in')) ? log_(db, body.log, can) : null, prm: can && body.prm ? permits_(db, String(body.prm)) : null, xl: xl };
   } finally {
     if (lock) { SpreadsheetApp.flush(); lock.releaseLock(); }
@@ -500,6 +501,37 @@ function xl_(body) {
   } catch (err) { return null; }                                    // هالخانة زيادة: غلط فيها ما بيوقّف التسجيل
 }
 
+/* تم جرد (1) أو جرد غلط (0) لكل كود: صاحب الجرد بيختارها من سهم الرصيد، وكل الموبايلات اللي بتشوف الرصيد بتشوفها. ما بتلمس الرصيد ولا الحركات.
+ * بتنحفظ بعيد عن التبويبات، وبتبويب الرصيد بيبيّن "جرد غلط" بعمود الحالة. الأحدث بيغلب */
+function marks_() {
+  const cache = CacheService.getScriptCache(), was = cache.get('mk');
+  if (was) return JSON.parse(was);
+  const all = PropertiesService.getDocumentProperties().getProperties(), out = {};
+  Object.keys(all).forEach(function (k) {
+    if (k.indexOf('mk:') !== 0) return;
+    try { out[k.slice(3)] = JSON.parse(all[k]); } catch (err) {}
+  });
+  const v = JSON.stringify(out);
+  if (v.length < 30000) cache.put('mk', v, 21600);
+  return out;
+}
+
+function markTake_(mk) {
+  if (!mk || typeof mk !== 'object' || Array.isArray(mk)) return false;
+  const now = marks_(), put = {};
+  Object.keys(mk).slice(0, 300).forEach(function (c) {
+    const x = mk[c];
+    if (!/^[1-9]\d{0,5}$/.test(c) || !Array.isArray(x)) return;
+    const at = Math.min(Number(x[1]) || Date.now(), Date.now());
+    if (now[c] && now[c][1] >= at) return;
+    put['mk:' + c] = JSON.stringify([x[0] ? 1 : 0, at, text_(x[2]).slice(0, 40)]);
+  });
+  if (!Object.keys(put).length) return false;
+  PropertiesService.getDocumentProperties().setProperties(put);
+  CacheService.getScriptCache().remove('mk');
+  return true;
+}
+
 /* أذونات الوارد: سطر لكل لون. was = بصمة آخر نسخة عند الموبايل، وإذا ما تغيّر شي ما منبعت القائمة مرة تانية */
 function permits_(db, was) {
   const a = db.tabs['in'].at, g = function (v) { const n = num_(v); return n === null ? 0 : Math.round(n * 1000); };
@@ -530,6 +562,7 @@ function writeBalance_(ss, db, bal) {
   const head = ['الكود', 'اللون'];
   db.names.forEach(function (n) { head.push(n[1] + ' (توبات)', n[1] + ' (كغ)'); });
   head.push('المجموع (توبات)', 'المجموع (كغ)', 'الحالة');
+  const mk = marks_();
   const rows = codes.map(function (x) {
     const b = bal[x[0]] || {}, r = [x[0], safe_(x[1])];
     let n = 0, g = 0, k = 0;
@@ -538,7 +571,7 @@ function writeBalance_(ss, db, bal) {
       const x = has_(v);
       if (x) { r.push(x[0], x[1] / 1000); n += x[0]; g += x[1]; k++; } else r.push('ما انجرد', '');
     });
-    r.push(k ? n : '', k ? g / 1000 : '', !k ? 'ما انجرد' : (k < db.names.length ? 'انجرد جزء' : 'مجرود') + (n < 0 ? ' · ناقص، راجعه' : ''));
+    r.push(k ? n : '', k ? g / 1000 : '', (!k ? 'ما انجرد' : (k < db.names.length ? 'انجرد جزء' : 'مجرود') + (n < 0 ? ' · ناقص، راجعه' : '')) + (mk[x[0]] && !mk[x[0]][0] ? ' · جرد غلط' : ''));
     return r;
   });
   const all = [head].concat(rows);

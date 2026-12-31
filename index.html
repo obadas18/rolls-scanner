@@ -185,22 +185,27 @@ button.armed{background:var(--er)!important;color:#fff!important;border-color:va
 #ph{position:sticky;top:0;z-index:4;margin:0 -12px 8px;background:var(--bg)}#ph[hidden],#ph_b[hidden],#ph_h[hidden],#ph_v[hidden]{display:none}
 #ph_v{position:relative;height:32vh;overflow:hidden;background:#26303f;touch-action:none;user-select:none;-webkit-user-select:none}#ph_i{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;-webkit-user-drag:none;pointer-events:none}
 .phb{display:flex;gap:8px;padding:8px 12px 0}.phb button{flex:1;font-size:15px;padding:8px 2px;min-height:42px}#ph_s{padding:8px 14px 2px;text-align:center;font-size:14px;font-weight:700;color:var(--mut);line-height:1.5}#ph_s:empty{display:none}
-#ph_h{display:flex;gap:8px;padding:0 12px}#ph_h button{flex:1}.phnew{width:100%;margin:0 0 10px;font-size:17px;padding:13px}
+#ph_h{display:flex;gap:8px;padding:6px 12px 0;touch-action:none}#ph_h button{flex:1}.phnew{width:100%;margin:0 0 10px;font-size:17px;padding:13px}
 /* with the figures open the picture and the row he fills share what is left of the screen */
-.phty .top{position:static}.phty .phb,.phty #ph_s{display:none}.phty .pck{grid-auto-rows:47px;grid-gap:7px;gap:7px}.phty .pcd{padding-bottom:6px}
+.phty .top{position:static}.phty .phb,.phty #ph_s{display:none}.phty .pcd{padding-bottom:6px}
 #ws_new label.q>span::after{content:" راجعه";color:var(--wn)}.wfsp{margin-inline-start:auto;font-size:14px;min-height:38px;padding:6px 11px}.wfr.sub{border-top-style:dashed}
-#pc{--k:#eef2f8;--k2:#e2ecfa;--ks:rgba(15,27,45,.13);position:fixed;left:0;right:0;bottom:0;z-index:13;max-width:640px;margin:auto;background:var(--card);border-radius:26px 26px 0 0;padding:8px 14px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 40px rgba(8,16,32,.22);touch-action:manipulation;user-select:none;-webkit-user-select:none;animation:pcin .2s cubic-bezier(.2,.8,.2,1)}#pc[hidden]{display:none}#pc:focus{outline:0}@keyframes pcin{from{transform:translateY(45%);opacity:.4}}
+#pc{--k:#eef2f8;--k2:#e2ecfa;--ks:rgba(15,27,45,.13);position:fixed;left:0;right:0;bottom:0;z-index:13;max-width:640px;margin:auto;background:var(--card);border-radius:26px 26px 0 0;padding:0 14px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 40px rgba(8,16,32,.22);touch-action:manipulation;user-select:none;-webkit-user-select:none;animation:pcin .2s cubic-bezier(.2,.8,.2,1)}#pc[hidden]{display:none}#pc:focus{outline:0}@keyframes pcin{from{transform:translateY(45%);opacity:.4}}
 :root[data-theme="dark"] #pc{--k:#1e2a40;--k2:#1b3354;--ks:rgba(0,0,0,.38)}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #pc{--k:#1e2a40;--k2:#1b3354;--ks:rgba(0,0,0,.38)}}
 .pch{display:flex;align-items:center;padding:0 4px}.pch b{flex:1;font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pch b span{font-weight:400;color:var(--mut)}#pc_x{width:44px;min-height:40px;padding:0;border:0;background:none;color:var(--mut);display:grid;place-items:center;margin-left:-6px}
-#pc_v{min-height:40px;padding:0 14px;border:0;background:none;color:var(--ac);font-size:15px;font-weight:800}#pc_v[hidden]{display:none}.pcd{direction:ltr;text-align:right;padding:0 6px 12px}#pc_e{height:24px;line-height:24px;font-size:17px;color:var(--mut);white-space:nowrap;overflow:hidden;display:flex;justify-content:flex-end;font-variant-numeric:tabular-nums}#pc_e span{white-space:pre}#pc_e .pdn{font-size:15px;font-weight:700;color:var(--ok);overflow:hidden;text-overflow:ellipsis}#pc_e .pdn.neg{color:var(--er)}
+#pc_v{min-height:40px;padding:0 14px;border:0;background:none;color:var(--ac);font-size:15px;font-weight:800}#pc_v[hidden]{display:none}.pcd{direction:ltr;text-align:right;padding:0 6px 12px}#pc_e{height:32px;line-height:30px;font-size:18px;color:var(--mut);white-space:nowrap;overflow-x:auto;scrollbar-width:none;display:flex;justify-content:flex-end;font-variant-numeric:tabular-nums}#pc_e::-webkit-scrollbar{display:none}#pc_e>:first-child{margin-left:auto}#pc_e span{white-space:pre}#pc_e .pdn{font-size:15px;font-weight:700;color:var(--ok);overflow:hidden;text-overflow:ellipsis}#pc_e .pdn.neg{color:var(--er)}
 .pcr{direction:rtl;display:flex;align-items:baseline}#pc_u{margin:0 8px}#pc_n.bad{color:var(--er);font-weight:700}#pc_n{flex:1;text-align:left;font-size:13px;color:var(--mut)}#pc_t{font-size:42px;line-height:1.1;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}#pc_t.z{color:var(--mut);opacity:.5}#pc_u{font-size:16px;font-weight:700;color:var(--mut)}
-.pck{direction:ltr;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:36px;grid-auto-rows:54px;grid-gap:9px;gap:9px}.pco{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-gap:9px;gap:9px}.pck button{border:0;border-radius:17px;min-height:0;padding:0;background:var(--k);color:var(--tx);font-size:25px;font-weight:700;line-height:1;display:grid;place-items:center;box-shadow:0 1px 0 var(--ks);transition:transform .07s,filter .07s;touch-action:manipulation}
-.pck button.dn,.pck .go:active{transform:scale(.95);filter:brightness(.92)}:root[data-theme="dark"] .pck button.dn{filter:brightness(1.3)}.pck .f{background:var(--k2);color:var(--ac)}.pck .pl{grid-row:span 2;font-size:34px}.pck .pco button{border-radius:13px;color:var(--mut)}.pck .go{background:var(--ac);color:var(--acx);font-size:18px;font-weight:800}.pck button:disabled{opacity:.35;cursor:default}
-/* the code: figures only, and التالي where the plus is */
-.code .pco,.code .pck .pl,.code .pck [data-p="."]{display:none}.code .pck{grid-template-rows:none}.code .pck .go{grid-column:4;grid-row:2/span 3;font-size:20px}.code .pck [data-p="0"]{grid-column:span 2}
-/* one more key beside the zero where figures are not all: the letters for a colour's name, or a space between codes */
-#pc_l{display:none}.code.k3 #pc_l{display:grid;font-size:17px}.code.k3 .pck [data-p="0"]{grid-column:auto}#pc_t.mk{background:var(--hl);border-radius:10px;padding:0 8px;margin:0 -8px}
-input.pcon,input.pcon:focus,#ws_new .wf4 input.pcon{outline:0;background:var(--hl);box-shadow:inset 0 -3px 0 var(--ac)}@media(max-height:660px){.pck{grid-template-rows:30px;grid-auto-rows:44px;gap:6px}#pc_t{font-size:34px}}@media(max-height:560px){.pck{grid-template-rows:27px;grid-auto-rows:37px;gap:5px}.pcd{padding-bottom:7px}}
+.pck{direction:ltr;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:var(--kh,50px);grid-gap:8px;gap:8px}.pck button{border:0;border-radius:18px;min-height:0;padding:0;background:var(--k);color:var(--tx);font-size:min(30px,calc(var(--kh,50px)*.5));font-weight:700;line-height:1;display:grid;place-items:center;transition:transform .09s,filter .09s;touch-action:manipulation}
+.pck button.dn,.pck .go:active{transform:scale(.94);filter:brightness(.92)}:root[data-theme="dark"] .pck button.dn{filter:brightness(1.3)}.pck .f,.pck .o{background:var(--k2);color:var(--ac)}.pck .pl{grid-row:span 2;font-size:34px}.pck .cl{font-size:17px;font-weight:800;color:var(--er)}.pck .go{grid-column:span 2;background:var(--ac);color:var(--acx);font-size:18px;font-weight:800}.pck button:disabled{opacity:.35;cursor:default}
+/* the code: figures only, and التالي down the side */
+.code .pck .o,.code .pck .pl,.code .pck [data-p="."]{display:none}.code .pck .cl{grid-column:span 2}.code .pck .bs{grid-column:span 2}.code .pck .go{grid-column:4;grid-row:2/span 4;font-size:20px}.code .pck [data-p="0"]{grid-column:span 3}
+/* one more key on top where figures are not all: the letters for a colour's name, or a space between codes */
+#pc_l{display:none}.code.k3 #pc_l{display:grid;font-size:17px}.code.k3 .pck .cl{grid-column:auto}#pc_t.mk{background:var(--hl);border-radius:10px;padding:0 8px;margin:0 -8px}
+input.pcon,input.pcon:focus,#ws_new .wf4 input.pcon{outline:0;background:var(--hl);box-shadow:inset 0 -3px 0 var(--ac)}@media(max-height:660px){.pck{grid-gap:6px;gap:6px}#pc_t{font-size:34px}}@media(max-height:560px){.pck{grid-gap:5px;gap:5px}.pcd{padding-bottom:7px}}
+/* the handle: the pad and the permit's picture are pulled by it */
+.grab{display:block;width:100%;height:16px;position:relative;touch-action:none;cursor:ns-resize}.grab::after{content:"";position:absolute;left:50%;top:5px;width:46px;height:5px;margin-left:-23px;border-radius:5px;background:var(--mut);opacity:.45}.nodrag .grab::after{display:none}
+#pc_g{touch-action:none}#pc.mv{animation:none}#pc.bk{transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+/* the sum, each figure in it a place to press */
+#pc_e button{border:0;min-height:0;background:var(--hl);color:var(--tx);border-radius:9px;padding:0 10px;font-size:19px;font-weight:800;line-height:30px;font-variant-numeric:tabular-nums}#pc_e button.on{background:var(--ac);color:var(--acx)}#pc_e u{text-decoration:none;padding:0 5px;line-height:30px}
 /* warehouse (only visible when its switch is on) */
 .whnav{flex-basis:100%;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.whnav[hidden],.whs[hidden],.whpg[hidden]{display:none}
 .whnav button{padding:8px 4px;font-size:14px;min-height:42px}
@@ -218,6 +223,10 @@ input.pcon,input.pcon:focus,#ws_new .wf4 input.pcon{outline:0;background:var(--h
 .whsum{border-color:var(--ac)}.whsum .tot{font-size:23px;font-weight:800;color:var(--ac);margin-top:2px;line-height:1.35}
 .whsum .g span{border-inline-start:4px solid #7c3aed}.whsum .g span.s2{border-color:var(--ac)}.whsum .n{font-size:13px;color:var(--mut);margin-top:8px;line-height:1.6}
 .whc .neg,.whc .neg b,.whc .neg i,.whc i.neg{color:var(--er)!important}.whc.low .h i{color:var(--lot)}/* balance page: محل on the right, مخزن on the left */#p_bal .whc .g>span:last-child,#whmb .whc .g>span:last-child{order:-1}
+.mkr{position:relative;margin-bottom:8px}.mkr>.whc{margin:0}.mkr>.whc .h{padding-inline-end:38px}.mka{position:absolute;top:4px;left:4px;width:42px;min-height:40px;padding:0;border:0;background:none;color:var(--mut);display:grid;place-items:center}.mka svg{transition:transform .18s}.mka.on svg{transform:rotate(180deg)}
+.mkm{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 0 4px}.mkm button{font-size:16px;font-weight:800;min-height:46px;border:0;background:var(--hl)}.mkm button.on{background:var(--ac);color:var(--acx)}.mkm button.y{color:var(--mkt)}.mkm button.y.on{background:var(--mky);color:#3a2c00}.mkm small{grid-column:1/-1;color:var(--mut);text-align:center}
+:root{--mky:#ffd43b;--mkb:#fff3bf;--mkt:#8a6500}:root[data-theme="dark"]{--mkb:#4a3b06;--mkt:#ffd43b}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mkb:#4a3b06;--mkt:#ffd43b}}
+.whc.bad{background:var(--mkb);border-color:transparent;border-style:solid}.whc.bad .h{color:var(--tx)}.mkb{font-size:14px;font-weight:800;color:var(--mkt);margin-top:2px}
 .whc.bare{border:0;padding:0;margin:0;background:none}.whc.bare .h{font-size:20px}
 .whf{display:flex;gap:6px;overflow-x:auto;margin:8px 0}.whf button{flex:none;border-radius:999px;font-size:14px;min-height:40px;padding:6px 12px}
 .whin{display:grid;gap:10px}.whin .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.whin label{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:700}.whin input{font-size:20px;font-weight:700}
@@ -270,7 +279,7 @@ input.pcon,input.pcon:focus,#ws_new .wf4 input.pcon{outline:0;background:var(--h
   <div class="card wlock" id="wl" hidden></div>
   <div id="ws" hidden>
   <nav class="wsub" id="wsub"><button type="button" data-s="new">إذن جديد</button><button type="button" data-s="list">الاستلامات</button><button type="button" data-s="dash">اللوحة</button><button type="button" data-s="col">رصيد لون</button></nav>
-  <div id="ph" hidden><div id="ph_v"><img id="ph_i" alt="صورة الإذن"></div><div class="phb" id="ph_b"><button type="button" data-v="st">ستيكر</button><button type="button" data-v="tb">جدول</button><button type="button" data-v="all">كاملة</button><button type="button" data-v="hide">خبّيها</button></div><div id="ph_h" hidden><button type="button" data-v="show">📷 ورجّي الصورة</button><button type="button" data-v="other">غيّرها</button><button type="button" data-v="del">احذفها</button></div><div id="ph_s" role="status"></div></div>
+  <div id="ph" hidden><div id="ph_v"><img id="ph_i" alt="صورة الإذن"></div><div class="phb" id="ph_b"><button type="button" data-v="st">ستيكر</button><button type="button" data-v="tb">جدول</button><button type="button" data-v="all">كاملة</button><button type="button" data-v="hide">خبّيها</button></div><div id="ph_h" hidden><button type="button" data-v="show">📷 ورجّي الصورة</button><button type="button" data-v="other">غيّرها</button><button type="button" data-v="del">احذفها</button></div><div id="ph_s" role="status"></div><i class="grab" id="ph_g" aria-hidden="true"></i></div>
   <input type="file" id="ph_f" accept="image/*" hidden>
   <div id="ws_new" hidden></div>
   <div id="ws_list" hidden>
@@ -344,9 +353,9 @@ input.pcon,input.pcon:focus,#ws_new .wf4 input.pcon{outline:0;background:var(--h
 </div>
 <div class="hint" id="msg"></div>
 </div>
-<div id="pc" hidden tabindex="-1" role="group" aria-label="آلة حاسبة"><div class="pch"><b id="pc_h"></b><button type="button" id="pc_v" hidden>لصق</button><button type="button" id="pc_x" aria-label="سكّر الحاسبة"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button></div>
-   <div class="pcd"><div id="pc_e"></div><div class="pcr"><span id="pc_t"></span><span id="pc_u"></span><span id="pc_n"></span></div></div>
-   <div class="pck" id="pc_k"><div class="pco"><button type="button" data-p="/" aria-label="تقسيم"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M12 6v.01M12 18v.01"/></svg></button><button type="button" data-p="*" aria-label="ضرب"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><button type="button" data-p="-" aria-label="ناقص"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg></button></div><button type="button" data-p="7">7</button><button type="button" data-p="8">8</button><button type="button" data-p="9">9</button><button type="button" class="f" data-p="b" aria-label="امسح رقم"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.6 5.5H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H8.6L3 12z"/><path d="M11.6 9.7l4.6 4.6M16.2 9.7l-4.6 4.6"/></svg></button><button type="button" data-p="4">4</button><button type="button" data-p="5">5</button><button type="button" data-p="6">6</button><button type="button" class="f pl" data-p="+" aria-label="زائد"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-p="1">1</button><button type="button" data-p="2">2</button><button type="button" data-p="3">3</button><button type="button" data-p="c" style="font-size:17px;color:var(--er)">مسح</button><button type="button" data-p="0">0</button><button type="button" data-p=".">.</button><button type="button" class="f" id="pc_l"></button><button type="button" class="go" data-p="n" id="pc_go">التالي</button></div></div>
+<div id="pc" hidden tabindex="-1" role="group" aria-label="آلة حاسبة"><div id="pc_g"><i class="grab" id="pc_i" aria-hidden="true"></i><div class="pch"><b id="pc_h"></b><button type="button" id="pc_v" hidden>لصق</button><button type="button" id="pc_x" aria-label="سكّر الحاسبة"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button></div>
+   <div class="pcd"><div id="pc_e"></div><div class="pcr"><span id="pc_t"></span><span id="pc_u"></span><span id="pc_n"></span></div></div></div>
+   <div class="pck" id="pc_k"><button type="button" class="cl" data-p="c">مسح</button><button type="button" class="f" id="pc_l"></button><button type="button" class="o" data-p="/" aria-label="تقسيم"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M12 6v.01M12 18v.01"/></svg></button><button type="button" class="o" data-p="*" aria-label="ضرب"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><button type="button" class="f bs" data-p="b" aria-label="امسح رقم"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.6 5.5H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H8.6L3 12z"/><path d="M11.6 9.7l4.6 4.6M16.2 9.7l-4.6 4.6"/></svg></button><button type="button" data-p="7">7</button><button type="button" data-p="8">8</button><button type="button" data-p="9">9</button><button type="button" class="o mi" data-p="-" aria-label="ناقص"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button type="button" data-p="4">4</button><button type="button" data-p="5">5</button><button type="button" data-p="6">6</button><button type="button" class="f pl" data-p="+" aria-label="زائد"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-p="1">1</button><button type="button" data-p="2">2</button><button type="button" data-p="3">3</button><button type="button" data-p="0">0</button><button type="button" data-p=".">.</button><button type="button" class="go" data-p="n" id="pc_go">التالي</button></div></div>
 <div id="setb" hidden><div id="sets" role="dialog" aria-label="الإعدادات">
 <div class="seth"><div><b>الإعدادات</b><button type="button" id="setx" title="إغلاق" aria-label="إغلاق">✕</button></div></div>
 <div id="setc">
@@ -371,6 +380,9 @@ input.pcon,input.pcon:focus,#ws_new .wf4 input.pcon{outline:0;background:var(--h
     <div class="row"><label class="chk"><input type="checkbox" id="s_autoc"> اللون يظهر لوحده من قايمة الأكواد</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_calc"> لوحة أرقام التطبيق والحاسبة بكل خانات الأرقام، بدل كيبورد الموبايل</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_drag"> ترتيب ألوان الإذن بكبسة طويلة وسحب</label></div>
+    <div class="row"><label class="chk"><input type="checkbox" id="s_mark"> سهم الجرد بالرصيد: تم جرد، أو جرد غلط بالأصفر</label></div>
+    <div class="row"><label class="chk"><input type="checkbox" id="s_fresh"> لما ترجع لخانة مكتوبة، أول رقم بيمسح القديم</label></div>
+    <div class="row"><label class="chk"><input type="checkbox" id="s_drg"> سحب الحاسبة وصورة الإذن: تطويل وتقصير وإخفاء</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_paste"> زر «لصق» بالحاسبة، للرقم اللي نسخته</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_ph"> صورة الإذن فوق الوارد، وقراءة رقم الإذن والستيكر منها</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_run"> مجموع وزن اللون ورا بعض، جنب اسمه</label></div>
@@ -699,7 +711,7 @@ document.addEventListener("visibilitychange",function(){if(document.hidden){if(c
 $("vid").addEventListener("click",function(e){tapArm();if(!cam.track||cfg.tapf===false)return;var r=this.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;cam.track.applyConstraints({advanced:[{pointsOfInterest:[{x:x,y:y}],focusMode:cfg.focus==="tap"?"single-shot":"continuous"}]}).catch(function(){})});
 
 /* settings panel */
-function setUI(){$("czoom").value=cfg.zoom;$("s_res").value=cfg.res;$("s_box").value=cfg.box;$("s_focus").value=cfg.focus;$("s_conf").value=String(cfg.conf);$("s_dup").value=String(cfg.dup);$("s_mode").value=cfg.mode||"auto";$("s_gap").value=cfg.gap;gapTxt();$("s_fmt").value=cfg.fmt;$("s_eng").value=cfg.eng||"both";$("s_pfx").checked=cfg.pfx!==false;$("s_vote").checked=cfg.vote!==false;$("s_run").checked=cfg.run!==false;$("s_calc").checked=cfg.calc!==false;$("s_drag").checked=cfg.drag!==false;$("s_ph").checked=cfg.ph!==false;$("s_paste").checked=cfg.paste!==false;pcBoxes();$("s_manq").checked=cfg.manq!==false;$("mq").hidden=$("mqh").hidden=cfg.manq===false;$("s_autoc").checked=cfg.autoc!==false;$("s_line").checked=cfg.line!==false;$("s_tapf").checked=cfg.tapf!==false;$("s_aexp").checked=cfg.aexp!==false;$("s_sharp").checked=cfg.sharp!==false;$("s_tauto").checked=cfg.tauto!==false;$("s_snd").checked=!!cfg.snd;$("s_vib").checked=!!cfg.vib;$("s_fla").checked=cfg.fla!==false;$("s_simp").checked=cfg.simp!==false;$("s_sv").checked=cfg.sv!==false;moreUI();boxCss()}
+function setUI(){$("czoom").value=cfg.zoom;$("s_res").value=cfg.res;$("s_box").value=cfg.box;$("s_focus").value=cfg.focus;$("s_conf").value=String(cfg.conf);$("s_dup").value=String(cfg.dup);$("s_mode").value=cfg.mode||"auto";$("s_gap").value=cfg.gap;gapTxt();$("s_fmt").value=cfg.fmt;$("s_eng").value=cfg.eng||"both";$("s_pfx").checked=cfg.pfx!==false;$("s_vote").checked=cfg.vote!==false;$("s_run").checked=cfg.run!==false;$("s_calc").checked=cfg.calc!==false;$("s_drag").checked=cfg.drag!==false;$("s_ph").checked=cfg.ph!==false;$("s_paste").checked=cfg.paste!==false;$("s_fresh").checked=cfg.fresh!==false;$("s_mark").checked=cfg.mark!==false;$("s_drg").checked=cfg.drg!==false;pcBoxes();$("s_manq").checked=cfg.manq!==false;$("mq").hidden=$("mqh").hidden=cfg.manq===false;$("s_autoc").checked=cfg.autoc!==false;$("s_line").checked=cfg.line!==false;$("s_tapf").checked=cfg.tapf!==false;$("s_aexp").checked=cfg.aexp!==false;$("s_sharp").checked=cfg.sharp!==false;$("s_tauto").checked=cfg.tauto!==false;$("s_snd").checked=!!cfg.snd;$("s_vib").checked=!!cfg.vib;$("s_fla").checked=cfg.fla!==false;$("s_simp").checked=cfg.simp!==false;$("s_sv").checked=cfg.sv!==false;moreUI();boxCss()}
 $("setp").addEventListener("change",function(e){var id=e.target.id;
   if(id==="s_res"){cfg.res=e.target.value;cfgSave();camRestart()}
   else if(id==="s_box"){cfg.box=e.target.value;cfgSave();boxCss();if(cam.native)camRestart()}
@@ -717,8 +729,11 @@ $("setp").addEventListener("change",function(e){var id=e.target.id;
   else if(id==="s_sharp"){cfg.sharp=e.target.checked;cfgSave();if(cam.native)camRestart()}
   else if(id==="s_line"){cfg.line=e.target.checked;cfgSave();boxCss();if(cam.native)camRestart()}
   else if(id==="s_drag"){cfg.drag=e.target.checked;cfgSave()}
+  else if(id==="s_mark"){cfg.mark=e.target.checked;cfgSave();whDraw()}
+  else if(id==="s_fresh"){cfg.fresh=e.target.checked;cfgSave()}
+  else if(id==="s_drg"){cfg.drg=e.target.checked;cfgSave();pcFit();phShow()}
   else if(id==="s_paste"){cfg.paste=e.target.checked;cfgSave()}
-  else if(id==="s_ph"){cfg.ph=e.target.checked;cfgSave();if(!cfg.ph)phStop();if($("ws_new").firstChild)pfDraw();phShow()}
+  else if(id==="s_ph"){cfg.ph=e.target.checked;cfgSave();if(!cfg.ph)phStop();if($("ws_new").firstChild)pfDraw();phShow();phShare()}
   else if(id==="s_calc"){cfg.calc=e.target.checked;cfgSave();setUI();if($("ws_new").firstChild)pfDraw()}
   else if(id==="s_run"){cfg.run=e.target.checked;cfgSave();render()}
   else if(id==="s_manq"){cfg.manq=e.target.checked;cfgSave();setUI()}
@@ -1015,10 +1030,11 @@ var WH_URL="https://script.google.com/macros/s/AKfycbzT_R6b6lxueJKPTNvv4zkWI0B42
 var WH_KEY="rolls_wh",WH_BAL="rolls_wh_bal",WH_DEMO="rolls_wh_demo";
 var wh=(function(){var d={},b={},o;try{d=JSON.parse(localStorage.getItem(WH_KEY)||"{}")||{};b=JSON.parse(localStorage.getItem(WH_BAL)||"{}")||{}}catch(e){}
   var f=d.f||{};o={on:!!d.on,url:d.url||"",pin:d.pin||"",who:d.who||"",w:+d.w||0,dev:d.dev||whRnd(5),key:d.key||whRnd(24),ask:d.ask||null,can:typeof d.can==="number"?d.can:null,bio:d.bio!==false,see:typeof d.see==="number"?d.see:null,gone:d.gone?1:0,bad:d.bad||[],names:[[1,"مخزن"],[2,"محل"]],mv:d.mv,f:{out:f.out!==false,ret:f.ret!==false,in:f.in!==false,bal:f.bal!==false,xl:f.xl!==false},low:{on:!d.low||d.low.on!==false,kg:d.low&&+d.low.kg>0&&(d.low.v===2||[200,100].indexOf(+d.low.kg)<0)?+d.low.kg:70,v:2}};
+  o.mk=d.mk||{};o.mq=d.mq||{};
   o.bal=b.bal||{};if(o.w!==2)o.w=1;o.t=+b.t||0;return o})();
 var whPage="out",whs={busy:false,again:false,timer:0,fail:0,err:"",want:null,log:[],one:null,seq:0,filt:"all",c:0};
 function whRnd(n){var a=new Uint8Array(n),s="";try{crypto.getRandomValues(a)}catch(e){for(var i=0;i<n;i++)a[i]=Math.random()*256}for(var j=0;j<n;j++)s+=(a[j]%36).toString(36);return s}
-function whSave(){try{localStorage.setItem(WH_KEY,JSON.stringify({on:wh.on,url:wh.url,pin:wh.pin,who:wh.who,w:wh.w,dev:wh.dev,key:wh.key,ask:wh.ask,can:wh.can,see:wh.see,gone:wh.gone,bio:wh.bio,bad:wh.bad,mv:wh.mv,f:wh.f,low:wh.low}));localStorage.setItem(WH_BAL,JSON.stringify({bal:wh.bal,t:wh.t}))}catch(e){}}
+function whSave(){try{localStorage.setItem(WH_KEY,JSON.stringify({on:wh.on,url:wh.url,pin:wh.pin,who:wh.who,w:wh.w,dev:wh.dev,key:wh.key,ask:wh.ask,can:wh.can,see:wh.see,gone:wh.gone,bio:wh.bio,bad:wh.bad,mv:wh.mv,f:wh.f,low:wh.low,mk:wh.mk,mq:wh.mq}));localStorage.setItem(WH_BAL,JSON.stringify({bal:wh.bal,t:wh.t}))}catch(e){}}
 function whUrl(){return wh.url==="demo"?"demo":wh.url||WH_URL}
 function whName(w){for(var i=0;i<wh.names.length;i++)if(wh.names[i][0]===+w)return wh.names[i][1];return "مخزن"}
 var WHL={1:"📦 مخزن",2:"🏪 محل"};/* the same words the order has always kept in its place (loc) */
@@ -1067,7 +1083,7 @@ function whPost(body,to){
 /* the model, so that he can tell two phones apart in his list */
 var whPh=(function(){var u=navigator.userAgent||"",m=/iPhone|iPad/.exec(u)||/Android [^;)]*; ([^;)]+?)(?: Build|\)|;)/.exec(u)||/Windows|Macintosh|Linux/.exec(u);m=m?m[1]||m[0]:"";return m==="K"?"Android":m})();
 try{navigator.userAgentData.getHighEntropyValues(["model"]).then(function(x){if(x.model)whPh=x.model},function(){})}catch(e){}
-function whBody(ops){return {pin:wh.pin,who:wh.who,dev:wh.dev,key:wh.key,ph:whPh,now:Date.now(),ops:ops,log:whs.want,prm:whPage==="in"&&wsCan()&&!wsLocked()?wp.sig:undefined}}
+function whBody(ops){whs.mks=JSON.stringify(wh.mq);return {mk:whs.mks==="{}"||wsCan()!==2?undefined:JSON.parse(whs.mks),pin:wh.pin,who:wh.who,dev:wh.dev,key:wh.key,ph:whPh,now:Date.now(),ops:ops,log:whs.want,prm:whPage==="in"&&wsCan()&&!wsLocked()?wp.sig:undefined}}
 function whSync(){
   if(whs.dead)return;if(whs.busy){whs.again=true;return}
   if(!whUrl()||!(wh.pin||whUrl()==="demo")||!(wh.on||whQ.length||whs.chk))return;
@@ -1088,6 +1104,7 @@ function whTake(r,want,batch){
   whDrop(q);wh.bal=r.bal||{};wh.t=Date.now();whs.warn=r.warn||[];
   if(r.log&&want){if(want.c)whs.one={c:want.c,l:r.log};else whs.log=r.log;if(whs.want===want)whs.want=null}
   var see=whUrl()!=="demo"&&typeof r.see==="number"?r.see:null;if(see!==wh.see){wh.see=see;whs.one=null;setTimeout(function(){whShow(true);renderTabs()},0)}
+  if(r.see===0)wh.mk={};if(r.mk){var sent=JSON.parse(whs.mks||"{}");wh.mk=r.mk;for(var mc in sent)if(wh.mq[mc]&&wh.mq[mc][1]===sent[mc][1])delete wh.mq[mc]}/* a script older than 6 says nothing of it: it waits here, seen on this phone only */
   wsTake(r,q,batch);whSave();
 }
 
@@ -1095,14 +1112,14 @@ function whTake(r,want,batch){
 function whDemo(b){
   var L=[];try{L=JSON.parse(localStorage.getItem(WH_DEMO)||"[]")}catch(e){}
   function by(i){for(var k=0;k<L.length;k++)if(L[k].id===i)return L[k];return null}
-  var done=b.ops.map(function(o){
+  if(b.mk){wh.mk=JSON.parse(JSON.stringify(wh.mk));for(var y in b.mk)wh.mk[y]=b.mk[y]}var done=b.ops.map(function(o){
     if(o.op==="add"){if(!by(o.id))L.push({id:o.id,t:o.t,at:o.at,c:o.c,w:o.w,n:o.n,g:o.g,k:o.k||"",who:o.who||"",note:o.note||"",off:0,col:o.col,dy:o.dy,pn:o.pn,ms:o.ms,raw:o.raw,pap:o.pap})}
     else o.ids.forEach(function(i){var m=by(i);if(!m)return;if(o.op==="void")m.off=1;else if(o.op==="back")m.off=0;else{if(o.w)m.w=o.w;if(o.k!==undefined)m.k=o.k}});return o.q});
   try{localStorage.setItem(WH_DEMO,JSON.stringify(L))}catch(e){}
   var B={},s=function(t){return Math.floor(t/1000)};
   L.forEach(function(m){if(m.off||m.t!=="set")return;var x=(B[m.c]=B[m.c]||{})[m.w];if(!x||m.at>=x[0])B[m.c][m.w]=[m.at,m.n,m.g]});
   L.forEach(function(m){if(m.off||m.t==="set")return;B[m.c]=B[m.c]||{};var x=B[m.c][m.w]=B[m.c][m.w]||[0,0,0],d=m.t==="out"?-1:1;if(!x[0]){var i=d<0?2:1;x[i]+=m.n;x[i+2]=(x[i+2]||0)+m.g}else if(s(m.at)>=s(x[0])){x[1]+=d*m.n;x[2]+=d*m.g}});
-  var q=b.log;return {ok:true,can:2,prm:b.prm?{s:"-",l:L.filter(function(m){return !m.off&&m.t==="in"&&m.pn!==undefined})}:null,bal:B,done:done,bad:[],warn:[],log:q?L.filter(function(m){return (!q.c||m.c===q.c)&&(!q.t||m.t==="in"||m.t==="set")}).sort(function(x,y){return y.at-x.at}).slice(0,q.lim):null};
+  var q=b.log;return {ok:true,can:2,mk:wh.mk,prm:b.prm?{s:"-",l:L.filter(function(m){return !m.off&&m.t==="in"&&m.pn!==undefined})}:null,bal:B,done:done,bad:[],warn:[],log:q?L.filter(function(m){return (!q.c||m.c===q.c)&&(!q.t||m.t==="in"||m.t==="set")}).sort(function(x,y){return y.at-x.at}).slice(0,q.lim):null};
 }
 
 /* the scanner's orders: an order takes its rolls out of the balance (out) or only counts them (none). He leaves that choice, and each new order starts with what he left (wh.mv). A returned roll always goes back on the balance */
@@ -1191,7 +1208,7 @@ function whShow(keep){
   var lk=$("lk");if(on||loc===WHL[2]){lk.innerHTML=(loc===WHL[2]?WHL[2]:WHL[1])+(on?" <small>⇄</small>":"");lk.className=loc?"whp"+whPlace(o):""}else if(lk.className.indexOf("whp")===0||lk.children.length||lk.textContent!==WHL[1]){lk.textContent=WHL[1];lk.className=loc===WHL[1]?"on":""}
   whMix();
   document.querySelectorAll("[data-whw]").forEach(function(d){d.innerHTML=wh.names.map(function(n){return '<button type="button" data-w="'+n[0]+'" class="whp'+n[0]+(n[0]===wh.w?" on":"")+'">'+WHL[n[0]]+"</button>"}).join("")});
-  whUI();whDraw();pcSane();
+  whUI();whDraw();pcSane();phShare();
 }
 function whDraw(){whStat();whTint();if(whPage==="in"){wiInfo();wiLog();wsDraw()}if(whPage==="bal")wbDraw();if(!$("whm").hidden&&whs.c)whCode(whs.c,true);whBad()}
 function whStat(){
@@ -1251,11 +1268,26 @@ function wbDraw(){
   $("wb_f").innerHTML=[["all","كل الألوان",all],["in","داخلة",inn],["no","لسا ما دخلت",out]].map(function(x){return '<button type="button" data-f="'+x[0]+'" class="'+(whs.filt===x[0]?"on":"")+'">'+x[1]+" ("+x[2].length+")</button>"}).join("");
   var l=whFind(whs.filt==="in"?inn:whs.filt==="no"?out:inn.concat(out),q);
   $("wb_sum").innerHTML=!q?whSum(b,all):/\d/.test(dg(q))||l.length<2?"":whSum(b,l,q);
-  $("wb_l").innerHTML=l.map(function(c){return '<button type="button" class="'+whCls(b,c)+'" data-c="'+c+'">'+whHead(b,c)+(whIn(b,c)||q||whMoved(b,c)?whCells(b,c):"")+"</button>"}).join("")||'<div class="hint">ما في لون بهالكود أو الاسم.</div>';
+  $("wb_l").innerHTML=l.map(function(c){return mkRow(c,'<button type="button" class="'+whCls(b,c)+(mkBad(c)?" bad":"")+'" data-c="'+c+'">'+whHead(b,c)+(mkBad(c)?'<div class="mkb">⚠ جرد غلط</div>':"")+(whIn(b,c)||q||whMoved(b,c)?whCells(b,c):"")+"</button>")}).join("")||'<div class="hint">ما في لون بهالكود أو الاسم.</div>';
 }
 $("wb_q").addEventListener("input",function(){var v=dg(this.value).replace(/\s/g,"");if(/^\d{13}$/.test(v))this.value=String(parseInt(v.substr(1,6),10));wbDraw()});
 $("wb_f").addEventListener("click",function(e){var b=e.target.closest("button");if(b){whs.filt=b.getAttribute("data-f");wbDraw()}});
-$("wb_l").addEventListener("click",function(e){var b=e.target.closest("button[data-c]");if(b)whCode(+b.getAttribute("data-c"))});
+$("wb_l").addEventListener("click",function(e){
+  var m=e.target.closest("[data-mk]"),b=e.target.closest("button[data-c]");
+  if(m){var c=+m.getAttribute("data-mk"),v=m.getAttribute("data-mv");if(v)mkSet(c,v);whs.mk=v||whs.mk===c?0:c;wbDraw();return}
+  if(b)whCode(+b.getAttribute("data-c"));
+});
+/* what he says of a colour's count: «تم جرد» or «جرد غلط». mk = what the sheet holds, for every phone; mq = what was pressed here and hasn't reached it yet. [ok 1 or bad 0, when, who] */
+function mkOn(){return cfg.mark!==false}
+function mkOf(c){return wh.mq[c]||wh.mk[c]||null}
+function mkBad(c){var m=mkOn()&&mkOf(c);return !!m&&!m[0]}
+function mkCan(){return mkOn()&&wsCan()===2}
+function mkSet(c,v){var ok=v==="ok"?1:0,m=mkOf(c);if(m&&m[0]===ok)return;wh.mq[c]=[ok,Date.now(),wh.who||""];whSave();whLater(200)}
+function mkRow(c,h){
+  if(!mkCan())return h;var m=mkOf(c),o=whs.mk===c;
+  return '<div class="mkr">'+h+'<button type="button" class="mka'+(o?" on":"")+'" data-mk="'+c+'" aria-label="جرد '+c+'" aria-expanded="'+o+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button>'
+    +(o?'<div class="mkm"><button type="button" data-mk="'+c+'" data-mv="ok" class="'+(m&&m[0]?"on":"")+'">✓ تم جرد</button><button type="button" data-mk="'+c+'" data-mv="bad" class="y'+(m&&!m[0]?" on":"")+'">⚠ جرد غلط</button>'+(m?"<small>"+(m[0]?"تم جرد":"جرد غلط")+" · "+whTime(m[1])+(m[2]?" · "+esc(m[2]):"")+(wh.mq[c]?" · ⏳":"")+"</small>":"")+"</div>":"")+"</div>";
+}
 var WHT={set:"رصيد أول",in:"وارد",out:"صادر",ret:"مرتجع"};
 function whRow(m,wait){return '<tr class="'+(m.off?"off":"")+'"><td>'+(m.t==="out"?"سحب ":m.t==="set"?"":"زيادة ")+whKg(m.g)+" كغ<br>"+whN(m.n)+" توب</td><td><b>"+m.c+"</b> "+esc(colorOf(m.c))+"<small>"+WHT[m.t]+" · "+esc(whName(m.w))+(m.k?" · "+esc(m.k):"")+(m.note?" · "+esc(m.note):"")+"</small></td><td><small>"+(wait?"⏳ ":"")+whTime(m.at)+(m.who?"<br>"+esc(m.who):"")+'</small></td><td>'+((m.t==="in"||m.t==="set")&&!wsRec()?"":'<button type="button" class="x" data-id="'+esc(m.id)+'" style="color:'+(m.off?"var(--ac)":"var(--er)")+'">'+(m.off?"رجّعها":"إلغاء")+"</button>")+"</td></tr>"}
 /* the sheet's list of movements plus the ones still waiting here */
@@ -1592,8 +1624,8 @@ function pcCount(id,v){
 function pcDone(s){var k=$("last").querySelector(".whl .warn")?"neg":"";pc.done={t:"✓ "+(colorOf(s.c)||"كود "+s.c)+" · "+s.w.toLocaleString("en-US",{maximumFractionDigits:3})+" كغ · "+(s.q===undefined||s.q===1?"توب واحد":s.q?s.q+" توب":"قطاعي")+(k?" · ⚠ راجع رصيده":""),k:k};if(pc.el===$("mc"))pcDraw()}
 /* a box he still has to fill: the calculator opens on it and says so, since the message on the page may be behind it */
 function pcAsk(id){pc.ask=id;$(id).focus();if(pc.el===$(id))pcDraw()}
-/* mk: a number that came by itself (the message of the bath above) is marked, so the first figure replaces it: 302 over 300, never 300302. ⌫, or a second tap on the box, keeps it to correct */
-function pcOpen(el){var o=pcOf(el);if(!o)return;if(pc.el!==el){if(pc.el)pcLeave();if(o.mark)pfT=null;pc.mk=!!o.mark&&o.get()!==""}else pc.mk=false;pc.el=el;pc.o=o;el.classList.add("pcon");$("pc").hidden=false;pcDraw();phType(el);pcRoom($("pc").offsetHeight+"px");pcSee();$("pc").focus({preventScroll:true});pcKb()}
+/* mk: what already stands in a box he comes to (or came by itself, like the message of the bath above) is marked, so the first figure replaces all of it: 302 over 300, never 300302. ⌫, an operation, or a second tap on the box keeps it. ed: one figure of a sum is being corrected, {a: what is before it, t: the figure, b: what is after it} */
+function pcOpen(el){var o=pcOf(el);if(!o)return;if(pc.el!==el){if(pc.el)pcLeave();if(o.mark)pfT=null;pc.mk=!!o.mark&&o.get()!==""}else pc.mk=false;if(pc.el!==el){pc.ed=null;if(cfg.fresh!==false&&!o.sp&&el.id!=="scan"&&o.get()!=="")pc.mk=true}pc.el=el;pc.o=o;el.classList.add("pcon");$("pc").hidden=false;pcFit();pcDraw();phType(el);pcRoom($("pc").offsetHeight+"px");pcSee();$("pc").focus({preventScroll:true});pcKb()}
 /* room under the page, or under the settings, so the last box can still be seen over the calculator */
 function pcRoom(h){document.body.style.paddingBottom=h;$("setc").style.paddingBottom=h}
 /* the colour's name: this box takes the phone's keyboard until he leaves it */
@@ -1607,7 +1639,7 @@ document.addEventListener("mousedown",pcTap);document.addEventListener("click",p
 /* a keyboard left open by the box before goes */
 function pcKb(){try{if(NS){if(NS.kbHide)NS.kbHide()}else if(navigator.virtualKeyboard)navigator.virtualKeyboard.hide()}catch(e){}}
 /* leaving a box: a plus or a point left hanging goes */
-function pcLeave(){var el=pc.el,o=pc.o,v;pc.note="";if(!el)return;pc.el=pc.o=null;el.classList.remove("pcon");if(!el.isConnected||o.txt)return;v=o.get();if(PCE.test(v)){v=v.replace(PCE,"");o.set(v);el.value=pcShow(v,o.n)}if(o.chg){delete pc.x[el.id];el.dispatchEvent(new Event("change",{bubbles:true}))}}
+function pcLeave(){var el=pc.el,o=pc.o,v;pc.note="";pc.ed=null;if(!el)return;pc.el=pc.o=null;el.classList.remove("pcon");if(!el.isConnected||o.txt)return;v=o.get();if(PCE.test(v)){v=v.replace(PCE,"");o.set(v);el.value=pcShow(v,o.n)}if(o.chg){delete pc.x[el.id];el.dispatchEvent(new Event("change",{bubbles:true}))}}
 function pcShut(){pc.done=null;var el=pc.el,a=el&&document.activeElement===$("pc");pcLeave();$("pc").hidden=true;pcRoom("");phType(null);if(a){$("pc").blur();pcBack()}}
 /* a Bluetooth scanner types into the scan box: it gets its place back */
 function pcBack(){if(cam.on||$("p_scan").hidden||!$("setb").hidden)return;scGo()}
@@ -1620,22 +1652,58 @@ function pcVal(){return pc.o.sp?dg(pc.o.get()):pc.o.txt?dg(pc.o.get()).trim():dg
 function pcDraw(){
   var o=pc.o,v=pcVal(),bad=!o.code&&pcBad(),x=bad?NaN:wsNum(v),c=o.c(),ops=!o.txt&&PCO.test(v),l=/^[\d.+]+$/.test(v)?v.split("+").filter(Boolean).length:0;
   $("pc").classList.toggle("code",!!o.code);$("pc").classList.toggle("k3",!!(o.abc||o.sp));$("pc_l").textContent=o.sp?"مسافة":"أ ب ت";$("pc_l").setAttribute("data-p",o.sp?"s":"a");$("pc_l").setAttribute("aria-label",o.sp?"مسافة":"اكتب الاسم بكيبورد الموبايل");$("pc_h").innerHTML=(c?esc(c>0?colorOf(c)||"كود "+c:"لون "+-c)+" <span>· "+o.t+"</span>":o.t);
-  $("pc_e").innerHTML=o.code&&!o.txt&&pc.done?'<span class="pdn '+pc.done.k+'" dir="rtl">'+esc(pc.done.t)+"</span>":"<span>"+(ops?esc(v.replace(/[-+*\/]/g,function(k){return " "+{"+":"+","-":"−","*":"×","/":"÷"}[k]+" "})):"")+"</span>";
-  $("pc_t").textContent=o.code?v||"0":x===null?"0":isNaN(x)?"؟":x.toLocaleString("en-US",{maximumFractionDigits:3})+(!ops&&v.slice(-1)==="."?".":"");$("pc_t").className=(o.txt?!v:x===null||bad)?"z":pc.mk?"mk":"";
+  var d=pc.ed?pc.ed.a+(pc.ed.t||"…")+pc.ed.b:v,i=0,at=pc.ed?pc.ed.a.split(PCO).length-1:-1;
+  $("pc_e").innerHTML=o.code&&!o.txt&&pc.done?'<span class="pdn '+pc.done.k+'" dir="rtl">'+esc(pc.done.t)+"</span>":o.txt||!PCO.test(d)?"<span></span>":d.split(/([-+*\/])/).map(function(x){if(x==="")return "";if(PCO.test(x))return "<u>"+{"+":"+","-":"−","*":"×","/":"÷"}[x]+"</u>";return '<button type="button" tabindex="-1" data-ti="'+i+'" class="'+(i++===at?"on":"")+'">'+esc(x)+"</button>"}).join("");if(!pc.ed)$("pc_e").scrollLeft=9999;
+  $("pc_t").textContent=o.code?v||"0":x===null?"0":isNaN(x)?"؟":x.toLocaleString("en-US",{maximumFractionDigits:3})+(!ops&&v.slice(-1)==="."?".":"");$("pc_t").className=(o.txt?!v:x===null||bad)?"z":pc.mk&&!pc.ed?"mk":"";
   $("pc_u").textContent=o.code?"":o.n?"توب":"كغ";$("pc_n").className=bad||pc.note?"bad":"";$("pc_v").hidden=cfg.paste===false||!pcCan();$("pc_n").textContent=bad?PCW[bad]:pc.note?pc.note:pc.ask===pc.el.id&&x===null?PCA[pc.ask]:l>1?"مجموع "+l+(l>10?" رقم":" أرقام"):"";
   $("pc_k").querySelector('[data-p="."]').disabled=o.n;$("pc_go").textContent=o.gl?o.gl:o.next()?"التالي":o.add?"إضافة":"تمام";
 }
 function pcKey(k){
-  pc.note="";if(!pc.el)return;var o=pc.o,el=pc.el,v=pcVal(),t=v.split(o.sp?" ":PCO).pop(),nx,mk=pc.mk;pc.mk=false;
+  pc.note="";if(!pc.el)return;var o=pc.o,el=pc.el,v=pcVal(),t=v.split(o.sp?" ":PCO).pop(),nx,mk=pc.mk;if(pcEd(k))return;v=pcVal();t=v.split(o.sp?" ":PCO).pop();pc.mk=false;
   if(o.code){if(k==="n"&&!v&&!o.txt){beep("e");pcAsk("mc");return}if(PCO.test(k)||k===".")return}
   if(k==="n"){if(!o.code&&pcBad()){beep("e");return}if(o.go){o.go();return}nx=o.next();if(nx)nx.focus();else if(o.add)$("ma").click();else pcShut();return}
   if(k==="b")v=v.slice(0,-1);else if(k==="c")v="";
   else if(PCO.test(k)){v=v.replace(PCE,"");if(!v)return;v+=k}/* a second operation takes the place of the first */
-  else if(k==="."){if(o.n||t.indexOf(".")>=0)return;v+=t?".":"0."}
+  else if(k==="."){if(mk&&!o.n)v=t="";if(o.n||t.indexOf(".")>=0)return;v+=t?".":"0."}
   else if(k==="s"){if(!o.sp||!v||v.slice(-1)===" ")return;v+=" "}
-  else if(/^\d$/.test(k)){if(mk||o.abc&&/\D/.test(v))v=t="";/* a figure after a name starts over */if(t.replace(".","").length>(o.code?12:7))return;v=(t==="0"&&!o.txt?v.slice(0,-1):v)+k;if(o.code&&!o.txt&&/^9\d{12}$/.test(v)){el.value="";pcShut();process(v,false,"kb");return}/* a scanner typed a whole sticker here: it is a scan */}
+  else if(/^\d$/.test(k)){if(mk||o.abc&&/\D/.test(v))v=t="";/* a figure after a name starts over, and the first one in a box he came back to */if(t.replace(".","").length>(o.code?12:7))return;v=(t==="0"&&!o.txt?v.slice(0,-1):v)+k;if(o.code&&!o.txt&&/^9\d{12}$/.test(v)){el.value="";pcShut();process(v,false,"kb");return}/* a scanner typed a whole sticker here: it is a scan */}
   o.set(v);if(!o.txt)el.value=pcShow(v,o.n);if(pc.el===el)pcDraw();
 }
+/* a press on one figure of the sum: only that figure is typed over or corrected, the rest stays. An operation, التالي or a press on another figure ends it */
+function pcTerm(i){
+  if(!pc.el||pc.o.txt||pc.o.code)return;var d=pc.ed?pcEdV():pcVal(),T=d.split(PCO),O=d.match(/[-+*\/]/g)||[],a="",b="",j;if(!T[i])return;
+  for(j=0;j<i;j++)a+=T[j]+O[j];for(j=i;j<O.length;j++)b+=O[j]+T[j+1];if(pc.ed&&pc.ed.a===a&&pc.ed.b===b&&pc.ed.m)pc.ed.m=0;else pc.ed={a:a,t:T[i],b:b,m:1};pc.mk=false;pc.note="";pcDraw();
+}
+function pcEdV(){var e=pc.ed,t=e.t.replace(/\.$/,"");return t?e.a+t+e.b:e.a?e.a.slice(0,-1)+e.b:e.b.slice(1)}
+function pcEdSet(){var el=pc.el,v=pcEdV();pc.o.set(v);el.value=pcShow(v,pc.o.n);if(pc.el===el)pcDraw()}
+/* true = the key was for that one figure */
+function pcEd(k){
+  var e=pc.ed;if(!e)return false;if(k==="n"||PCO.test(k)||k==="c"&&!e.t){pc.ed=null;return false}
+  if(k==="c")e.t="";else if(k==="b")e.t=e.t.slice(0,-1);else if(k==="."){if(e.m)e.t="";if(pc.o.n||e.t.indexOf(".")>=0)return true;e.t+=e.t?".":"0."}
+  else if(/^\d$/.test(k)){if(e.m)e.t="";if(e.t.replace(".","").length>=8)return true;e.t=(e.t==="0"?"":e.t)+k}else return true;
+  e.m=0;pcEdSet();return true;
+}
+/* how tall the keys are: what he pulled them to, as far as the screen allows. What is asked for, or the usual */
+function pcMax(){var H=window.innerHeight,P=$("pc"),k=$("pc_k"),keys=k.offsetHeight||300;return Math.max(30,Math.min(96,Math.floor((H-(PH.on()?250:190)-(P.offsetHeight-keys)-4*8)/5)))}
+function pcFit(kh){var H=window.innerHeight,u=H<560?34:H<660?41:50,x=pcMax(),k=Math.max(Math.min(34,x),Math.min(x,kh||(cfg.drg!==false&&+cfg.kh)||u));$("pc").style.setProperty("--kh",k+"px");document.body.classList.toggle("nodrag",cfg.drg===false);return k}
+/* the pad is pulled by its top: up = taller keys, down = shorter, and further down, or a quick pull down, closes it */
+(function(){
+  var G=$("pc_g"),P=$("pc"),g=null;
+  G.addEventListener("pointerdown",function(e){if(e.button>0||e.target.closest("#pc_x,#pc_v"))return;g={y:e.clientY,x:e.clientX,t:e.target.closest("[data-ti]"),k:$("pc_k").firstChild.offsetHeight,on:false,h:[[Date.now(),e.clientY]]};try{G.setPointerCapture(e.pointerId)}catch(x){}});
+  G.addEventListener("pointermove",function(e){
+    if(!g)return;var d=e.clientY-g.y;if(!g.on){if(cfg.drg===false||Math.abs(d)<8||Math.abs(e.clientX-g.x)>Math.abs(d))return;g.on=true;P.classList.add("mv");P.classList.remove("bk")}
+    g.h.push([Date.now(),e.clientY]);if(g.h.length>6)g.h.shift();
+    var want=g.k-d/5,k=pcFit(Math.max(1,want));g.kh=k;g.o=d>0?Math.max(0,(k-want)*5):0;P.style.transform=g.o?"translateY("+g.o.toFixed(0)+"px)":"";pcRoom(P.offsetHeight+"px");if(PH.on())phSize();
+  });
+  function end(e){
+    if(!g)return;var q=g,a=q.h[0],z=q.h[q.h.length-1],v=(z[1]-a[1])/Math.max(1,z[0]-a[0]);g=null;
+    if(!q.on){if(e.type==="pointerup"&&q.t)pcTerm(+q.t.getAttribute("data-ti"));return}
+    if(e.type==="pointerup"&&(q.o>70||v>.7&&z[1]-q.y>45&&Date.now()-z[0]<120)){P.classList.add("bk");P.style.transform="translateY(110%)";setTimeout(function(){P.classList.remove("bk","mv");P.style.transform="";pcShut();pcFit()},170);return}
+    P.classList.add("bk");P.style.transform="";setTimeout(function(){P.classList.remove("bk","mv")},190);cfg.kh=q.kh;cfgSave();pcRoom(P.offsetHeight+"px");if(PH.on())phSize();pcSee();
+  }
+  G.addEventListener("pointerup",end);G.addEventListener("pointercancel",end);
+  window.addEventListener("resize",function(){if(!P.hidden){pcFit();pcRoom(P.offsetHeight+"px")}});
+})();
 /* a figure he copied somewhere else. What is around it goes (spaces, «كيلو», thousands commas, Arabic digits); anything that isn't one figure, or a sum with plus, changes nothing and says so. Returns null for that */
 function pcClean(t,o){
   t=dg(String(t)).replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,"").replace(/\u00a0/g," ").trim();if(!t||t.length>200)return null;
@@ -1653,6 +1721,7 @@ function pcClean(t,o){
 function pcPaste(t,el){
   if(!pc.el||el&&pc.el!==el)return;var o=pc.o,x=pcClean(t,o),v=pcVal();el=pc.el;pc.mk=false;
   if(x===null){pc.note=String(t).trim()?"المنسوخ مش رقم واحد، وما تغيّر شي":"ما في شي منسوخ";beep("e");pcDraw();return}
+  if(pc.ed&&/^[\d.]+$/.test(x)){pc.ed.t=x;pc.ed.m=0;pc.note="";pcEdSet();return}pc.ed=null;
   pc.note="";if(!o.txt&&!o.code&&/[-+*\/]$/.test(v))x=v+x;o.set(x);if(!pc.el||pc.el!==el)return;if(!o.txt)el.value=pcShow(x,o.n);pcDraw();
 }
 function pcCan(){return NS?!!NS.clip:!!(navigator.clipboard&&navigator.clipboard.readText)}
@@ -1771,10 +1840,25 @@ function phCount(n){var e=$("wf_c");if(e)e.textContent=pf.ph&&pf.ph.n&&pf.rows.e
 function phFoot(){return PH.on()?$("ph").getBoundingClientRect().bottom:document.querySelector(".top").getBoundingClientRect().bottom}
 function phShow(){
   var on=!!PH.url&&cfg.ph!==false&&!pf.edit&&whPage==="in"&&wsTab()==="new"&&!$("ws").hidden,H=PH.hide;$("ph").hidden=!on;if(!on){document.body.classList.remove("phty");return}
-  $("ph_v").hidden=$("ph_b").hidden=H;$("ph_h").hidden=!H;$("ph_s").textContent=PH.say;$("ph").style.position=H?"static":"";phSize();if(PH.due&&!H)phView(PH.k);
+  $("ph_v").hidden=$("ph_b").hidden=H;$("ph_h").hidden=!H;$("ph_s").textContent=PH.say;phSize();if(PH.due&&!H)phView(PH.k);
 }
 function phSize(){var ty=document.body.classList.contains("phty"),v=$("ph_v"),t=$("ph");t.style.top=(ty?0:document.querySelector(".top").offsetHeight)+"px";
-  var h=ty?Math.max(110,Math.min(window.innerHeight*.42,window.innerHeight-$("pc").offsetHeight-176)):Math.max(150,Math.min(window.innerHeight*.32,400));v.style.height=Math.round(h)+"px";phFit()}
+  var H=window.innerHeight,own=cfg.drg!==false&&+cfg.phh>0?cfg.phh*H:0,h=PH.px||(ty?own||H*.42:own||Math.min(H*.32,400)),top=ty?0:document.querySelector(".top").offsetHeight;
+  h=Math.max(90,Math.min(h,ty?H-$("pc").offsetHeight-160:H-top-190));v.style.height=Math.round(h)+"px";phFit()}
+/* pulled by its lower edge: down = bigger, up = smaller, further up = away; the strip that is left is pulled down to bring it back */
+(function(){
+  var G=$("ph_g"),B=$("ph_h"),g=null;
+  function dn(e){if(e.button>0||cfg.drg===false)return;var h=PH.hide;if(!h&&this!==G)return;g={y:e.clientY,x:e.clientX,h:h?0:$("ph_v").offsetHeight,was:h,on:false,by:this};if(this===G)try{G.setPointerCapture(e.pointerId)}catch(x){}}
+  function mv(e){
+    if(!g)return;var d=e.clientY-g.y;if(!g.on){if(Math.abs(d)<8||g.was&&d<0)return;g.on=true;try{g.by.setPointerCapture(e.pointerId)}catch(x){}}
+    var h=g.h+d;g.last=h;
+    if(PH.hide){if(h<60)return;PH.hide=false;PH.px=Math.max(90,h);phShow();phView(PH.k)}
+    PH.px=Math.max(90,h);$("ph_v").style.opacity=h<70?.35:"";phSize();
+  }
+  function up(e){if(!g)return;var q=g;g=null;$("ph_v").style.opacity="";var px=$("ph_v").offsetHeight;PH.px=0;if(!q.on)return;q.by.stop=Date.now();if(!PH.hide&&q.last<70){phAct("hide");return}if(!PH.hide){cfg.phh=Math.round(px/window.innerHeight*1000)/1000;cfgSave();phSize();if(pc.el)pcSee()}}
+  [G,B].forEach(function(x){x.addEventListener("pointerdown",dn);x.addEventListener("pointermove",mv);x.addEventListener("pointerup",up);x.addEventListener("pointercancel",up)});
+  B.addEventListener("click",function(e){if(Date.now()-(B.stop||0)<300)e.stopPropagation()},true);
+})();
 function phType(el){
   var on=!!el&&PH.on()&&!!el.closest("#ws_new"),was=document.body.classList.contains("phty");if(!on&&!was)return;document.body.classList.toggle("phty",on);phSize();
   if(!on)return;var k=el.getAttribute("data-k"),M=pf.ph&&pf.ph.many;phView(el.getAttribute("data-f")==="pn"?"no":k==="g"?"st":k==="n"?(M?"nm":"st"):k==="c"?"nm":"tb");
@@ -1793,7 +1877,7 @@ function phFit(){
   $("ph_i").style.transform="translate("+PH.x.toFixed(1)+"px,"+PH.y.toFixed(1)+"px) scale("+PH.s.toFixed(4)+")";
 }
 function phAct(k){
-  if(k==="hide"||k==="show"){PH.hide=k==="hide";if(PH.hide)pcShut();phShow();if(!PH.hide)phView(PH.k)}
+  if(k==="hide"||k==="show"){PH.hide=k==="hide";phShow();if(pc.el){phSize();pcSee()}if(!PH.hide)phView(PH.k)}
   else if(k==="other")phPick();
   else if(k==="del"){phDrop();if($("ws_new").firstChild)pfDraw()}
   else phView(k,true);
@@ -1816,17 +1900,31 @@ $("ph").addEventListener("click",function(e){var b=e.target.closest("[data-v]");
 /* the page opens on a picture shared from WhatsApp; or it was left in the middle of a permit */
 function phBoot(){
   var m=/[?&]photo=(\d+)/.exec(location.search),n=m?+m[1]:-1;if(m)try{history.replaceState(null,"",location.pathname)}catch(e){}
-  if(n===0){whAsk("ما وصلت الصورة","افتح الوارد واضغط «📷 صورة الإذن»، واختارها من الموبايل.",[["تمام",null,"p"]]);return}
-  if(cfg.ph===false&&n>0){whAsk("صورة الإذن مطفية","بتشغّلها من الإعدادات، وبعدها شارك الصورة من جديد.",[["تمام",null,"p"]]);phDrop();return}
+  phShare();if(phNative())return;
+  if(n===0){phLost();return}
+  if(cfg.ph===false&&n>0){phOff();phDrop();return}
   if(cfg.ph===false)return;
   phStore(function(c){return c.match("photo")}).then(function(r){return r&&r.blob()}).then(function(b){
     if(!b)return;
     if(n<1){if(wh.on&&wsCan()===2)phOpen(b,false);else if(!wh.on)phDrop();return}
+    phCame(b);
+  }).catch(function(){});
+}
+/* a picture shared to this phone */
+function phCame(b){
     if(!wh.on||wsCan()!==2){phDrop();whAsk("وصلت الصورة، بس هالموبايل ما بيسجّل وارد","تسجيل الأذونات بس للموبايل اللي مسموحله من صاحب الجدول.",[["تمام",null,"p"]]);return}
     if(!wh.f.in){wh.f.in=true;whSave()}
     wp.tab="new";whGo("in");phNew(b);
-  }).catch(function(){});
 }
+var phLost=function(){whAsk("ما وصلت الصورة","افتح الوارد واضغط «📷 صورة الإذن»، واختارها من الموبايل.",[["تمام",null,"p"]])},phOff=function(){whAsk("صورة الإذن مطفية","بتشغّلها من الإعدادات، وبعدها شارك الصورة من جديد.",[["تمام",null,"p"]])};
+/* the same in the installed app: the phone hands the picture over, at the start or in the middle of work */
+function phNative(){
+  var n=0;try{n=NS&&NS.photo?NS.photo():0}catch(e){}if(!n)return false;if(n<0){phLost();return true}if(cfg.ph===false){phOff();return true}
+  fetch("/shared/"+n).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){if(!b.size)throw 0;try{NS.photoDone()}catch(e){}phCame(b)}).catch(phLost);return true;
+}
+window.__nativePhoto=phNative;
+/* the app is offered in the phone's share list only where this phone records permits */
+var phShr=null;function phShare(){if(!NS||!NS.share)return;var v=!!(wh.on&&cfg.ph!==false&&wsCan()===2);if(v===phShr)return;phShr=v;try{NS.share(v)}catch(e){}}
 function pfBad(t,el){beep("e");$("wf_m").innerHTML='<div class="bad">'+esc(t)+"</div>";if(el)el.focus()}
 function pfSave(){
   var q=function(f){return $("ws_new").querySelector('[data-f="'+f+'"]')},dy=pfDye(),pn=dg(pf.pn).trim(),rows=[];
@@ -1975,7 +2073,7 @@ function whAskSay(){$("wh_st").innerHTML='<b class="warn">⏳ ناطر مواف�
 function whAskAgain(){if(wh.ask&&!whs.busy&&!document.hidden&&navigator.onLine!==false)whJoin(wh.ask.u,wh.ask.p,wh.ask.n,true)}
 /* the owner stopped this phone: the balance, the movements still waiting here, the password and the name go; the plain scanner stays */
 function whStop(){
-  whClean();wsWipe();wh.can=wh.see=null;wh.gone=whs.v>=4?1:0;wh.bio=true;wh.ask=null;wh.pin="";wh.who="";wh.on=false;whs.err="";whs.fail=0;whs.busy=whs.again=whs.chk=false;whs.warn=[];whs.want=null;whs.c=0;clearTimeout(whs.timer);whSave();
+  whClean();wsWipe();wh.mk={};wh.mq={};wh.can=wh.see=null;wh.gone=whs.v>=4?1:0;wh.bio=true;wh.ask=null;wh.pin="";wh.who="";wh.on=false;whs.err="";whs.fail=0;whs.busy=whs.again=whs.chk=false;whs.warn=[];whs.want=null;whs.c=0;clearTimeout(whs.timer);whSave();
   $("wi_log").innerHTML=$("wb_l").innerHTML=$("wb_sum").innerHTML="";$("last").innerHTML='<span class="hint">جاهز للمسح. أول توب بيظهر هنا.</span>';
   whShow();renderTabs();render();whUI();whBad();$("wh_st").innerHTML='<span class="bad">هالموبايل موقوف عن المخزن.</span>';
   whAsk("انوقف المخزن على هالموبايل","الرصيد والحركات انمسحوا من عليه. السكنر العادي لسا شغّال.",[["تمام",null,"p"]]);

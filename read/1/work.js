@@ -5,7 +5,7 @@ function figs(){var p=FIG.split("|"),k=p[0].split(","),b=atob(p[1]),n=PermitRead
 function pgm(g){var h="P5 "+g.width+" "+g.height+" 255\n",o=new Uint8Array(h.length+g.data.length);for(var i=0;i<h.length;i++)o[i]=h.charCodeAt(i);o.set(g.data,h.length);return o}
 onmessage=function(e){
   var P=e.data,at=self.location.href.replace(/[^\/]*$/,""),W=null,mode="";
-  Tesseract.createWorker("eng",1,{workerPath:at+"worker.min.js",corePath:at+"core.js",langPath:at.slice(0,-1),workerBlobURL:false,cacheMethod:"none",gzip:true,errorHandler:function(){}}).then(function(w){
+  Tesseract.createWorker("eng",1,{workerPath:at+"worker.min.js",corePath:at+"core.js",langPath:at.slice(0,-1),workerBlobURL:false,cacheMethod:"none",gzip:!/(^|\.)androidplatform\.net$/.test(self.location.hostname),errorHandler:function(){}}).then(function(w){
     W=w;
     return PermitRead.read(P,{M:figs(),codes:P.codes||[],ocr:function(g,m){
       var set=m===mode?Promise.resolve():w.setParameters({tessedit_pageseg_mode:m==="digits"?"7":"6",tessedit_char_whitelist:m==="digits"?"0123456789":"",user_defined_dpi:"300"});mode=m;
