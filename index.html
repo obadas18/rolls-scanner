@@ -224,9 +224,10 @@ input.pcon,input.pcon:focus,#ws_new .wf4 input.pcon{outline:0;background:var(--h
 .whsum .g span{border-inline-start:4px solid #7c3aed}.whsum .g span.s2{border-color:var(--ac)}.whsum .n{font-size:13px;color:var(--mut);margin-top:8px;line-height:1.6}
 .whc .neg,.whc .neg b,.whc .neg i,.whc i.neg{color:var(--er)!important}.whc.low .h i{color:var(--lot)}/* balance page: محل on the right, مخزن on the left */#p_bal .whc .g>span:last-child,#whmb .whc .g>span:last-child{order:-1}
 .mkr{position:relative;margin-bottom:8px}.mkr>.whc{margin:0}.mkr>.whc .h{padding-inline-end:38px}.mka{position:absolute;top:4px;left:4px;width:42px;min-height:40px;padding:0;border:0;background:none;color:var(--mut);display:grid;place-items:center}.mka svg{transition:transform .18s}.mka.on{background:none;color:var(--ac)}.mka.on svg{transform:rotate(180deg)}
-.mkm{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;padding:8px 2px 4px}.mkm b{font-size:15px;white-space:nowrap}.mkm button{font-size:15px;font-weight:800;min-height:44px;padding:6px 4px;border:0;background:var(--hl)}.mkm button.on{background:var(--ac);color:var(--acx)}.mkm button.y{color:var(--mkc)}.mkm button.y.on{background:var(--mkr);color:#fff}.mkm small{grid-column:2/-1;color:var(--mut);text-align:center;margin-top:-4px}
-:root{--mkr:#d92d20;--mkc:#b42318}:root[data-theme="dark"]{--mkc:#ff9c92}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mkc:#ff9c92}}
-/* a wrong count: small, in the cell of the place it is in, beside its name. A right one shows nothing */
+.mkm{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:6px;align-items:center;padding:8px 2px 4px}.mkm b{font-size:15px;white-space:nowrap}.mkm button{font-size:15px;font-weight:800;min-height:44px;padding:6px 4px;border:0;background:var(--hl)}.mkm button{font-size:14px;white-space:nowrap}.mkm button.on{background:var(--ac);color:var(--acx)}.mkm button.k{color:var(--mkg)}.mkm button.k.on{background:var(--mkg);color:var(--mkgx)}.mkm button.y{color:var(--mkc)}.mkm button.y.on{background:var(--mkr);color:#fff}.mkm small{grid-column:2/-1;color:var(--mut);text-align:center;margin-top:-4px}
+:root{--mkr:#d92d20;--mkc:#b42318;--mkg:#12813c;--mkgx:#fff}:root[data-theme="dark"]{--mkc:#ff9c92;--mkg:#35d06f;--mkgx:#06210f}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mkc:#ff9c92;--mkg:#35d06f;--mkgx:#06210f}}
+/* a count's mark: small, in the cell of the place it is in, beside its name: red words for a wrong one, a green tick for a right one, nothing for the rest */
+.mkt{display:inline-block;color:var(--mkg);margin-inline-start:6px;vertical-align:-3px;line-height:0}
 .mkb{display:inline-block;font-style:normal;font-size:11px;line-height:1;font-weight:800;color:#fff;background:var(--mkr);border-radius:999px;padding:3px 7px 4px;margin-inline-start:6px;white-space:nowrap;vertical-align:1px}
 .whc.bare{border:0;padding:0;margin:0;background:none}.whc.bare .h{font-size:20px}
 .whf{display:flex;gap:6px;overflow-x:auto;margin:8px 0}.whf button{flex:none;border-radius:999px;font-size:14px;min-height:40px;padding:6px 12px}
@@ -381,7 +382,7 @@ input.pcon,input.pcon:focus,#ws_new .wf4 input.pcon{outline:0;background:var(--h
     <div class="row"><label class="chk"><input type="checkbox" id="s_autoc"> اللون يظهر لوحده من قايمة الأكواد</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_calc"> لوحة أرقام التطبيق والحاسبة بكل خانات الأرقام، بدل كيبورد الموبايل</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_drag"> ترتيب ألوان الإذن بكبسة طويلة وسحب</label></div>
-    <div class="row"><label class="chk"><input type="checkbox" id="s_mark"> سهم الجرد بالرصيد: تم جرد، أو جرد غلط بالأحمر</label></div>
+    <div class="row"><label class="chk"><input type="checkbox" id="s_mark"> سهم الجرد بالرصيد: تم جرد ✓، جرد غلط، أو ولا شي</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_fresh"> لما ترجع لخانة مكتوبة، أول رقم بيمسح القديم</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_drg"> سحب الحاسبة وصورة الإذن: تطويل وتقصير وإخفاء</label></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s_paste"> زر «لصق» بالحاسبة، للرقم اللي نسخته</label></div>
@@ -1105,7 +1106,7 @@ function whTake(r,want,batch){
   whDrop(q);wh.bal=r.bal||{};wh.t=Date.now();whs.warn=r.warn||[];
   if(r.log&&want){if(want.c)whs.one={c:want.c,l:r.log};else whs.log=r.log;if(whs.want===want)whs.want=null}
   var see=whUrl()!=="demo"&&typeof r.see==="number"?r.see:null;if(see!==wh.see){wh.see=see;whs.one=null;setTimeout(function(){whShow(true);renderTabs()},0)}
-  if(r.see===0)wh.mk={};if(r.mk){var sent=JSON.parse(whs.mks||"{}");wh.mk=r.mk;for(var mc in sent)if(wh.mq[mc]&&wh.mq[mc][1]===sent[mc][1])delete wh.mq[mc]}/* a script older than 6 says nothing of it: it waits here, seen on this phone only */
+  if(r.see===0)wh.mk={};if(r.mk){var sent=JSON.parse(whs.mks||"{}");wh.mk=r.mk;for(var mc in sent)if(wh.mq[mc]&&wh.mq[mc][1]===sent[mc][1]&&!(r.mk[mc]&&r.mk[mc][1]===sent[mc][1]&&r.mk[mc][0]!==sent[mc][0]))delete wh.mq[mc]}/* a script older than 6 says nothing of it: it waits here, seen on this phone only. So does a «ولا شي» that script 6 took for something else, until 7 is in */
   wsTake(r,q,batch);whSave();
 }
 
@@ -1269,7 +1270,7 @@ function wbDraw(){
   $("wb_f").innerHTML=[["all","كل الألوان",all],["in","داخلة",inn],["no","لسا ما دخلت",out]].map(function(x){return '<button type="button" data-f="'+x[0]+'" class="'+(whs.filt===x[0]?"on":"")+'">'+x[1]+" ("+x[2].length+")</button>"}).join("");
   var l=whFind(whs.filt==="in"?inn:whs.filt==="no"?out:inn.concat(out),q);
   $("wb_sum").innerHTML=!q?whSum(b,all):/\d/.test(dg(q))||l.length<2?"":whSum(b,l,q);
-  $("wb_l").innerHTML=l.map(function(c){return mkRow(c,'<button type="button" class="'+whCls(b,c)+'" data-c="'+c+'">'+whHead(b,c)+(whIn(b,c)||q||whMoved(b,c)||wh.names.some(function(n){return mkBad(c,n[0])})?whCells(b,c):"")+"</button>")}).join("")||'<div class="hint">ما في لون بهالكود أو الاسم.</div>';
+  $("wb_l").innerHTML=l.map(function(c){return mkRow(c,'<button type="button" class="'+whCls(b,c)+'" data-c="'+c+'">'+whHead(b,c)+(whIn(b,c)||q||whMoved(b,c)||wh.names.some(function(n){return mkAt(c,n[0])!==2})?whCells(b,c):"")+"</button>")}).join("")||'<div class="hint">ما في لون بهالكود أو الاسم.</div>';
 }
 $("wb_q").addEventListener("input",function(){var v=dg(this.value).replace(/\s/g,"");if(/^\d{13}$/.test(v))this.value=String(parseInt(v.substr(1,6),10));wbDraw()});
 $("wb_f").addEventListener("click",function(e){var b=e.target.closest("button");if(b){whs.filt=b.getAttribute("data-f");wbDraw()}});
@@ -1278,18 +1279,19 @@ $("wb_l").addEventListener("click",function(e){
   if(m){var c=+m.getAttribute("data-mk"),v=m.getAttribute("data-mv");if(v)mkSet(c,+m.getAttribute("data-mw"),v);whs.mk=v||whs.mk===c?0:c;wbDraw();return}
   if(b)whCode(+b.getAttribute("data-c"));
 });
-/* what he says of a colour's count in each place, since one can be right and the other wrong: «تم جرد» or «جرد غلط». Kept by "colour:place". mk = what the sheet holds, for every phone; mq = what was pressed here and hasn't reached it yet. [ok 1 or bad 0, when, who] */
+/* what he says of a colour's count in each place, since one can be right and the other wrong: «تم جرد», «جرد غلط», or «ولا شي», which takes a mark off on every phone. Kept by "colour:place". mk = what the sheet holds, for every phone; mq = what was pressed here and hasn't reached it yet. [ok 1, bad 0 or nothing 2, when, who] */
 function mkOn(){return cfg.mark!==false}
 function mkOf(c,w){return wh.mq[c+":"+w]||wh.mk[c+":"+w]||null}
-function mkBad(c,w){var m=mkOn()&&mkOf(c,w);return !!m&&!m[0]}
-function mkTag(c,w){return mkBad(c,w)?'<i class="mkb">جرد غلط</i>':""}
+function mkAt(c,w){var m=mkOn()&&mkOf(c,w);return m?m[0]:2}
+function mkTag(c,w){var m=mkAt(c,w);return m===0?'<i class="mkb">جرد غلط</i>':m===1?'<i class="mkt" role="img" aria-label="تم جرد"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.8l4.6 4.7L19 7.2"/></svg></i>':""}
 function mkCan(){return mkOn()&&wsCan()===2}
-function mkSet(c,w,v){var ok=v==="ok"?1:0,m=mkOf(c,w);if(m&&m[0]===ok)return;wh.mq[c+":"+w]=[ok,Date.now(),wh.who||""];whSave();whLater(200)}
+/* pressed over a mark he sees, it is always the newer one, even when this phone's clock is behind */
+function mkSet(c,w,v){var k=v==="ok"?1:v==="bad"?0:2,m=mkOf(c,w);if((m?m[0]:2)===k)return;wh.mq[c+":"+w]=[k,Math.max(Date.now(),m?m[1]+1:0),wh.who||""];whSave();whLater(200)}
 function mkRow(c,h){
   if(!mkCan())return h;var o=whs.mk===c;
   return '<div class="mkr">'+h+'<button type="button" class="mka'+(o?" on":"")+'" data-mk="'+c+'" aria-label="جرد '+c+'" aria-expanded="'+o+'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button>'
-    +(o?'<div class="mkm">'+wh.names.slice().sort(function(a,b){return b[0]-a[0]}).map(function(n){var m=mkOf(c,n[0]),k='<button type="button" data-mk="'+c+'" data-mw="'+n[0]+'" data-mv="';
-      return "<b>"+WHL[n[0]]+"</b>"+k+'ok" class="'+(m&&m[0]?"on":"")+'">تم جرد</button>'+k+'bad" class="y'+(m&&!m[0]?" on":"")+'">جرد غلط</button>'+(m?"<small>"+whTime(m[1])+(m[2]?" · "+esc(m[2]):"")+(wh.mq[c+":"+n[0]]?" · ⏳":"")+"</small>":"")}).join("")+"</div>":"")+"</div>";
+    +(o?'<div class="mkm">'+wh.names.slice().sort(function(a,b){return b[0]-a[0]}).map(function(n){var m=mkOf(c,n[0]),a=m?m[0]:2;
+      return "<b>"+WHL[n[0]]+"</b>"+[["ok",1,"k","تم جرد"],["bad",0,"y","جرد غلط"],["no",2,"","ولا شي"]].map(function(x){return '<button type="button" data-mk="'+c+'" data-mw="'+n[0]+'" data-mv="'+x[0]+'" aria-pressed="'+(a===x[1])+'" class="'+x[2]+(a===x[1]?" on":"")+'">'+x[3]+"</button>"}).join("")+(m&&a!==2?"<small>"+whTime(m[1])+(m[2]?" · "+esc(m[2]):"")+(wh.mq[c+":"+n[0]]?" · ⏳":"")+"</small>":"")}).join("")+"</div>":"")+"</div>";
 }
 var WHT={set:"رصيد أول",in:"وارد",out:"صادر",ret:"مرتجع"};
 function whRow(m,wait){return '<tr class="'+(m.off?"off":"")+'"><td>'+(m.t==="out"?"سحب ":m.t==="set"?"":"زيادة ")+whKg(m.g)+" كغ<br>"+whN(m.n)+" توب</td><td><b>"+m.c+"</b> "+esc(colorOf(m.c))+"<small>"+WHT[m.t]+" · "+esc(whName(m.w))+(m.k?" · "+esc(m.k):"")+(m.note?" · "+esc(m.note):"")+"</small></td><td><small>"+(wait?"⏳ ":"")+whTime(m.at)+(m.who?"<br>"+esc(m.who):"")+'</small></td><td>'+((m.t==="in"||m.t==="set")&&!wsRec()?"":'<button type="button" class="x" data-id="'+esc(m.id)+'" style="color:'+(m.off?"var(--ac)":"var(--er)")+'">'+(m.off?"رجّعها":"إلغاء")+"</button>")+"</td></tr>"}
