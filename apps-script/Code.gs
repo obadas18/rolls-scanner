@@ -501,8 +501,8 @@ function xl_(body) {
   } catch (err) { return null; }                                    // هالخانة زيادة: غلط فيها ما بيوقّف التسجيل
 }
 
-/* تم جرد (1) أو جرد غلط (0) لكل كود: صاحب الجرد بيختارها من سهم الرصيد، وكل الموبايلات اللي بتشوف الرصيد بتشوفها. ما بتلمس الرصيد ولا الحركات.
- * بتنحفظ بعيد عن التبويبات، وبتبويب الرصيد بيبيّن "جرد غلط" بعمود الحالة. الأحدث بيغلب */
+/* تم جرد (1) أو جرد غلط (0) لكل كود بكل مكان ("الكود:المكان"، لأن المحل ممكن يكون مظبوط والمخزن غلط): صاحب الجرد بيختارها من سهم الرصيد، وكل الموبايلات اللي بتشوف الرصيد بتشوفها. ما بتلمس الرصيد ولا الحركات.
+ * بتنحفظ بعيد عن التبويبات، وبتبويب الرصيد بيبيّن "جرد غلط" واسم المكان بعمود الحالة. الأحدث بيغلب */
 function marks_() {
   const cache = CacheService.getScriptCache(), was = cache.get('mk');
   if (was) return JSON.parse(was);
@@ -519,9 +519,9 @@ function marks_() {
 function markTake_(mk) {
   if (!mk || typeof mk !== 'object' || Array.isArray(mk)) return false;
   const now = marks_(), put = {};
-  Object.keys(mk).slice(0, 300).forEach(function (c) {
+  Object.keys(mk).slice(0, 600).forEach(function (c) {
     const x = mk[c];
-    if (!/^[1-9]\d{0,5}$/.test(c) || !Array.isArray(x)) return;
+    if (!/^[1-9]\d{0,5}:[1-9]$/.test(c) || !Array.isArray(x)) return;
     const at = Math.min(Number(x[1]) || Date.now(), Date.now());
     if (now[c] && now[c][1] >= at) return;
     put['mk:' + c] = JSON.stringify([x[0] ? 1 : 0, at, text_(x[2]).slice(0, 40)]);
@@ -571,7 +571,8 @@ function writeBalance_(ss, db, bal) {
       const x = has_(v);
       if (x) { r.push(x[0], x[1] / 1000); n += x[0]; g += x[1]; k++; } else r.push('ما انجرد', '');
     });
-    r.push(k ? n : '', k ? g / 1000 : '', (!k ? 'ما انجرد' : (k < db.names.length ? 'انجرد جزء' : 'مجرود') + (n < 0 ? ' · ناقص، راجعه' : '')) + (mk[x[0]] && !mk[x[0]][0] ? ' · جرد غلط' : ''));
+    const wrong = db.names.filter(function (w) { const m = mk[x[0] + ':' + w[0]]; return m && !m[0]; }).map(function (w) { return w[1]; });
+    r.push(k ? n : '', k ? g / 1000 : '', (!k ? 'ما انجرد' : (k < db.names.length ? 'انجرد جزء' : 'مجرود') + (n < 0 ? ' · ناقص، راجعه' : '')) + (wrong.length ? ' · جرد غلط: ' + wrong.join('، ') : ''));
     return r;
   });
   const all = [head].concat(rows);
