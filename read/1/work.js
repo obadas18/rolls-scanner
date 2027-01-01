@@ -6,8 +6,9 @@ function pgm(g){var h="P5 "+g.width+" "+g.height+" 255\n",o=new Uint8Array(h.len
 /* inside the Android app: newer phones don't hand the app's own files to a worker that another worker starts. So its parts are fetched here and it starts from memory, with nothing left to fetch. The build unpacks eng.traineddata.gz */
 function inApp(at){
   var part=function(f,k){return fetch(at+f).then(function(r){if(!r.ok)throw Error(f+" "+r.status);return r[k]()})};
-  return Promise.all([part("core.js","text"),part("worker.min.js","text"),part("eng.traineddata","arrayBuffer")]).then(function(p){
-    return Tesseract.createWorker([{code:"eng",data:new Uint8Array(p[2])}],1,{workerPath:URL.createObjectURL(new Blob([p[0],"\n;\n",p[1]],{type:"text/javascript"})),workerBlobURL:false,cacheMethod:"none",errorHandler:function(){}});
+  return Promise.all([part("core.js","text"),part("worker.min.js","text"),part("eng.traineddata","blob")]).then(function(p){
+    var d="var F=self.fetch.bind(self);self.fetch=function(u){return F(/\\.traineddata$/.test(u)?"+JSON.stringify(URL.createObjectURL(p[2]))+":u)};\n";
+    return Tesseract.createWorker("eng",1,{workerPath:URL.createObjectURL(new Blob([d,p[0],"\n;\n",p[1]],{type:"text/javascript"})),corePath:at+"core.js",langPath:at.slice(0,-1),gzip:false,workerBlobURL:false,cacheMethod:"none",errorHandler:function(){}});
   });
 }
 onmessage=function(e){
