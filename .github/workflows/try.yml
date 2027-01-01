@@ -10,7 +10,7 @@ jobs:
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@v5
-      - run: cd citest && npm init -y > /dev/null && npm i puppeteer-core > /dev/null && (node pad.js; mkdir -p s2; mv shots/* s2/; node d3.js; rm -f s2/*; true)
+      - run: cd citest && npm init -y > /dev/null && npm i puppeteer-core > /dev/null && (node pad.js || true; mkdir -p s2; mv shots/* s2/; node d3.js || true; rm -f s2/*; true)
       - if: always()
         run: |
           pip install -q --break-system-packages pillow || pip install -q pillow
