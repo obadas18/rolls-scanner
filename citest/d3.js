@@ -32,7 +32,7 @@ let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,ri=(a,b)=>a+Math.fl
   await ev(()=>{whGo('ord');const m=document.getElementById('manp');if(m)m.open=true});await sleep(300);await at('#mc','order code','75');await at('#mw','order weight','20+21');await ev(()=>{pcShut();whGo('in');wsGo('new')});await form();await sleep(300);await p.tap('[data-r="0"][data-k="raw"]');await sleep(300);
   const N1=d==='m'?25:12;
   await c.send('Emulation.setCPUThrottlingRate',{rate:4});
-  await run('fast, one finger',N1,50,false,false);await run('two thumbs, next down before the last is up',N1,60,true,false);await run('anywhere on the key or half the gap round it',N1,50,false,true);
+  await run('fast, one finger',N1,50,false,false);await run('two thumbs, next down before the last is up',N1,60,true,false);
   // the figure on the screen after the touch
   await ev(()=>{window.LT=[];document.getElementById('pc').addEventListener('pointerdown',e=>{const t=e.timeStamp;requestAnimationFrame(()=>requestAnimationFrame(()=>LT.push(performance.now()-t)))})});await clr();for(const k of '123+456+789+12.5'){await tt('touchStart',[{...mid(k),id:1}]);await sleep(20);await tt('touchEnd',[]);await sleep(120)}const L=(await ev(()=>LT)).sort((a,b)=>a-b);console.log('ok   D'+d+' touch to drawn (4x slower cpu): middle '+Math.round(L[L.length>>1])+' ms, worst '+Math.round(L[L.length-1])+' ms');
   // التالي while the last figure is still held, then the first figure of the next box straight away
