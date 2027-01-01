@@ -22,7 +22,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms)),U='http://localhost:8099/rolls-
   ok(await ev(()=>innerHeight-document.getElementById('pc').getBoundingClientRect().top<=360),'the pad is low',await ev(()=>document.getElementById('pc').offsetHeight));const k2=k0;
   await p.tap('#pc_x');await sleep(200);await p.tap('[data-r="0"][data-k="raw"]');await sleep(300);ok(await kh()===k2,'keeps his size');ok(await ev(()=>pc.mk),'what was there is marked');await key('4');ok(await ev(()=>pf.rows[0].raw)==='4','the first figure starts over');
   await drag('#pc_i',330,12);ok(!await open(),'pulled all the way down: closed');ok(await ev(()=>document.getElementById('pc').style.transform===''&&pf.rows[0].raw==='4'),'nothing lost');
-  await p.tap('[data-r="0"][data-k="n"]');await sleep(300);ok(await open()&&await kh()===k2,'opens again as before');await drag('#pc_e',70,4,8,0);ok(!await open(),'a quick pull down closes it');
+  await p.tap('[data-r="0"][data-k="n"]');await sleep(300);ok(await open()&&await kh()===k2,'opens again as before');await drag('#pc_t',70,4,8,0);ok(!await open(),'a quick pull down closes it');
   await ev(()=>{delete cfg.kh;window.scrollTo(0,0)});await sleep(150);await p.tap('[data-f="pn"]');await sleep(300);ok(await fits(),'the figures-only pad fits');await S('4-code');await ev(()=>pcShut());
   await p.tap('[data-r="0"][data-k="c"]');await sleep(300);ok(await fits(),'the colour pad fits');await S('5-colour');await ev(()=>pcShut());
   // balance
