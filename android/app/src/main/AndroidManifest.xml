@@ -13,6 +13,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTask"
             android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|uiMode"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -20,6 +21,19 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- a permit's picture shared from WhatsApp. Off until the page says this phone records permits. One window only (singleTask): two would write over each other's orders -->
+        <activity-alias
+            android:name=".SharePhoto"
+            android:targetActivity=".MainActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:label="إذن للوارد">
+            <intent-filter android:label="إذن للوارد">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+        </activity-alias>
         <!-- no downloadable emoji font: it ties the app to Google Play services, and Android closes the app whenever those restart -->
         <provider
             android:name="androidx.startup.InitializationProvider"

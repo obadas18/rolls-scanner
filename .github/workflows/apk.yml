@@ -23,7 +23,10 @@ jobs:
         with:
           gradle-version: "8.9"
       - name: Put the scanner page inside the app
-        run: mkdir -p android/app/src/main/assets && cp index.html android/app/src/main/assets/index.html
+        # the Android build unpacks .gz files by itself: unpacked here, so that the name is the one read/1/work.js asks for inside the app
+        run: |
+          A=android/app/src/main/assets; mkdir -p $A && cp index.html $A/ && cp -r read $A/
+          gunzip $A/read/1/eng.traineddata.gz
       - name: Signing key
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
