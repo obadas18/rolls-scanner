@@ -1793,7 +1793,7 @@ var phQ1=Promise.resolve();function phStore(f){if(!window.caches)return Promise.
 function phStop(){if(PH.job){clearTimeout(PH.job.t);PH.job.w.terminate();PH.job=null}}
 function phDrop(){phStop();if(PH.url)URL.revokeObjectURL(PH.url);PH.url="";PH.say="";PH.keep={};PH.hide=false;$("ph_i").removeAttribute("src");$("ph").hidden=true;document.body.classList.remove("phty");phStore(function(c){return c.delete("photo")}).catch(function(){})}
 function phPick(){wp.pick=Date.now();$("ph_f").value="";$("ph_f").click()}
-$("ph_f").addEventListener("change",function(){wp.pick=0;var f=this.files&&this.files[0];if(f)phNew(f)});
+$("ph_f").addEventListener("change",function(){wp.pick=0;var f=this.files&&this.files[0],r;if(!f)return;/* read at once: a phone takes back its leave to read the file after a few seconds, and he may still be choosing which permit it is for */r=new FileReader();r.onload=function(){phNew(new Blob([r.result],{type:f.type||"image/jpeg"}))};r.onerror=function(){phNew(f)};r.readAsArrayBuffer(f)});
 $("ph_f").addEventListener("cancel",function(){wp.pick=0});
 /* a new picture: over a permit he is in the middle of, he says which of the two it is for */
 function phNew(f){

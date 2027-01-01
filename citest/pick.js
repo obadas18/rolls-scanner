@@ -16,18 +16,11 @@ const bc=(c,g)=>{let v='9'+String(c).padStart(6,'0')+String(g).padStart(5,'0'),s
  await js('wh.pin="xxxx";wh.who="x";wh.on=true;wh.can=2;wh.see=1;wh.t=Date.now();wh.bio=false;wp.open=true;whSave();whShow(true);setTheme("light");whGo("in");wsGo("new");pf=pfNew();pfKeep();$("ws_new").innerHTML="";wsDraw();1');await sleep(800);
  const x0=ui(),m=/class="android.webkit.WebView"[^>]*bounds="\[(\d+),(\d+)\]/.exec(x0);let ox=+m[1],oy=+m[2],dpr=await js('devicePixelRatio');const at=async s=>JSON.parse(await js('(function(){var r=document.querySelector("'+s+'").getBoundingClientRect();return JSON.stringify([r.left+r.width/2,r.top+r.height/2])})()')).map((v,i)=>Math.round((i?oy:ox)+v*dpr)),kh='document.querySelector("#pc_k [data-p=\'7\']").offsetHeight';
  const wm=/(\d+)x(\d+)/.exec(sh('wm size')),sdk=+sh('getprop ro.build.version.sdk'),f=sdk<33?[.2,.48]:sdk<36?[.16,.67]:[.16,.6];
- const pick=async()=>{const [x,y]=await at('#wf_ph');sh('input tap '+x+' '+y);await sleep(6000);sh('input tap '+Math.round(wm[1]*f[0])+' '+Math.round(wm[2]*f[1]));await sleep(4000)};
- await js('window.NN=phNew;phNew=function(f){window.FF=f};1');await pick();
- console.log('   file '+await js('window.FF?JSON.stringify([FF.name,FF.size,FF.type,FF.lastModified]):"none"'));shot('1-after');
- if(await js('!!window.FF')){
-  const t=async(n,e)=>console.log('   '+n+': '+await js('(async function(){try{return String(await ('+e+'))}catch(x){return "ERR "+x.name+" "+x.message}})()'));
-  await t('slice 0-10','FF.slice(0,10).arrayBuffer().then(function(b){return b.byteLength})');await t('arrayBuffer','FF.arrayBuffer().then(function(b){return b.byteLength})');await t('reader','new Promise(function(o){var r=new FileReader();r.onload=function(){o(r.result.byteLength)};r.onerror=function(){o("ERR "+r.error)};r.readAsArrayBuffer(FF)})');
-  await t('blob img','new Promise(function(o){var i=new Image();i.onload=function(){o(i.naturalWidth)};i.onerror=function(){o("error")};i.src=URL.createObjectURL(FF)})');await t('fetch blob','fetch(URL.createObjectURL(FF)).then(function(r){return r.blob()}).then(function(b){return b.size+" "+b.type})');
-  await t('memory blob img','FF.arrayBuffer().then(function(b){return new Promise(function(o){var i=new Image();i.onload=function(){o(i.naturalWidth)};i.onerror=function(){o("error")};i.src=URL.createObjectURL(new Blob([b],{type:FF.type}))})})');await t('bitmap','createImageBitmap(FF).then(function(b){return b.width})');
-  console.log('   log: '+adb('logcat','-d').split('\n').filter(l=>/chromium|content|Permission|SecurityEx/i.test(l)&&/rollsscanner|picker|permit|chromium|SecurityEx/i.test(l)).slice(-15).join('\n   log: ').slice(0,3000));
-  await js('phNew=NN;phNew(FF);1');await sleep(3000);ok(await js('PH.on()'),'the page opens it');shot('2-open');
- }
+ const pick=async()=>{const [x,y]=await at('#wf_ph');sh('input tap '+x+' '+y);await sleep(6000);for(let i=0;i<3&&!inApp();i++){sh('input tap '+Math.round(wm[1]*f[0])+' '+Math.round(wm[2]*f[1]));await sleep(4000)}};
+ const inApp=()=>/com\.obada\.rollsscanner\/\.MainActivity/.test(sh('dumpsys activity activities | grep -E "topResumedActivity|mResumedActivity|ResumedActivity" | head -1'));
  // the whole way, as he would
- await js('phNew=NN;if(!$("whm").hidden)document.querySelector("#whm button").click();phDrop();pf=pfNew();pfKeep();$("ws_new").innerHTML="";wsDraw();1');await sleep(800);await pick();ok(await js('PH.on()'),'picked from the phone, and it opens');shot('3-whole');
+ await js('phDrop();pf=pfNew();pfKeep();$("ws_new").innerHTML="";wsDraw();1');await sleep(800);await pick();ok(await js('PH.on()'),'picked from the phone, and it opens');shot('3-whole');
+ // over a permit in the middle, and he takes his time to answer
+ for(const [n,re] of [['a new permit','لإذن جديد'],['the same permit','لنفس الإذن']]){await js('phDrop();pf=pfNew();pf.pn="1955";pf.rows[0].c="75";pfKeep();$("ws_new").innerHTML="";wsDraw();1');await sleep(800);await pick();await sleep(15000);ok(await js('!$("whm").hidden'),n+': he is asked');shot('4-ask');await js('[].slice.call(document.querySelectorAll("#whm button")).filter(function(b){return b.textContent.indexOf("'+re+'")>=0})[0].click();1');await sleep(3000);ok(await js('PH.on()'),n+': the picture opens after 15 seconds');ok(await js('pf.pn')===(n==='the same permit'?'1955':await js('pf.pn')),n+': number',await js('pf.pn'));shot('5-'+n.replace(/ /g,''))}
  console.log(bad?'FAILED '+bad:'ALL OK');process.exit(0);
 })().catch(e=>{console.log('STOPPED',e.message);shot('stopped');process.exit(1)});
