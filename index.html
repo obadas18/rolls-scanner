@@ -1992,7 +1992,7 @@ function wpEdit(p){
 /* received, day by day */
 /* a date as he writes it, 26/12, with its year when it is not this one; months are figures, never names */
 function wsShort(d,x){d=d.split("-");return +d[2]+"/"+ +d[1]+(x||+d[0]===new Date().getFullYear()?"":"/"+d[0])}
-function wsDayName(d){var t=wsDay(Date.now()),y=wsDay(Date.now()-864e5),x=d.split("-");return (d===t?"اليوم · ":d===y?"مبارح · ":"")+WDN[new Date(+x[0],x[1]-1,+x[2],12).getDay()]+" "+wsShort(d)}
+function wsDayName(d){var t=wsDay(Date.now()),y=wsDay(Date.now()-864e5),x=d.split("-");return (d===t?"اليوم · ":d===y?"مبارح · ":"")+WDN[new Date(+x[0],x[1]-1,+x[2],12).getDay()]+" "+wsShort(d,d===t||d===y)}
 function wpFind(l,q){
   q=dg(q).trim();if(!q)return l;var n=/^\d+$/.test(q),cs=n?null:whFind(whCodes({}),q),fold=function(s){return String(s).replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")};
   return l.filter(function(p){return n?p.pn.indexOf(q)>=0||p.rows.some(function(r){return String(r.ms||"").split(/\D+/).indexOf(q)>=0||r.ms===q})||p.rows.some(function(r){return r.c===+q}):fold(p.dy).indexOf(fold(q))>=0||p.rows.some(function(r){return cs.indexOf(r.c)>=0||fold(r.col||"").indexOf(fold(q))>=0})});
