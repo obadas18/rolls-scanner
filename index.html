@@ -1712,9 +1712,9 @@ function pcFit(){var H=window.innerHeight,k=Math.max(30,Math.min((H<560?33:H<660
 (function(){
   var G=$("pc_g"),P=$("pc"),W=$("pc_w"),g=null;
   function way(x,y){return g.s!==null&&Math.abs(x)>Math.abs(y)*1.2?"s":x>0&&x>Math.abs(y)*1.4&&cfg.swp!==false?"x":y>0&&y>Math.abs(x)&&cfg.drg!==false?"y":"no"}
-  G.addEventListener("pointerdown",function(e){if(g||e.button>0||e.target.closest("#pc_x,#pc_v"))return;var E=$("pc_e"),u=E.contains(e.target)&&E.scrollWidth>E.clientWidth+1;g={id:e.pointerId,y:e.clientY,x:e.clientX,t:e.target.closest("[data-ti],[data-un]"),s:u?E.scrollLeft:null,ax:"",h:[[Date.now(),e.clientY]]};try{G.setPointerCapture(e.pointerId)}catch(x){}});
+  G.addEventListener("pointerdown",function(e){if(g||e.button>0)return;var E=$("pc_e"),b=e.target.closest("#pc_x,#pc_v"),u=E.contains(e.target)&&E.scrollWidth>E.clientWidth+1;g={id:e.pointerId,y:e.clientY,x:e.clientX,t:e.target.closest("[data-ti],[data-un]"),s:u?E.scrollLeft:null,ax:"",h:[[Date.now(),e.clientY]]};pc.sk=0;if(!b)try{G.setPointerCapture(e.pointerId)}catch(x){}});/* a pull may start on لصق or the arrow: only a press presses them */
   G.addEventListener("pointermove",function(e){
-    if(!g||g.id!==e.pointerId)return;var x=e.clientX-g.x,y=e.clientY-g.y,on;if(!g.ax){if(x*x+y*y<100)return;g.ax=way(x,y);if(g.ax==="y")P.classList.remove("bk","in")}
+    if(!g||g.id!==e.pointerId)return;var x=e.clientX-g.x,y=e.clientY-g.y,on;if(!g.ax){if(x*x+y*y<100)return;g.ax=way(x,y);try{G.setPointerCapture(e.pointerId)}catch(z){}if(g.ax==="y")P.classList.remove("bk","in")}
     if(g.ax==="s")$("pc_e").scrollLeft=g.s-x;/* a long sum: its older figures */
     else if(g.ax==="x"){on=x>8&&x>Math.abs(y);W.style.opacity=on?Math.min(.5,x/160):0;W.style.width=on?Math.min(100,x/1.2)+"%":0}
     else if(g.ax==="y"){g.h.push([Date.now(),e.clientY]);if(g.h.length>6)g.h.shift();P.style.transform=y>0?"translateY("+y.toFixed(0)+"px)":""}
@@ -1722,7 +1722,7 @@ function pcFit(){var H=window.innerHeight,k=Math.max(30,Math.min((H<560?33:H<660
   function end(e){
     if(!g||g.id!==e.pointerId)return;var q=g,x=e.clientX-q.x,y=e.clientY-q.y,a=q.h[0],z=q.h[q.h.length-1],v=(z[1]-a[1])/Math.max(1,z[0]-a[0]),up=e.type==="pointerup",ax=q.ax||(up&&x*x+y*y>=100?way(x,y):"");g=null;/* a busy phone can skip the steps of the pull */
     W.style.opacity=W.style.width="";
-    if(!ax){if(up&&q.t){if(q.t.hasAttribute("data-un"))pcBackUn();else pcTerm(+q.t.getAttribute("data-ti"))}return}
+    if(ax)pc.sk=Date.now();if(!ax){if(up&&q.t){if(q.t.hasAttribute("data-un"))pcBackUn();else pcTerm(+q.t.getAttribute("data-ti"))}return}
     if(ax==="x"&&up&&x>=56&&x>Math.abs(y)*1.6)pcWipe();
     if(ax!=="y")return;
     P.classList.add("bk");
@@ -1781,7 +1781,7 @@ document.addEventListener("focusout",function(){setTimeout(function(){if(pc.el&&
   k.addEventListener("pointerdown",function(e){if(e.target.closest("#pc_go")&&e.pointerType!=="mouse"){up();go=e.pointerId;G.classList.add("dn");return}var b=key(e);up();if(!b||e.button>0)return;on=b;b.classList.add("dn");pcKey(b.getAttribute("data-p"));if(b.getAttribute("data-p")==="b")h=setTimeout(function(){pcKey("c")},550)});
   ["pointerup","pointercancel"].forEach(function(n){window.addEventListener(n,function(e){if(go===null||e.pointerId!==go){up();return}go=null;G.classList.remove("dn");var r=G.getBoundingClientRect();if(n==="pointerup"&&e.clientX>r.left-16&&e.clientX<r.right+16&&e.clientY>r.top-16&&e.clientY<r.bottom+16){goT=Date.now();pcKey("n")}})});
   k.addEventListener("contextmenu",function(e){e.preventDefault()});
-  k.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||b.disabled||b.id==="pc_go"&&e.detail&&Date.now()-goT<500)return;if(b.id==="pc_x")pcShut();else if(b.id==="pc_v")pcClip();else if(b.getAttribute("data-p")==="a")pcAbc();else if(b.hasAttribute("data-un")){if(!e.detail)pcBackUn()}else if(b.id==="pc_go"||!e.detail)pcKey(b.getAttribute("data-p"))})})();
+  k.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||b.disabled||e.detail&&Date.now()-(pc.sk||0)<400&&$("pc_g").contains(b)||b.id==="pc_go"&&e.detail&&Date.now()-goT<500)return;if(b.id==="pc_x")pcShut();else if(b.id==="pc_v")pcClip();else if(b.getAttribute("data-p")==="a")pcAbc();else if(b.hasAttribute("data-un")){if(!e.detail)pcBackUn()}else if(b.id==="pc_go"||!e.detail)pcKey(b.getAttribute("data-p"))})})();
 /* the permit's picture. It stays on this phone, in the browser's own store, until the permit is recorded. read/1/work.js reads what is printed on it; he goes over it and records it himself */
 var PH={url:"",w:0,h:0,s:1,x:0,y:0,k:"all",keep:{},job:null,hide:false,say:"",on:function(){return !!PH.url&&cfg.ph!==false&&!$("ph").hidden&&!PH.hide}};
 var phReader="read/1/work.js";
