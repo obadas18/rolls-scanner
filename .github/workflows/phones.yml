@@ -4,31 +4,18 @@ on:
     branches: ["claude/scanner-whatsapp-photo-5lgfuv"]
 permissions:
   contents: read
+  actions: read
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
-        with: { distribution: temurin, java-version: "17" }
-      - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: "8.9" }
-      - run: A=android/app/src/main/assets; mkdir -p $A && cp index.html $A/ && cp -r read $A/ && gunzip $A/read/1/eng.traineddata.gz
       - env:
-          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
-            echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
-          fi
-      - env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          VERSION_CODE: "200"
-        run: gradle -p android assembleRelease --no-daemon
-      - run: |
-          cp android/app/build/outputs/apk/release/app-release.apk new.apk
-          curl -sSLf -o old.apk https://github.com/obadas18/rolls-scanner/releases/latest/download/rolls-scanner.apk
+          curl -sSLf -o new.apk https://github.com/obadas18/rolls-scanner/releases/latest/download/rolls-scanner.apk
+          ID=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=rolls-scanner-apk&per_page=50" -q '[.artifacts[]|select(.expired|not)|select(.created_at<"2026-12-28")][0].id'); echo "79 from artifact $ID"
+          gh api repos/$GITHUB_REPOSITORY/actions/artifacts/$ID/zip > o.zip; unzip -p o.zip rolls-scanner.apk > old.apk; md5sum old.apk new.apk
           S=$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner
           for f in old new; do echo "== $f"; $S verify --print-certs $f.apk | grep 'SHA-256' | head -1; $(dirname $S)/aapt2 dump badging $f.apk | grep -E "^package|uses-permission"; ls -l $f.apk; done
       - uses: actions/upload-artifact@v4
@@ -39,7 +26,7 @@ jobs:
     timeout-minutes: 35
     strategy:
       fail-fast: false
-      matrix: { api: [30, 34, 36], part: [pick] }
+      matrix: { api: [30, 34, 36], part: [apk] }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v4
