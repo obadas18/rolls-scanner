@@ -1376,7 +1376,7 @@ function wsRec(){var c=wsCan();return c===null||c===2}
 function wsLocked(){return !!wsCan()&&wh.bio&&!wp.open}
 function wsDay(t){var d=new Date(t),p=function(n){return (n<10?"0":"")+n};return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}
 function wsKg(g){return String(Math.round(g)/1000)}/* for the copied text: no thousands mark, nothing rounded */
-var WDN=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"],WMN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+var WDN=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 function wsSum(l,k){return l.reduce(function(a,x){return a+(x[k]||0)},0)}
 
 /* a number, or a plain sum like 250+250. null = empty, NaN = not understood */
@@ -1990,7 +1990,8 @@ function wpEdit(p){
 }
 
 /* received, day by day */
-function wsShort(d){d=d.split("-");return +d[2]+"/"+ +d[1]}
+/* a date as he writes it, 26/12, with its year when it is not this one; months are figures, never names */
+function wsShort(d,x){d=d.split("-");return +d[2]+"/"+ +d[1]+(x||+d[0]===new Date().getFullYear()?"":"/"+d[0])}
 function wsDayName(d){var t=wsDay(Date.now()),y=wsDay(Date.now()-864e5),x=d.split("-");return (d===t?"اليوم · ":d===y?"مبارح · ":"")+WDN[new Date(+x[0],x[1]-1,+x[2],12).getDay()]+" "+wsShort(d)}
 function wpFind(l,q){
   q=dg(q).trim();if(!q)return l;var n=/^\d+$/.test(q),cs=n?null:whFind(whCodes({}),q),fold=function(s){return String(s).replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")};
@@ -1998,7 +1999,7 @@ function wpFind(l,q){
 }
 function wpDraw(){
   var A=prmAll(),D=prmDyes(A),d=D[1],l=wp.dy?A.filter(function(p){return p.dy===wp.dy}):A,t=wsDay(Date.now()),T=l.filter(function(p){return p.day===t}),M=l.filter(function(p){return p.day.substr(0,7)===t.substr(0,7)}),cnt=function(n){return n===1?"إذن واحد":n===2?"إذنين":n<=10?n+" أذونات":n+" إذن"};
-  $("wp_t").innerHTML='<div class="wtot" style="margin-top:0"><div><b>'+whKg(wsSum(T,"g"))+" كغ</b><span>اليوم · "+wsSum(T,"n")+" توب</span></div><div><b>"+whKg(wsSum(M,"g"))+" كغ</b><span>"+WMN[new Date().getMonth()]+" · "+wsSum(M,"n")+" توب · "+cnt(M.length)+"</span></div></div>";
+  $("wp_t").innerHTML='<div class="wtot" style="margin-top:0"><div><b>'+whKg(wsSum(T,"g"))+" كغ</b><span>اليوم · "+wsSum(T,"n")+" توب</span></div><div><b>"+whKg(wsSum(M,"g"))+" كغ</b><span>شهر "+(new Date().getMonth()+1)+" · "+wsSum(M,"n")+" توب · "+cnt(M.length)+"</span></div></div>";
   $("wp_c").innerHTML=[["","الكل",A.length]].concat(D[0].filter(function(x){return d[x]}).map(function(x){return [x,x,d[x]]})).map(function(x){return '<button type="button" data-y="'+esc(x[0])+'" class="'+(x[0]===wp.dy?"on":"")+'">'+esc(x[1])+" <small>"+x[2]+"</small></button>"}).join("");
   var F=wpFind(l,wp.q),b=whEff(),day="",h=wp.q?'<div class="hint">'+(F.length?cnt(F.length)+" · "+whKg(wsSum(F,"g"))+" كغ":"ما في إذن بهالرقم أو اللون")+"</div>":A.length?"":'<div class="hint" style="text-align:center;padding:20px">لسا ما تسجّل ولا إذن</div>';
   if(wp.q&&F.length===1)wp.id=F[0].k;
@@ -2051,8 +2052,8 @@ function wdDraw(){
   var by=function(f){var o={};l.forEach(function(p){f(o,p)});return o},days=by(function(o,p){o[p.day]=(o[p.day]||0)+p.g}),dy=by(function(o,p){o[p.dy||"بدون مصبغة"]=(o[p.dy||"بدون مصبغة"]||0)+p.g}),co=by(function(o,p){p.rows.forEach(function(r){o[r.c]=(o[r.c]||0)+r.g})});
   var top=function(o,n){return Object.keys(o).sort(function(a,b){return o[b]-o[a]}).slice(0,n)},mx=function(o){return Math.max.apply(null,Object.keys(o).map(function(k){return o[k]}).concat(1))};
   var hb=function(o,k,t,i){return '<div class="whb"><span>'+esc(t)+'</span><p><i style="width:'+Math.max(2,100*o[k]/mx(o))+"%;animation-delay:"+i*60+'ms"></i></p><b>'+Math.round(o[k]/1000).toLocaleString("en-US")+" كغ</b></div>"},old=A.length&&A[A.length-1].day.substr(0,7)<key;
-  $("ws_dash").innerHTML='<div class="whero"><div class="l"><button type="button" data-m="-1"'+(old?"":" disabled")+' aria-label="الشهر اللي قبل">›</button><span>استلمت ب'+WMN[m.getMonth()]+(m.getFullYear()!==now.getFullYear()?" "+m.getFullYear():"")+'</span><button type="button" data-m="1"'+(wp.mon<0?"":" disabled")+' aria-label="الشهر اللي بعد">‹</button></div><div class="n"><b data-n="'+Math.round(G/1000)+'">0</b> <small>كغ</small></div><div class="t"><div><b data-n="'+l.length+'">0</b>إذن</div><div><b data-n="'+N+'">0</b>توب</div><div><b>'+(N?whN(G/N/1000):0)+"</b>متوسط التوب</div></div></div>"
-    +(l.length?'<h2>كل يوم استلام (كغ)</h2><div class="card"><div class="wbars">'+Object.keys(days).sort().map(function(d,i){return "<div><b>"+Math.round(days[d]/1000).toLocaleString("en-US")+'</b><i style="height:'+Math.max(4,Math.round(108*days[d]/mx(days)))+"px;animation-delay:"+i*45+'ms"></i>'+wsShort(d)+"</div>"}).join("")+'</div></div><h2>من وين إجا</h2><div class="card">'+top(dy,8).map(function(k,i){return hb(dy,k,k,i)}).join("")+'</div><h2>أكتر الألوان</h2><div class="card">'+top(co,5).map(function(k,i){return hb(co,k,k+" "+colorOf(+k),i)}).join("")+"</div>":'<div class="hint" style="text-align:center;padding:20px">ما في أذونات بهالشهر</div>');
+  $("ws_dash").innerHTML='<div class="whero"><div class="l"><button type="button" data-m="-1"'+(old?"":" disabled")+' aria-label="الشهر اللي قبل">›</button><span>استلمت بشهر '+(m.getMonth()+1)+(m.getFullYear()!==now.getFullYear()?"/"+m.getFullYear():"")+'</span><button type="button" data-m="1"'+(wp.mon<0?"":" disabled")+' aria-label="الشهر اللي بعد">‹</button></div><div class="n"><b data-n="'+Math.round(G/1000)+'">0</b> <small>كغ</small></div><div class="t"><div><b data-n="'+l.length+'">0</b>إذن</div><div><b data-n="'+N+'">0</b>توب</div><div><b>'+(N?whN(G/N/1000):0)+"</b>متوسط التوب</div></div></div>"
+    +(l.length?'<h2>كل يوم استلام (كغ)</h2><div class="card"><div class="wbars">'+Object.keys(days).sort().map(function(d,i){return "<div><b>"+Math.round(days[d]/1000).toLocaleString("en-US")+'</b><i style="height:'+Math.max(4,Math.round(108*days[d]/mx(days)))+"px;animation-delay:"+i*45+'ms"></i>'+wsShort(d,1)+"</div>"}).join("")+'</div></div><h2>من وين إجا</h2><div class="card">'+top(dy,8).map(function(k,i){return hb(dy,k,k,i)}).join("")+'</div><h2>أكتر الألوان</h2><div class="card">'+top(co,5).map(function(k,i){return hb(co,k,k+" "+colorOf(+k),i)}).join("")+"</div>":'<div class="hint" style="text-align:center;padding:20px">ما في أذونات بهالشهر</div>');
   wdCount();
 }
 function wdCount(){
