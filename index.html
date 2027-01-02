@@ -553,20 +553,21 @@ function copy(t,m,cb){
 $("cs").onclick=function(){copy(groups().map(function(x){return [x.c,colorOf(x.c),x.n,x.w.toFixed(3)].join("\t")}).join("\n"),"اننسخ الملخص، الصقه بالإكسل")};
 $("ca").onclick=function(){var q=seqs();copy(scans.map(function(s,i){return [s.b,s.c,colorOf(s.c),s.w.toFixed(3),q[i]].join("\t")}).join("\n"),"اننسخت كل المسحات")};
 var loc="";try{loc=localStorage.getItem("rolls_loc")||""}catch(e){}
-/* a return opens with the word, then the customer, then the place. صادر: the place, then the customer. محل is the usual place and isn't written, except in an order with rolls from both places: there each place stands over its own colours, مخزن first, and one total closes it all. A roll that took nothing off the balance goes under the place on the order's button */
+/* a return opens with the word, then the customer, then the place. صادر: the place, then the customer. محل is the usual place and isn't written, except in an order with rolls from both places (his words, Jan 2: both are always written, محل above and مخزن under it): there the customer is on top, each place stands over its own colours, and one total closes it all. A roll goes under the place it was read on, also when it took nothing off the balance; one that has no place goes under the order's button */
 function waRows(l){return groups(l).map(function(x){return "• "+x.c+(colorOf(x.c)?" ("+colorOf(x.c)+")":"")+": "+(x.n?x.n+" توب — ":"")+x.w.toFixed(3)+" كغ\n"}).join("")}
 /* where the rolls of a side (صادر or مرتجع) really went or came from: both places, or the one place's label */
-function waPl(l){if(!wh.on)return loc;var n={};whLive({s:l}).forEach(function(s){n[s.xw]=1});return n[1]&&n[2]?"both":WHL[n[1]?1:n[2]?2:0]||loc}
+function waPl(l){if(!wh.on)return loc;var n={};l.forEach(function(s){n[whAtS(s)]=1});return n[1]&&n[2]?"both":WHL[n[1]?1:n[2]?2:0]||loc}
 function waBuild(){
   var O=scans.filter(isOut),R=scans.filter(isRet),cn=($("cust").value||"").trim(),T=net(scans),p=whPlace(curOrder()),
-    of=function(l,n){return waRows(l.filter(function(s){return (s.xw||p)===n}))},
-    head=function(pl){return pl==="both"?WHL[1]+"\n":pl===WHL[2]||!pl?"":pl+"\n"},
-    body=function(l,pl){return pl==="both"?of(l,1)+"محل\n"+of(l,2):waRows(l)},po=waPl(O.length?O:R),pr=waPl(R),t;
+    of=function(l,n){return waRows(l.filter(function(s){return (whAtS(s)||p)===n}))},
+    head=function(pl,two){return pl===WHL[2]?two?"محل\n":"":pl?pl+"\n":""},
+    body=function(l,pl){return pl==="both"?"محل\n"+of(l,2)+WHL[1]+"\n"+of(l,1):waRows(l)},po=waPl(O.length?O:R),pr=waPl(R),t;
   cn=cn?"*"+cn+"*\n":"";
-  if(R.length&&!O.length)return "*مرتجع*\n"+cn+head(pr)+waEnd(body(R,pr),pr==="both"||groups(R).length>1,sNs(R),-T.w);
-  t=head(po)+cn;if(!R.length)return t+waEnd(body(O,po),po==="both"||groups(O).length>1,T.n,T.w);
-  /* both kinds in one order: what went out, then what came back, then one total less the returns. The returns name their place only when it is another one */
-  return t+body(O,po)+"\n*مرتجع*\n"+(pr===po&&pr!=="both"?"":pr===WHL[2]?"محل\n":head(pr))+waEnd(body(R,pr),true,T.n,T.w);
+  if(R.length&&!O.length)return "*مرتجع*\n"+cn+(pr==="both"?"":head(pr))+waEnd(body(R,pr),pr==="both"||groups(R).length>1,sNs(R),-T.w);
+  if(!R.length)return (po==="both"?cn:head(po)+cn)+waEnd(body(O,po),po==="both"||groups(O).length>1,T.n,T.w);
+  /* both kinds in one order: what went out, then what came back, then one total less the returns. All of it in one place: the place once, on top. Otherwise each kind names its own */
+  if(pr===po&&pr!=="both")return head(po)+cn+body(O,po)+"\n*مرتجع*\n"+waEnd(body(R,pr),true,T.n,T.w);
+  t=function(l,pl){return (pl==="both"?"":head(pl,true))+body(l,pl)};return cn+t(O,po)+"\n*مرتجع*\n"+waEnd(t(R,pr),true,T.n,T.w);
 }
 function waEnd(b,tot,n,w){return tot?b+"\n*الإجمالي:* "+(n?whN(n)+" توب — ":"")+(w<0?"\u200e-":"")+Math.abs(w).toFixed(3)+" كغ":b.replace(/\n$/,"")}
 function setGo(){$("go").href="https://wa.me/?text="+encodeURIComponent(waBuild())}
@@ -1140,7 +1141,7 @@ function whMv(s){return {id:s.x,t:s.xt,c:s.c,w:s.xw,n:sN(s),g:Math.round(s.w*100
 function whAdd(s,late){
   var o=curOrder();if(!wh.on||!o||s.x)return;
   if(!o.mv&&scans.length===1)o.mv="out";
-  var t=whKind(o,s);if(!t)return;var pl=whPlace(o);
+  var t=whKind(o,s);if(!t)return;var pl=late&&whAtS(s)||whPlace(o);/* taken later: from the place it was read on, not the one on the button now */
   s.x="w-"+wh.dev+"-"+Date.now().toString(36)+"-"+whRnd(8);s.xw=pl;s.xt=t;s.xa=late?Date.now():s.t;delete s.xv;
   if(!whPush({op:"add",id:s.x,t:t,c:s.c,col:colorOf(s.c),n:sN(s),g:Math.round(s.w*1000),w:pl,at:s.xa,b:s.b.charAt(0)==="m"?"":s.b,k:s.k,m:s.m}))delete s.x;
 }
@@ -1164,18 +1165,20 @@ $("last").addEventListener("click",function(e){var u=e.target.getAttribute("data
   if(u){for(var i=scans.length-1;i>=0;i--)if(scans[i].x===u){whDel(scans.splice(i,1));save();render();$("last").innerHTML='<span class="hint">انلغى التوب، وما انحسب بالرصيد.</span>';break}}});
 /* the place of an order is its own 📦 مخزن / 🏪 محل button: what it shows is where the next roll comes out of (or goes back to) */
 function whPlace(o){return o&&o.loc===WHL[2]?2:1}
+/* the place of one roll: where the balance has it, or, when it took nothing off the balance, what the button showed when it was read (l). 0 = not known */
+function whAtS(s){return s.x&&!s.xv?s.xw:s.l===WHL[1]?1:s.l===WHL[2]?2:0}
 function whPlaces(o){var n={};whLive(o).forEach(function(s){n[s.xw]=(n[s.xw]||0)+1});return n}
 function whMixed(){if(!wh.on)return null;var n=whPlaces(curOrder());return n[1]&&n[2]?n:null}
 function whTag(s){return whMixed()&&s.x?" <small>"+esc(WHL[s.xw]||"")+"</small>":""}
 function whFlip(){
   if(!wh.on)return false;
   var o=curOrder(),to=whPlace(o)===1?2:1;if(!loc&&!whType(o)&&!retOn())to=1;
-  var l=whLive(o).filter(function(s){return s.xw!==to}),go=function(move){
-    if(move&&!whPush({op:"edit",ids:l.map(function(s){return s.x}),w:to,mv:l.map(whMv)}))return;
-    if(move)l.forEach(function(s){s.xw=to});setLoc(WHL[to]);save();render();whShow(true)};
+  var l=((o&&o.s)||[]).filter(function(s){var a=whAtS(s);return a&&a!==to}),v=whLive({s:l}),go=function(move){
+    if(move&&v.length&&!whPush({op:"edit",ids:v.map(function(s){return s.x}),w:to,mv:v.map(whMv)}))return;
+    if(move){v.forEach(function(s){s.xw=to});l.forEach(function(s){s.l=WHL[to]})}setLoc(WHL[to]);save();render();whShow(true)};
   if(!l.length){go(false);return true}
   var r=l.every(isRet),b=l.some(isRet);
-  whAsk("بدك تقلب على "+whAt(to)+"؟","بهالطلبية "+sNs(l)+" توب "+(r?"راجعين على ":b?"مسجّلين على ":"مسحوبين من ")+whAt(l[0].xw)+".",[["كمّل الطلبية",function(){go(false)},"p"],["نقل كل الطلبية",function(){go(true)}],["تراجع",null]]);
+  whAsk("بدك تقلب على "+whAt(to)+"؟","بهالطلبية "+sNs(l)+" توب "+(r?"راجعين على ":b||v.length<l.length?"مسجّلين على ":"مسحوبين من ")+whAt(whAtS(l[0]))+".",[["كمّل الطلبية",function(){go(false)},"p"],["نقل كل الطلبية",function(){go(true)}],["تراجع",null]]);
   return true;
 }
 /* a barcode from a Bluetooth scanner while another page is open only looks the colour up */
@@ -1212,8 +1215,8 @@ function whShow(keep){
   $("whnav").hidden=!on;$("whs").hidden=!on;$("p_scan").hidden=!sc;$("p_in").hidden=whPage!=="in";$("p_bal").hidden=whPage!=="bal";$("tabr").style.display=sc?"":"none";
   $("whnav").querySelectorAll("button").forEach(function(b){var k=b.getAttribute("data-p");b.style.display=k==="out"||wh.f[k]&&(k!=="in"||wsCan()!==0)&&(k!=="bal"||whSee())?"":"none";b.classList.toggle("on",k===whPage)});
   var ty=whType(o);$("wht").hidden=!on||!wh.f.out;$("wht").className=ty?"":"no";$("wht").textContent=ty?"السحب من الرصيد: شغّال":"⏸ إيقاف السحب من الرصيد";rtUI();
-  /* an order that moves stock always has a place; one with no place yet takes that of its rolls, or مخزن */
-  if(on&&o&&!o.loc&&(whType(o)||retOn())){var lv=whLive(o);setLoc(WHL[lv.length?lv[lv.length-1].xw:1]||WHL[1])}
+  /* an order that moves stock always has a place, and so has an empty one; one with no place yet takes that of its rolls, or مخزن */
+  if(on&&o&&!o.loc&&(whType(o)||retOn()||!(o.s&&o.s.length))){var lv=whLive(o);setLoc(WHL[lv.length?lv[lv.length-1].xw:1]||WHL[1])}
   var lk=$("lk");if(on||loc===WHL[2]){lk.innerHTML=(loc===WHL[2]?WHL[2]:WHL[1])+(on?" <small>⇄</small>":"");lk.className=loc?"whp"+whPlace(o):""}else if(lk.className.indexOf("whp")===0||lk.children.length||lk.textContent!==WHL[1]){lk.textContent=WHL[1];lk.className=loc===WHL[1]?"on":""}
   whMix();
   document.querySelectorAll("[data-whw]").forEach(function(d){d.innerHTML=wh.names.map(function(n){return '<button type="button" data-w="'+n[0]+'" class="whp'+n[0]+(n[0]===wh.w?" on":"")+'">'+WHL[n[0]]+"</button>"}).join("")});
@@ -1236,7 +1239,7 @@ function whSetW(w){if(wh.w===w)return;wh.w=w;whSave();whShow(true)}
 function whMix(){var n=whMixed(),q=function(w){return sNs(whLive(curOrder()).filter(function(s){return s.xw===w}))},e=$("whmix");e.hidden=!n;if(n)e.textContent="⚠ هالطلبية من مكانين: "+q(1)+" توب من المخزن، و"+q(2)+" من المحل"}
 $("wht").onclick=function(){var o=curOrder(),v=whType(o)?"none":"out";o.mv=wh.mv=v;whSave();save();whShow(true);
   var l=scans.filter(function(s){return !s.x&&!s.r});if(v!=="out"||!l.length)return;
-  whAsk("في "+sNs(l)+" توب ما انسحبوا من الرصيد","بدك ينسحبوا كمان من "+whAt(whPlace(o))+"؟",[["اسحب الكل",function(){l.forEach(function(s){whAdd(s,true)});save();render();whShow(true)},"p"],["الجاية بس",null]])};
+  whAsk("في "+sNs(l)+" توب ما انسحبوا من الرصيد","بدك ينسحبوا كمان من "+(function(){var n={};l.forEach(function(s){n[whAtS(s)||whPlace(o)]=1});return n[1]&&n[2]?"المحل والمخزن، كل توب من مكانه":whAt(n[1]?1:2)})()+"؟",[["اسحب الكل",function(){l.forEach(function(s){whAdd(s,true)});save();render();whShow(true)},"p"],["الجاية بس",null]])};
 
 /* all colours, with a search by code or name */
 function whNorm(s){return dg(s||"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g," ").trim().toLowerCase()}
