@@ -553,13 +553,13 @@ function copy(t,m,cb){
 $("cs").onclick=function(){copy(groups().map(function(x){return [x.c,colorOf(x.c),x.n,x.w.toFixed(3)].join("\t")}).join("\n"),"اننسخ الملخص، الصقه بالإكسل")};
 $("ca").onclick=function(){var q=seqs();copy(scans.map(function(s,i){return [s.b,s.c,colorOf(s.c),s.w.toFixed(3),q[i]].join("\t")}).join("\n"),"اننسخت كل المسحات")};
 var loc="";try{loc=localStorage.getItem("rolls_loc")||""}catch(e){}
-/* a return opens with the word, then the customer, then the place. صادر: the place, then the customer. محل is the usual place and isn't written, except in an order with rolls from both places: there each place stands over its own colours, مخزن first, and one total closes it all. A roll that took nothing off the balance goes under the place on the order's button */
+/* a return opens with the word, then the customer, then the place. صادر: the place, then the customer. محل is the usual place and isn't written, except in an order with rolls from both places: there each place stands over its own colours, مخزن first, and one total closes it all. A roll goes under the place it was read on, also when it took nothing off the balance; one that has no place goes under the order's button */
 function waRows(l){return groups(l).map(function(x){return "• "+x.c+(colorOf(x.c)?" ("+colorOf(x.c)+")":"")+": "+(x.n?x.n+" توب — ":"")+x.w.toFixed(3)+" كغ\n"}).join("")}
 /* where the rolls of a side (صادر or مرتجع) really went or came from: both places, or the one place's label */
-function waPl(l){if(!wh.on)return loc;var n={};whLive({s:l}).forEach(function(s){n[s.xw]=1});return n[1]&&n[2]?"both":WHL[n[1]?1:n[2]?2:0]||loc}
+function waPl(l){if(!wh.on)return loc;var n={};l.forEach(function(s){n[whAtS(s)]=1});return n[1]&&n[2]?"both":WHL[n[1]?1:n[2]?2:0]||loc}
 function waBuild(){
   var O=scans.filter(isOut),R=scans.filter(isRet),cn=($("cust").value||"").trim(),T=net(scans),p=whPlace(curOrder()),
-    of=function(l,n){return waRows(l.filter(function(s){return (s.xw||p)===n}))},
+    of=function(l,n){return waRows(l.filter(function(s){return (whAtS(s)||p)===n}))},
     head=function(pl){return pl==="both"?WHL[1]+"\n":pl===WHL[2]||!pl?"":pl+"\n"},
     body=function(l,pl){return pl==="both"?of(l,1)+"محل\n"+of(l,2):waRows(l)},po=waPl(O.length?O:R),pr=waPl(R),t;
   cn=cn?"*"+cn+"*\n":"";
@@ -1164,18 +1164,20 @@ $("last").addEventListener("click",function(e){var u=e.target.getAttribute("data
   if(u){for(var i=scans.length-1;i>=0;i--)if(scans[i].x===u){whDel(scans.splice(i,1));save();render();$("last").innerHTML='<span class="hint">انلغى التوب، وما انحسب بالرصيد.</span>';break}}});
 /* the place of an order is its own 📦 مخزن / 🏪 محل button: what it shows is where the next roll comes out of (or goes back to) */
 function whPlace(o){return o&&o.loc===WHL[2]?2:1}
+/* the place of one roll: where the balance has it, or, when it took nothing off the balance, what the button showed when it was read (l). 0 = not known */
+function whAtS(s){return s.x&&!s.xv?s.xw:s.l===WHL[1]?1:s.l===WHL[2]?2:0}
 function whPlaces(o){var n={};whLive(o).forEach(function(s){n[s.xw]=(n[s.xw]||0)+1});return n}
 function whMixed(){if(!wh.on)return null;var n=whPlaces(curOrder());return n[1]&&n[2]?n:null}
 function whTag(s){return whMixed()&&s.x?" <small>"+esc(WHL[s.xw]||"")+"</small>":""}
 function whFlip(){
   if(!wh.on)return false;
   var o=curOrder(),to=whPlace(o)===1?2:1;if(!loc&&!whType(o)&&!retOn())to=1;
-  var l=whLive(o).filter(function(s){return s.xw!==to}),go=function(move){
-    if(move&&!whPush({op:"edit",ids:l.map(function(s){return s.x}),w:to,mv:l.map(whMv)}))return;
-    if(move)l.forEach(function(s){s.xw=to});setLoc(WHL[to]);save();render();whShow(true)};
+  var l=((o&&o.s)||[]).filter(function(s){var a=whAtS(s);return a&&a!==to}),v=whLive({s:l}),go=function(move){
+    if(move&&v.length&&!whPush({op:"edit",ids:v.map(function(s){return s.x}),w:to,mv:v.map(whMv)}))return;
+    if(move){v.forEach(function(s){s.xw=to});l.forEach(function(s){s.l=WHL[to]})}setLoc(WHL[to]);save();render();whShow(true)};
   if(!l.length){go(false);return true}
   var r=l.every(isRet),b=l.some(isRet);
-  whAsk("بدك تقلب على "+whAt(to)+"؟","بهالطلبية "+sNs(l)+" توب "+(r?"راجعين على ":b?"مسجّلين على ":"مسحوبين من ")+whAt(l[0].xw)+".",[["كمّل الطلبية",function(){go(false)},"p"],["نقل كل الطلبية",function(){go(true)}],["تراجع",null]]);
+  whAsk("بدك تقلب على "+whAt(to)+"؟","بهالطلبية "+sNs(l)+" توب "+(r?"راجعين على ":b||v.length<l.length?"مسجّلين على ":"مسحوبين من ")+whAt(whAtS(l[0]))+".",[["كمّل الطلبية",function(){go(false)},"p"],["نقل كل الطلبية",function(){go(true)}],["تراجع",null]]);
   return true;
 }
 /* a barcode from a Bluetooth scanner while another page is open only looks the colour up */
@@ -1212,8 +1214,8 @@ function whShow(keep){
   $("whnav").hidden=!on;$("whs").hidden=!on;$("p_scan").hidden=!sc;$("p_in").hidden=whPage!=="in";$("p_bal").hidden=whPage!=="bal";$("tabr").style.display=sc?"":"none";
   $("whnav").querySelectorAll("button").forEach(function(b){var k=b.getAttribute("data-p");b.style.display=k==="out"||wh.f[k]&&(k!=="in"||wsCan()!==0)&&(k!=="bal"||whSee())?"":"none";b.classList.toggle("on",k===whPage)});
   var ty=whType(o);$("wht").hidden=!on||!wh.f.out;$("wht").className=ty?"":"no";$("wht").textContent=ty?"السحب من الرصيد: شغّال":"⏸ إيقاف السحب من الرصيد";rtUI();
-  /* an order that moves stock always has a place; one with no place yet takes that of its rolls, or مخزن */
-  if(on&&o&&!o.loc&&(whType(o)||retOn())){var lv=whLive(o);setLoc(WHL[lv.length?lv[lv.length-1].xw:1]||WHL[1])}
+  /* an order that moves stock always has a place, and so has an empty one; one with no place yet takes that of its rolls, or مخزن */
+  if(on&&o&&!o.loc&&(whType(o)||retOn()||!(o.s&&o.s.length))){var lv=whLive(o);setLoc(WHL[lv.length?lv[lv.length-1].xw:1]||WHL[1])}
   var lk=$("lk");if(on||loc===WHL[2]){lk.innerHTML=(loc===WHL[2]?WHL[2]:WHL[1])+(on?" <small>⇄</small>":"");lk.className=loc?"whp"+whPlace(o):""}else if(lk.className.indexOf("whp")===0||lk.children.length||lk.textContent!==WHL[1]){lk.textContent=WHL[1];lk.className=loc===WHL[1]?"on":""}
   whMix();
   document.querySelectorAll("[data-whw]").forEach(function(d){d.innerHTML=wh.names.map(function(n){return '<button type="button" data-w="'+n[0]+'" class="whp'+n[0]+(n[0]===wh.w?" on":"")+'">'+WHL[n[0]]+"</button>"}).join("")});
