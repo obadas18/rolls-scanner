@@ -1,0 +1,13 @@
+name: Try the page
+on:
+  push:
+    branches: ["claude/project-thread-s0nq5k"]
+permissions:
+  contents: read
+jobs:
+  page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - run: cd citest && npm init -y > /dev/null && npm i puppeteer-core > /dev/null && node share.js
